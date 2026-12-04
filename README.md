@@ -42,10 +42,10 @@ pnpm exec playwright install chromium
 | Path | Holds |
 |---|---|
 | `content/` | The pages, in MDX. The directory tree is the URL tree. |
-| `public/` | The images, the clips and the logos, and the `_headers` and `_redirects` files that Cloudflare reads. |
+| `public/` | The images, the clips and the logos. |
 | `src/` | The site: layouts, components, stylesheets. |
-| `functions/` | The Cloudflare Pages Function that serves byte ranges for the clips. |
-| `scripts/` | The checks that `pnpm verify` runs, and the server behind `pnpm preview`. |
+| `hosting.config.mjs` | The headers, the redirects and the content types the server sends. |
+| `scripts/` | The checks that `pnpm verify` runs, the `.htaccess` generator, and the server behind `pnpm preview`. |
 | `tests/e2e/` | The Playwright tests. |
 
 ## Contribute
@@ -59,24 +59,33 @@ pnpm exec playwright install chromium
 
 ## Deploy
 
-`pnpm build` writes the whole site to `out/`. Serve that folder as it is: it
-needs no Node process.
+The site is plain files on the Apache shared hosting of lianawallet.com,
+published with `rsync` like that site. `pnpm build` writes it to `out/`, with an
+`.htaccess` generated from `hosting.config.mjs`: change headers and redirects
+there.
 
-- **Build settings:** The build command is `pnpm build`, the output directory is
-  `out`, with the Node version of `.nvmrc` and the pnpm version of
-  `package.json`.
-- **Origin:** The canonical links, the sitemap and `robots.txt` name
-  `https://docs.lianawallet.com`. To build for another origin, set
-  `NEXT_PUBLIC_SITE_URL`.
-- **Headers and redirects:** Cloudflare reads them from `public/_headers` and
-  `public/_redirects`. Another server ignores both files, so copy their rules
-  into its own configuration.
-- **Clips:** A reader moves through a clip with the bar under it, which needs
-  byte ranges. Cloudflare Pages does not serve them for a static file, so the
-  Function in `functions/videos/` answers for `/videos/*`. Another server needs
-  no such code if it honors the `Range` header.
-- **Search engines:** A rule of `public/_headers` keeps the copy on Cloudflare's
-  `pages.dev` hostname out of search engines.
+1. Once, in the OVH control panel, add `docs.lianawallet.com` under **Multisite**,
+   SSL on, with a root folder beside the site's, never inside it.
+2. From a clean `main`, with Node from `.nvmrc` and pnpm from `package.json`, set
+   `DOCS_DEST` to `<ssh-user>@<ssh-host>:<docs-folder>/`, then build and publish.
+   Read the dry run, every `deleting` line, then run it without `--dry-run`:
+
+   ```bash
+   pnpm install --frozen-lockfile && pnpm build
+   rsync -avz --delete --dry-run --exclude '/.ovhconfig' out/ "$DOCS_DEST"
+   ```
+
+3. Check: the CSP and no `x-robots-tag`, 200, 206. The host refuses curl's agent.
+
+   ```bash
+   curl -fsSI -A 'Mozilla/5.0' https://docs.lianawallet.com/ | grep -iE 'content-security-policy|x-robots-tag'
+   curl -fsSL -A 'Mozilla/5.0' -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/guides/recovery/inherited-a-wallet
+   curl -fsS -A 'Mozilla/5.0' -r 0-99 -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/videos/get-started/open-download-window.mp4
+   ```
+
+The canonical links, the sitemap and `robots.txt` name
+`https://docs.lianawallet.com`, and every other hostname gets `noindex`. To build
+for another origin, such as a staging copy, set `NEXT_PUBLIC_SITE_URL`.
 
 ## License
 
