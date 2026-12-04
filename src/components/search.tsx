@@ -38,8 +38,7 @@ export default function LianaSearchDialog(props: SharedProps) {
       initOrama,
       // Matches the route file name, `app/api/search.json/route.ts`. The `.json`
       // extension is deliberate: under a static export the handler becomes a
-      // real file, and an extensionless one gets served as octet-stream by a
-      // default nginx mime map.
+      // real file, and an extensionless one gets served as octet-stream.
       from: '/api/search.json',
     }),
   });

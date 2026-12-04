@@ -5,18 +5,22 @@
  * WHY NOT `next start`
  * `next start` refuses to run against `output: 'export'`, and there is nothing
  * for it to do: the build already produced plain files. What is worth having
- * instead is a server that reproduces the *hosting contract* the real hosts
- * implement, so a URL that works here works on Cloudflare and behind nginx:
+ * instead is a server that reproduces the *hosting contract* of the Apache that
+ * serves the site through `out/.htaccess`, so a URL that works here works there:
  *
  *   · `trailingSlash: true`: `/learn/timelocks/` resolves to
  *     `out/learn/timelocks/index.html`
  *   · a 308 that adds the missing slash, rather than a 404
+ *   · the redirects, the `Cache-Control` rules and the content types of
+ *     `hosting.config.mjs`, the file `out/.htaccess` is generated from
  *   · unknown paths render `out/404.html` with a 404 status
- *   · `_headers` and `_redirects` are Cloudflare control files and are never
- *     served as content
+ *   · `.htaccess` is never served as content
  *   · a `Range` request gets its bytes (206), so a clip can be sought: without
  *     it Chromium cannot move a video's playhead, and the clip progress bar
  *     would be tested against a host that does not exist
+ *
+ * The security headers are left to the real server: `upgrade-insecure-requests`
+ * would send the browser to https on this plain-http server.
  *
  * Zero dependencies, on purpose. A preview server that pulls a package from the
  * network is one more thing that can break offline, and this is the tool you
@@ -28,38 +32,14 @@
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { basename, extname, join, normalize, relative, resolve, sep } from 'node:path';
+import { cacheControlFor, contentTypes, findRedirect } from '../hosting.config.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', 'out');
 const PORT = Number(process.env.PORT ?? 3000);
 
-/** Cloudflare's control files. Never content. */
-const CONTROL_FILES = new Set(['/_headers', '/_redirects']);
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  // Not in nginx's default mime.types either: add it there too, so the
-  // Markdown twins are not served as a download.
-  '.md': 'text/markdown; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.ttf': 'font/ttf',
-  '.map': 'application/json; charset=utf-8',
-  '.mp4': 'video/mp4',
-};
+/** The server's own file. Never content: Apache denies `.ht*` too. */
+const CONTROL_FILES = new Set(['/.htaccess']);
 
 if (!existsSync(ROOT)) {
   console.error('\n  serve-static: out/ not found. Run `pnpm build` first.\n');
@@ -118,18 +98,18 @@ function parseRange(header, size) {
     start = Number(match[1]);
     end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
   }
+  // `bytes=5-2` is not a valid range: the whole file, as Apache answers.
+  if (start > end && start < size) return null;
   if (start >= size || start > end) return { unsatisfiable: true };
   return { start, end };
 }
 
 function send(req, res, status, file, extraHeaders = {}) {
-  const type = MIME[extname(file)] ?? 'application/octet-stream';
-  const immutable = file.includes(`${sep}_next${sep}static${sep}`);
+  const type = contentTypes[extname(file)] ?? 'application/octet-stream';
+  const path = `/${relative(ROOT, file).split(sep).join('/')}`;
   const headers = {
     'Content-Type': type,
-    'Cache-Control': immutable
-      ? 'public, max-age=31536000, immutable'
-      : 'public, max-age=0, must-revalidate',
+    'Cache-Control': cacheControlFor(status === 200 ? path : '/404.html'),
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes',
     ...extraHeaders,
@@ -180,29 +160,38 @@ const server = createServer((req, res) => {
     return;
   }
 
-  // Compared AFTER decoding: `/%5Fheaders` decodes to `/_headers`, and matching
-  // on the raw path handed the whole Cloudflare header file, CSP included, to
-  // anyone who percent-encoded one character.
+  // Compared AFTER decoding: `/%2Ehtaccess` decodes to `/.htaccess`, and
+  // matching on the raw path would hand the whole file, CSP included, to anyone
+  // who percent-encoded one character.
   if (CONTROL_FILES.has(decoded)) {
     res.writeHead(404).end('Not Found\n');
     return;
   }
 
-  // `trailingSlash: true`: the slashed form is canonical, so an extensionless
-  // path that names a directory must REDIRECT rather than quietly serve the
+  // A moved page, before anything is looked up, as Apache does.
+  const moved = findRedirect(decoded);
+  if (moved) {
+    // Encoded again, as Apache does: a raw `€` or CRLF in a header would throw.
+    res.writeHead(moved.status, { Location: `${encodeURI(moved.location)}${search}` }).end();
+    return;
+  }
+
+  // `trailingSlash: true`: the slashed form is canonical, so a path that names
+  // a directory, `/changelog/6.0` included, must REDIRECT rather than serve the
   // index. This has to happen before resolution, otherwise `/learn/timelocks`
   // renders happily here and 308s in production, the exact class of difference
-  // this server exists to eliminate. It matches Cloudflare's
-  // `force-trailing-slash` and nginx's own directory redirect.
+  // this server exists to eliminate. It matches the 308 of `out/.htaccess`.
   //
   // The query string rides along, as it does on both of those hosts.
-  if (!decoded.endsWith('/') && !extname(decoded) && resolveFile(`${decoded}/`)) {
+  if (!decoded.endsWith('/') && resolveFile(`${decoded}/`)) {
     res.writeHead(308, { Location: `${pathname}/${search}` }).end();
     return;
   }
 
+  // Checked on the resolved file too: `/x/..%2F.htaccess` names it without
+  // matching the path above.
   const file = resolveFile(decoded);
-  if (file) {
+  if (file && basename(file) !== '.htaccess') {
     send(req, res, 200, file);
     return;
   }

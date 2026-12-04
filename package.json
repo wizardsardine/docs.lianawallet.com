@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/write-htaccess.mjs",
     "preview": "node scripts/serve-static.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",

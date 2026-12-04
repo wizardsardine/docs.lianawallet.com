@@ -20,10 +20,6 @@ blob-report/
 *.pem
 *.key
 
-# Local Cloudflare and Wrangler state
-.dev.vars
-.wrangler/
-
 # Local settings of editors and agents
 .claude/
 *.local.*

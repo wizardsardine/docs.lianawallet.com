@@ -18,7 +18,7 @@ Liana is a self-custodial Bitcoin wallet by Wizardsardine. Its distinguishing fe
 - `DESIGN.md` - The design decisions. Read it before any visual change.
 - `public/images/<section>/` - Images.
 - `public/videos/<section>/` - Short silent clips.
-- `public/_redirects` - The redirect of every page that moved. A moved page keeps its old address with a 301.
+- `hosting.config.mjs` - The headers, the content types and the redirect of every page that moved, which the build turns into `out/.htaccess`. A moved page keeps its old address with a 301.
 - `scripts/` and `tests/e2e/` - The checks that `pnpm verify` runs, and the Playwright tests.
 
 See [README.md](README.md) for installation and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution flow.

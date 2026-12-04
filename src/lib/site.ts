@@ -12,10 +12,10 @@
  *
  * Static export inlines this at build time. The canonical link, the Open Graph
  * URL, the sitemap, `robots.txt`, `llms.txt` and the Markdown twins all follow.
- * A copy served from another hostname, such as the review site on Cloudflare's
- * default hostname, names this origin too: it is not the canonical copy. Set
- * `NEXT_PUBLIC_SITE_URL` in the build environment only for a build that must
- * name another origin.
+ * So does `out/.htaccess`, which marks every other hostname `noindex`. A copy
+ * served from another hostname names this origin too: it is not the canonical
+ * copy. Set `NEXT_PUBLIC_SITE_URL` in the build environment only for a build
+ * that must name another origin.
  */
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://docs.lianawallet.com'
