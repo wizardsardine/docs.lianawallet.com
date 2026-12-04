@@ -20,7 +20,7 @@ const MONTHS = [
  *
  * `Intl.DateTimeFormat` resolves against whatever ICU data the build machine
  * ships, so the same commit could render "17 April 2026" locally and something
- * else on Cloudflare's build image. A static site should not have a
+ * else on another build machine. A static site should not have a
  * build-environment-dependent output.
  */
 export function formatDate(iso: string): string {

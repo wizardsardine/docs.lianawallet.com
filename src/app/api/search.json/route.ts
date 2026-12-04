@@ -10,8 +10,9 @@ import { source } from '@/lib/source';
  * search. See src/components/search.tsx.
  *
  * The `.json` in the route segment is what gives the emitted file an extension.
- * Without it the asset is served as `application/octet-stream` by a default
- * nginx mime map, and it sits awkwardly inside trailing-slash handling.
+ * Without it the asset has no content type in `hosting.config.mjs`, so it is
+ * served as `application/octet-stream`, and it sits awkwardly inside
+ * trailing-slash handling.
  */
 export const revalidate = false;
 

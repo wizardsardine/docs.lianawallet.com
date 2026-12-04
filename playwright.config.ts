@@ -8,8 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
  * handlers frozen into `out/`, a 404 page served by the host) only exists after
  * `next build`. A dev-server test suite would pass while production was broken.
  *
- * `scripts/serve-static.mjs` reproduces the hosting contract that Cloudflare,
- * nginx and Caddy all implement, so a URL that works here works there.
+ * `scripts/serve-static.mjs` reproduces the hosting contract that Apache
+ * implements through `out/.htaccess`, so a URL that works here works there.
  */
 const PORT = 3111;
 

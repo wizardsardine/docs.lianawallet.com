@@ -15,9 +15,8 @@ import { source } from '@/lib/source';
  * as every other page means a reader who lands here still has the section tabs,
  * the sidebar and the search: the fastest ways back are already on screen.
  *
- * Every host serves this file for an unknown path:
- * Cloudflare through `not_found_handling: "404-page"`, nginx and Caddy through
- * `error_page 404`.
+ * Apache serves this file, with a 404 status, for an unknown path, through the
+ * `ErrorDocument 404` line of `out/.htaccess`.
  */
 export default function NotFound() {
   const { nav, ...base } = baseOptions();

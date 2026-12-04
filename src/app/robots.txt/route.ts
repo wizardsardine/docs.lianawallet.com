@@ -20,9 +20,10 @@ import { site } from '@/lib/site';
  * vendor has committed to honouring it. It costs one line and it states the
  * position, which is worth more than silence.
  *
- * A static build cannot tell which host serves it, so a copy on Cloudflare's
- * `pages.dev` hostname carries this same file. What keeps that copy out of
- * search engines is the `X-Robots-Tag: noindex` rule of `public/_headers`.
+ * A static build cannot tell which host serves it, so a copy on another
+ * hostname carries this same file. What keeps that copy out of search engines
+ * is the `X-Robots-Tag: noindex` that `out/.htaccess` sends for every hostname
+ * but the canonical one (`hosting.config.mjs`).
  */
 export const revalidate = false;
 

@@ -6,17 +6,15 @@ const withMDX = createMDX();
  * The whole deployment story of this site rests on three lines below.
  *
  * `output: 'export'` produces a directory of plain files in `out/`. No Node
- * process, no adapter, no vendor runtime. The same artefact is what Cloudflare
- * serves today and what an nginx or Caddy on Wizardsardine's own server will
- * serve tomorrow.
+ * process, no adapter, no vendor runtime: the Apache of a shared hosting
+ * serves it as it is.
  *
  * A documentation site is the one kind of app that loses nothing here: MDX is
  * compiled at build time, search runs in the browser, and there is no auth, no
  * database and no per-request logic. What we do give up permanently: ISR,
  * request-reading route handlers, middleware, `next.config` redirects/headers,
  * server actions, and the default `next/image` loader. Redirects and headers
- * move to `public/_headers` and `public/_redirects` (Cloudflare) and to the
- * server config (self-hosted), where they are portable.
+ * live in `hosting.config.mjs`, which the build turns into `out/.htaccess`.
  *
  * @type {import('next').NextConfig}
  */
@@ -43,12 +41,11 @@ const nextConfig = {
    * Load-bearing, and expensive to change later.
    *
    * `true` exports `out/learn/timelocks/index.html` and links to
-   * `/learn/timelocks/`. Every host resolves that identically: Cloudflare's
-   * `force-trailing-slash`, nginx's `index` handling with `try_files $uri $uri/`,
-   * and Caddy's `file_server` all agree without a single rewrite rule.
+   * `/learn/timelocks/`. Apache serves a folder's `index.html` on its own,
+   * and `out/.htaccess` only adds the redirect of `/learn/timelocks`.
    *
-   * `false` would export `learn/timelocks.html`, which nginx only finds with a
-   * per-prefix `rewrite`. Flipping this after launch changes every canonical
+   * `false` would export `learn/timelocks.html`, which a server only finds with
+   * a rewrite per page. Flipping this after launch changes every canonical
    * URL, so it is decided now, before the first public deploy.
    */
   trailingSlash: true,
@@ -56,7 +53,7 @@ const nextConfig = {
   /**
    * The default image loader optimises on demand, which needs a server.
    * Images are therefore optimised at authoring time: same rule on every host,
-   * rather than a Cloudflare feature we would lose on the move.
+   * rather than a feature of one host that we would lose on the move.
    */
   images: { unoptimized: true },
 
