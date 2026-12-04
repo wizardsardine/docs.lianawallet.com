@@ -1,10 +1,10 @@
 ---
 title: Script types
-description: SegWit (P2WSH) and Taproot (P2TR) write the same policy differently, which changes what a spend reveals, what it costs, and which devices can sign.
+description: Segwit (P2WSH) and Taproot (P2TR) write the same policy differently, which changes what a spend reveals, what it costs, and which devices can sign.
 icon: Binary
 ---
 
-You pick SegWit (P2WSH) or Taproot (P2TR) once, when you create a wallet. The
+You pick Segwit (P2WSH) or Taproot (P2TR) once, when you create a wallet. The
 choice covers every address of the wallet.
 
 ## Both script types enforce the same policy
@@ -24,12 +24,12 @@ what a spend reveals and costs.
 
 <Figure
   src="/images/learn/script-types/wsh-vs-tr-commitment.webp"
-  alt="The same Liana wallet, where key A spends at any time and key B after 52,596 blocks, committed as SegWit (P2WSH) and as Taproot (P2TR): a bc1q address holding the 32-byte SHA-256 hash of one witness script, and a bc1p address holding one 32-byte key derived under BIP 341 from internal key A and the hash of a one-leaf tree."
+  alt="The same Liana wallet, where key A spends at any time and key B after 52,596 blocks, committed as Segwit (P2WSH) and as Taproot (P2TR): a bc1q address holding the 32-byte SHA-256 hash of one witness script, and a bc1p address holding one 32-byte key derived under BIP 341 from internal key A and the hash of a one-leaf tree."
   width={1920}
   height={1060}
 />
 
-## SegWit (P2WSH) hashes one script that holds every path
+## Segwit (P2WSH) hashes one script that holds every path
 
 For a `wsh()` descriptor, Liana compiles the whole policy into one script, the
 witness script. The address, which starts with `bc1q`, holds only a 32-byte
@@ -112,7 +112,7 @@ lost.
 
 Beyond signatures, each spend publishes:
 
-| Spend | SegWit (P2WSH) | Taproot (P2TR) |
+| Spend | Segwit (P2WSH) | Taproot (P2TR) |
 | --- | --- | --- |
 | Primary path, one key | The whole script: every path, key or key hash, and timelock | Nothing more, like any single-key Taproot wallet |
 | Primary path, two signatures or more | The whole script | The primary leaf and a control block |
@@ -129,7 +129,7 @@ costs the sender the same. The difference is in the witness, where a byte
 counts as a quarter of a vbyte (BIP 141). With timelocks of 52,596 blocks
 (about 1 year), each coin spent adds about:
 
-| Wallet and path | SegWit (P2WSH) | Taproot (P2TR) |
+| Wallet and path | Segwit (P2WSH) | Taproot (P2TR) |
 | --- | --- | --- |
 | One primary key, one recovery key: payment | 77 vbytes | 58 vbytes |
 | Same wallet: recovery | 86 vbytes | 76 vbytes |
@@ -148,7 +148,7 @@ few vbytes larger.
 
 <Figure
   src="/images/learn/script-types/witness-bytes-per-spend.webp"
-  alt="The witness of each spend from a wallet with one primary key and one recovery key, to scale: 143 bytes for a SegWit (P2WSH) payment, 66 for a Taproot (P2TR) key-path payment, 178 for a SegWit (P2WSH) recovery and 140 for a Taproot (P2TR) script-path recovery."
+  alt="The witness of each spend from a wallet with one primary key and one recovery key, to scale: 143 bytes for a Segwit (P2WSH) payment, 66 for a Taproot (P2TR) key-path payment, 178 for a Segwit (P2WSH) recovery and 140 for a Taproot (P2TR) script-path recovery."
   width={1920}
   height={900}
 />

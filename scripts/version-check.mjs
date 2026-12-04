@@ -19,7 +19,7 @@
  * - "Liana 16", "Liana v16", "Liana version 16", "Liana 1.x", and any version
  *   listed after one: "Liana 15.0 and 16", "Liana 14.0, 15 and 16".
  * - A bare "v16" or "v1.x", except after the Bitcoin terms that number their
- *   versions with no minor: SegWit v0, witness v1, PSBT v2.
+ *   versions with no minor: Segwit v0, witness v1, PSBT v2.
  * - `<MinVersion v="16" />`, and any number in braces, `v={16.0}`: both would
  *   render "Liana 16+".
  * - A changelog page whose frontmatter reads `version: '16'`;
@@ -61,7 +61,7 @@ const LIANA_HEAD =
 /** A bare tag-like "v16" or "v16.", not part of a word, a path or "v16.0". */
 const BARE_V = /(?<![\w./-])[vV]\d+(?!\w|\.\d)/g;
 /** Bitcoin terms that legitimately say v0, v1, v2. */
-const BARE_V_ALLOWED_AFTER = /\b(?:SegWit|witness|PSBTs?)\s*$/i;
+const BARE_V_ALLOWED_AFTER = /\b(?:Segwit|witness|PSBTs?)\s*$/i;
 /** The `v` of `<MinVersion>`: a string, or a number in braces, which always fails. */
 const MIN_VERSION =
   /<MinVersion\b[^>]*?\bv=(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\}|\{\s*(\d[\d.]*)\s*\})/g;

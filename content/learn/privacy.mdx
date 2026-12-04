@@ -39,9 +39,9 @@ What a spend reveals depends on the script type. Take a Simple inheritance
 wallet. Its **Primary key** can always spend. Its **Inheritance key** can spend
 a coin once it has waited 52,596 blocks (about 1 year).
 
-<Tabs items={['SegWit (P2WSH)', 'Taproot (P2TR)']}>
+<Tabs items={['Segwit (P2WSH)', 'Taproot (P2TR)']}>
 
-<Tab value="SegWit (P2WSH)">
+<Tab value="Segwit (P2WSH)">
 
 Every spend publishes the whole script, every path included. From the first
 payment, an observer learns:
@@ -76,7 +76,7 @@ path, with its keys and threshold. It still hides the recovery paths.
 
 <Figure
   src="/images/learn/privacy/first-spend-p2wsh-vs-taproot.webp"
-  alt="The first payment of a Simple inheritance wallet as an observer sees it on-chain: in SegWit (P2WSH) a signature plus the whole script, with the Primary key, a hash of the Inheritance key and 52,596 blocks, and in Taproot (P2TR) a single signature, identical to a payment from any single-key Taproot wallet."
+  alt="The first payment of a Simple inheritance wallet as an observer sees it on-chain: in Segwit (P2WSH) a signature plus the whole script, with the Primary key, a hash of the Inheritance key and 52,596 blocks, and in Taproot (P2TR) a single signature, identical to a payment from any single-key Taproot wallet."
   width={1920}
   height={950}
 />
@@ -104,7 +104,7 @@ destination.
 
 <Figure
   src="/images/learn/privacy/recovery-transaction-fields.webp"
-  alt="A recovery transaction whose three inputs each carry nSequence 52596, outside the script and visible under SegWit (P2WSH) and Taproot (P2TR), and whose single output goes to one address with no change, above a primary path payment input whose nSequence is 0xFFFFFFFD."
+  alt="A recovery transaction whose three inputs each carry nSequence 52596, outside the script and visible under Segwit (P2WSH) and Taproot (P2TR), and whose single output goes to one address with no change, above a primary path payment input whose nSequence is 0xFFFFFFFD."
   width={1920}
   height={1198}
 />
@@ -212,7 +212,7 @@ Liana, three hints point to the change:
 
 <Figure
   src="/images/learn/privacy/change-detection-hints.webp"
-  alt="A payment from a Taproot (P2TR) Liana wallet with one input and two outputs: 0.1 BTC to a SegWit (P2WPKH) address in first position, and 0.3872 BTC to a Taproot (P2TR) address in last position, which the position, the script type and the uneven amount mark as the change."
+  alt="A payment from a Taproot (P2TR) Liana wallet with one input and two outputs: 0.1 BTC to a Segwit (P2WPKH) address in first position, and 0.3872 BTC to a Taproot (P2TR) address in last position, which the position, the script type and the uneven amount mark as the change."
   width={1920}
   height={950}
 />
@@ -288,7 +288,7 @@ If no price service should know when you open Liana, leave **Fiat price:** off.
 
 <Cards>
   <Card href="/learn/script-types/" title="Script types">
-    How SegWit (P2WSH) and Taproot (P2TR) write the policy.
+    How Segwit (P2WSH) and Taproot (P2TR) write the policy.
   </Card>
   <Card href="/learn/backends/" title="Backends">
     What each backend does, and what you depend on.

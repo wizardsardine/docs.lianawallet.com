@@ -43,7 +43,7 @@ function table(header: string[], rows: string[][]): string {
 
 function deviceMatrix(): string {
   return table(
-    ['Device', 'Models', 'SegWit (P2WSH)', 'Taproot (P2TR)', 'Connection', 'Liana'],
+    ['Device', 'Models', 'Segwit (P2WSH)', 'Taproot (P2TR)', 'Connection', 'Liana'],
     devices.map((device) => [
       deviceLink(device),
       device.models,
@@ -74,7 +74,7 @@ function deviceFirmware(slug: string): string {
     [
       ['**Models**', device.models],
       ['**Connection**', device.connectionDetail ?? device.connection],
-      ['**For a SegWit (P2WSH) wallet**', firmwareText(device.p2wsh)],
+      ['**For a Segwit (P2WSH) wallet**', firmwareText(device.p2wsh)],
       ['**For a Taproot (P2TR) wallet**', firmwareText(device.taproot)],
       ['**Supported since**', `[Liana ${device.since}](/changelog/${device.since}/)`],
     ],
