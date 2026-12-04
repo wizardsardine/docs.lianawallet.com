@@ -28,8 +28,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # 22.16.0, the same version Cloudflare's build image uses, so CI
-          # validates the environment the site is actually deployed from.
+          # The version the README tells whoever deploys to build with, so CI
+          # validates the build that is actually published.
           node-version-file: .nvmrc
           cache: pnpm
 
@@ -67,7 +67,7 @@ jobs:
           test -f out/llms.txt
           test -f out/robots.txt
           test -f out/sitemap.xml
-          test -f out/_headers
+          test -f out/.htaccess
           test -f out/learn/timelocks/index.html
           test ! -d .next/standalone
 

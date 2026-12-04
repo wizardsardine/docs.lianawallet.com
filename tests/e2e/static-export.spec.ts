@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { redirects, securityHeaders } from '../../hosting.config.mjs';
 import { lianaRelease } from '../../src/lib/site';
 
 /**
@@ -148,41 +149,59 @@ test.describe('generated files', () => {
     }
   });
 
-  test('the Cloudflare control files are shipped but never served as content', async ({
+  test('the .htaccess is shipped but never served as content', async ({
     request,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop');
-    // They exist in out/ (the build copied them from public/) but a request
-    // for them must not return their contents.
-    expect((await request.get('/_headers')).status()).toBe(404);
-    expect((await request.get('/_redirects')).status()).toBe(404);
+    // The build writes it into out/, but a request for it must not return its
+    // contents.
+    expect(existsSync('out/.htaccess')).toBe(true);
+    expect((await request.get('/.htaccess')).status()).toBe(404);
 
-    // And the guard must survive percent-encoding: `%5F` is `_`, and comparing
-    // the raw path handed out the whole header file, CSP included.
-    expect((await request.get('/%5Fheaders')).status()).toBe(404);
-    expect((await request.get('/%5Fredirects')).status()).toBe(404);
+    // And the guard must survive percent-encoding: `%2E` is `.`, and comparing
+    // the raw path handed out the whole file, CSP included.
+    expect((await request.get('/%2Ehtaccess')).status()).toBe(404);
+  });
+
+  test('the .htaccess carries every redirect and every security header', async () => {
+    test.skip(test.info().project.name !== 'desktop');
+    const htaccess = readFileSync('out/.htaccess', 'utf8');
+    const lines = htaccess.split('\n');
+    expect(redirects.length).toBeGreaterThan(5);
+    for (const { from, to, status } of redirects) {
+      const path = from.replace(/^\//, '').replaceAll('.', '\\.').replace(/\*$/, '(.*)');
+      const rule = `RewriteRule ^${path}$ ${to.replace(':splat', '$1')} [R=${status},L]`;
+      expect(lines, from).toContain(rule);
+    }
+    for (const [name, value] of Object.entries(securityHeaders)) {
+      expect(htaccess, name).toContain(`Header always set ${name} "${value}"`);
+    }
   });
 
   test('every moved page redirects to a page the export serves', async ({
     request,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop');
-    // The local server does not apply `_redirects` (Cloudflare does), so this
-    // checks the rules themselves: each static rule is a 301 whose destination
-    // answers 200. A typo in a destination would send old links to the 404.
-    const rules = readFileSync('public/_redirects', 'utf8')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith('#'))
-      .map((line) => line.split(/\s+/));
-    const statics = rules.filter(([source]) => !source?.includes('*'));
-    expect(statics.length).toBeGreaterThan(5);
-    for (const [source, destination, code] of statics) {
-      expect(code, source).toBe('301');
-      expect(
-        (await request.get(destination ?? '')).status(),
-        `${source} -> ${destination}`,
-      ).toBe(200);
+    // Each rule of hosting.config.mjs answers its status and its destination,
+    // and the destination answers 200. A typo in a destination would send old
+    // links to the 404. A splat rule is tried with a file the build has.
+    expect(redirects.length).toBeGreaterThan(5);
+    for (const { from, to, status } of redirects) {
+      let source = from;
+      let destination = to;
+      if (from.endsWith('*')) {
+        const folder = to.replace(':splat', '');
+        const [file] = readdirSync(`out${folder}`).filter((name) => name.includes('.'));
+        expect(file, `a file under out${folder}`).toBeTruthy();
+        source = `${from.slice(0, -1)}${file}`;
+        destination = `${folder}${file}`;
+      }
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), source).toBe(status);
+      expect(response.headers().location, source).toBe(destination);
+      expect((await request.get(destination)).status(), `${source} -> ${destination}`).toBe(
+        200,
+      );
     }
   });
 
