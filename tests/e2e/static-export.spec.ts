@@ -342,4 +342,16 @@ test.describe('the current Liana release', () => {
     expect(business).toContain('| Signing device | Firmware |');
     expect(business).toContain('[Specter DIY](/devices/specter-diy/)');
   });
+
+  test('the Markdown twin renders the release cards instead of their tags', async ({
+    request,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop');
+
+    // src/lib/releases-markdown.ts: the cards of the changelog index.
+    const markdown = await (await request.get('/md/changelog.md')).text();
+    expect(markdown).not.toMatch(/<(LatestRelease|EarlierReleases)/);
+    expect(markdown).toContain(`[Liana ${version}](/changelog/${version}/), `);
+    expect(markdown).toContain('- [Liana 1.0](/changelog/1.0/), ');
+  });
 });

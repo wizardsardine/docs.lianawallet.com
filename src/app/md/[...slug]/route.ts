@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { renderDeviceComponents } from '@/lib/devices-markdown';
+import { renderReleaseComponents } from '@/lib/releases-markdown';
 import { site } from '@/lib/site';
 import { source } from '@/lib/source';
 
@@ -59,8 +60,11 @@ export async function GET(
     ...(page.data.description ? [`> ${page.data.description}`, ''] : []),
     `Source: ${site.url}${page.url.endsWith('/') ? page.url : `${page.url}/`}`,
     '',
-    // The device components stay as JSX in the processed text: render them.
-    renderDeviceComponents((await page.data.getText('processed')).trimStart()),
+    // The device and release components stay as JSX in the processed text:
+    // render them.
+    await renderReleaseComponents(
+      renderDeviceComponents((await page.data.getText('processed')).trimStart()),
+    ),
   ].join('\n');
 
   return new Response(body, {
