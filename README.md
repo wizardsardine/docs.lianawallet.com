@@ -59,28 +59,27 @@ pnpm exec playwright install chromium
 
 ## Deploy
 
-The site is plain files on the Apache shared hosting of lianawallet.com,
-published with `rsync` like that site. `pnpm build` writes it to `out/`, with an
-`.htaccess` generated from `hosting.config.mjs`: change headers and redirects
-there.
+`pnpm build` writes the site to `out/` as plain files, with an `.htaccess`
+generated from `hosting.config.mjs`: change headers and redirects there. Serve
+it from any Apache 2.4 that honours `.htaccess`, over HTTPS, with `out/` as the
+site root. That root must not sit under a folder with an `.htaccess` of its own:
+Apache would apply both.
 
-1. Once, in the OVH control panel, add `docs.lianawallet.com` under **Multisite**,
-   SSL on, with a root folder beside the site's, never inside it.
-2. From a clean `main`, with Node from `.nvmrc` and pnpm from `package.json`, set
-   `DOCS_DEST` to `<ssh-user>@<ssh-host>:<docs-folder>/`, then build and publish.
-   Read the dry run, every `deleting` line, then run it without `--dry-run`:
+1. Build from a clean `main`, with Node from `.nvmrc` and pnpm from `package.json`,
+   then copy `out/` to the site root, set in `DOCS_DEST` as `<user>@<host>:<path>/`.
+   Read the dry run before you drop `--dry-run`:
 
    ```bash
    pnpm install --frozen-lockfile && pnpm build
-   rsync -avz --delete --dry-run --exclude '/.ovhconfig' out/ "$DOCS_DEST"
+   rsync -avz --delete --dry-run out/ "$DOCS_DEST"
    ```
 
-3. Check: the CSP and no `x-robots-tag`, 200, 206. The host refuses curl's agent.
+2. Check the CSP and no `x-robots-tag`, then a page (200) and a clip (206):
 
    ```bash
-   curl -fsSI -A 'Mozilla/5.0' https://docs.lianawallet.com/ | grep -iE 'content-security-policy|x-robots-tag'
-   curl -fsSL -A 'Mozilla/5.0' -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/guides/recovery/inherited-a-wallet
-   curl -fsS -A 'Mozilla/5.0' -r 0-99 -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/videos/get-started/open-download-window.mp4
+   curl -fsSI https://docs.lianawallet.com/ | grep -iE 'content-security-policy|x-robots-tag'
+   curl -fsSL -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/guides/recovery/inherited-a-wallet
+   curl -fsS -r 0-99 -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/videos/get-started/open-download-window.mp4
    ```
 
 The canonical links, the sitemap and `robots.txt` name
