@@ -33,8 +33,13 @@ export const docs = defineDocs({
      * Keeps the processed Markdown of every page alongside the compiled MDX.
      * Required by `/llms.txt` and by any page action that hands raw Markdown to
      * a reader or a model.
+     *
+     * `output: 'string'` keeps each component tag as written, which is what
+     * `src/lib/devices-markdown.ts` and `src/lib/releases-markdown.ts` read to
+     * render the device tables and release cards. The default output is a
+     * component that rewrites those tags from code.
      */
-    postprocess: { includeProcessedMarkdown: true },
+    postprocess: { includeProcessedMarkdown: { output: 'string' } },
 
     schema: pageSchema.extend({
       /**

@@ -20,7 +20,6 @@ import Link from 'next/link';
 export function NotFoundPage() {
   return (
     <DocsPage
-      role="main"
       tabIndex={-1}
       tableOfContent={{ enabled: false }}
       tableOfContentPopover={{ enabled: false }}

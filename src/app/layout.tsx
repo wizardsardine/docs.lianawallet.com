@@ -57,9 +57,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Without it, a keyboard reader crosses the entire 268 px sidebar again
           on each navigation.
 
-          `#nd-page` is the <article> fumadocs-ui renders on documentation pages;
-          the landing page and the 404 put the same id on their own <main>, so
-          the link resolves everywhere rather than only inside the docs. The
+          `#nd-page` is the <article> fumadocs-ui renders inside its <main> on
+          every page, the landing page and the 404 included, so the link
+          resolves everywhere rather than only inside the docs. The
           target carries `tabindex="-1"` so a screen reader's virtual cursor
           actually moves: without it the browser scrolls and the reading
           position does not follow.
