@@ -2,11 +2,10 @@
 /**
  * write-htaccess: turn `hosting.config.mjs` into `out/.htaccess`.
  *
- * `pnpm build` runs it after `next build`. The site is served by the Apache of
- * a shared hosting, which reads the `.htaccess` at the root of the site. It
- * uses only what the `.htaccess` of lianawallet.com, on the same hosting,
- * already uses: core directives, `mod_rewrite`, `mod_headers`, `mod_mime`, and
- * `mod_deflate` when present.
+ * `pnpm build` runs it after `next build`. Any Apache 2.4 that honours
+ * `.htaccess` reads it at the root of the site. It uses only core directives
+ * and the modules nearly every Apache host loads: `mod_rewrite`,
+ * `mod_headers`, `mod_mime`, and `mod_deflate` when present.
  *
  * `mod_rewrite` and `mod_headers` are not wrapped in `<IfModule>` on purpose:
  * without them the server answers 500, which the checks after a deploy catch,
@@ -104,7 +103,7 @@ const lines = [
     return `RewriteRule ${match} - [E=LIANA_CACHE_${i}:1]`;
   }),
   '',
-  '# HTTPS only, as on lianawallet.com.',
+  '# HTTPS only.',
   'RewriteCond %{HTTPS} off',
   'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]',
   '',
