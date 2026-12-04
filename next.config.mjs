@@ -6,8 +6,8 @@ const withMDX = createMDX();
  * The whole deployment story of this site rests on three lines below.
  *
  * `output: 'export'` produces a directory of plain files in `out/`. No Node
- * process, no adapter, no vendor runtime: the Apache of a shared hosting
- * serves it as it is.
+ * process, no adapter, no vendor runtime: any Apache that honours
+ * `.htaccess` serves it as it is.
  *
  * A documentation site is the one kind of app that loses nothing here: MDX is
  * compiled at build time, search runs in the browser, and there is no auth, no

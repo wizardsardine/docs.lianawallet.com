@@ -3,7 +3,7 @@
  * content types. This file is the one place they are written.
  *
  * `pnpm build` turns it into `out/.htaccess` (`scripts/write-htaccess.mjs`),
- * which the Apache of the shared hosting reads, and `pnpm preview`
+ * which the Apache that serves the site reads, and `pnpm preview`
  * (`scripts/serve-static.mjs`) applies the redirects, the cache rules and the
  * content types from it, so the end-to-end tests check the same rules.
  *
