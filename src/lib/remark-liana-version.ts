@@ -23,6 +23,11 @@
  * placeholder. Code blocks reach Shiki already filled, so their copy button
  * copies the number as well.
  *
+ * The search index and the Markdown twin are written from the authored source,
+ * not from the tree. So each node whose own source holds a placeholder also gets
+ * its filled source through `replaceSource()`, the hook Fumadocs gives plugins
+ * for that text.
+ *
  * WHAT FAILS THE BUILD
  * The build stops, with the path of the page, on an unknown upper-case name
  * (`{{LIANA_VERISON}}`) and on any `LIANA_VERSION` left after filling, in any
@@ -30,6 +35,7 @@
  * that needs a literal upper-case `{{NAME}}` cannot have one: none does today.
  */
 import { relative } from 'node:path';
+import { replaceSource } from 'fumadocs-core/mdx-plugins/stringifier';
 import { lianaRelease } from './site';
 
 const values: Readonly<Record<string, string>> = {
@@ -82,6 +88,7 @@ type Node = Estree & {
   alt?: unknown;
   attributes?: Attribute[];
   children?: Node[];
+  position?: { start: { offset?: number }; end: { offset?: number } };
 };
 
 const STRING_FIELDS = ['value', 'meta', 'url', 'title', 'alt'] as const;
@@ -151,9 +158,47 @@ function fill(node: Node, where: string): Node {
   return node;
 }
 
+type SourceFile = Parameters<typeof replaceSource>[0];
+type SourceNode = Parameters<typeof replaceSource>[1];
+
+const HAS_PLACEHOLDER = /\{\{\s*[A-Z][A-Z0-9_]*\s*\}\}/;
+
+function range(node: Node): [number, number] | undefined {
+  const start = node.position?.start.offset;
+  const end = node.position?.end.offset;
+  return start === undefined || end === undefined ? undefined : [start, end];
+}
+
+/**
+ * Fills the source of every node whose own text holds a placeholder: a text, a
+ * code block, a link URL, a JSX attribute. A placeholder inside a child is left
+ * to that child, so each edit stays as small as the node that owns it.
+ */
+function fillSource(node: Node, source: string, file: SourceFile, where: string): void {
+  for (const child of node.children ?? []) fillSource(child, source, file, where);
+
+  const own = range(node);
+  if (!own || node.type === 'root') return;
+  let text = source.slice(own[0], own[1]);
+  for (const child of node.children ?? []) {
+    const inner = range(child);
+    if (inner) {
+      const from = inner[0] - own[0];
+      const to = inner[1] - own[0];
+      text = text.slice(0, from) + ' '.repeat(to - from) + text.slice(to);
+    }
+  }
+  if (!HAS_PLACEHOLDER.test(text)) return;
+
+  // The same object the parser made: `Node` only names the fields this file reads.
+  const authored = node as unknown as SourceNode;
+  replaceSource(file, authored, (s) => fillPlaceholders(s.stringify(authored), where));
+}
+
 export function remarkLianaVersion() {
-  return (tree: Node, file: { path?: string; cwd?: string }): void => {
+  return (tree: Node, file: SourceFile): void => {
     const where = file.path ? relative(file.cwd ?? process.cwd(), file.path) : 'A page';
+    fillSource(tree, String(file), file, where);
     fill(tree, where);
   };
 }

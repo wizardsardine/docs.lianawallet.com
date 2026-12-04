@@ -4,7 +4,7 @@ import { source } from '@/lib/source';
 /**
  * The search index, exported once at build time.
  *
- * `staticGET` (not `GET`) serialises the whole Orama database into the response
+ * `staticGET` (not `GET`) serialises the whole ZBSearch database into the response
  * body instead of answering a query. Under `output: 'export'` this route becomes
  * the single file `out/api/search.json`, which the browser downloads on first
  * search. See src/components/search.tsx.

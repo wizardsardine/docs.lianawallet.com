@@ -15,7 +15,7 @@ const PAGE_FRACTION = 0.1;
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /** "4 of 12 seconds": what a screen reader says for the thumb. */
-const describe = (time: number, duration: number) =>
+const describePosition = (time: number, duration: number) =>
   Number.isFinite(duration) && duration > 0
     ? `${Math.floor(time)} of ${Math.round(duration)} seconds`
     : `${Math.floor(time)} seconds`;
@@ -34,7 +34,7 @@ function show(
   const known = Number.isFinite(duration) && duration > 0;
   const fraction = known ? clamp(time / duration, 0, 1) : 0;
   root?.style.setProperty('--liana-clip-progress', String(fraction));
-  const text = describe(time, duration);
+  const text = describePosition(time, duration);
   if (!thumb || thumb.getAttribute('aria-valuetext') === text) return;
   thumb.setAttribute('aria-valuenow', String(Math.round(fraction * 100)));
   thumb.setAttribute('aria-valuetext', text);
@@ -208,7 +208,7 @@ export function ClipProgress({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={0}
-        aria-valuetext={describe(0, Number.NaN)}
+        aria-valuetext={describePosition(0, Number.NaN)}
         onKeyDown={onKeyDown}
       />
     </div>

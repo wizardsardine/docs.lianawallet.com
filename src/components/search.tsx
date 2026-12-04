@@ -1,8 +1,7 @@
 'use client';
 
-import { create } from '@orama/orama';
 import { useDocsSearch } from 'fumadocs-core/search/client';
-import { oramaStaticClient } from 'fumadocs-core/search/client/orama-static';
+import { staticClient } from 'fumadocs-core/search/client/orama-static';
 import {
   SearchDialog,
   SearchDialogClose,
@@ -14,11 +13,12 @@ import {
   SearchDialogOverlay,
   type SharedProps,
 } from 'fumadocs-ui/components/dialog/search';
+import { create } from 'zbsearch';
 
 /**
  * Search, running entirely in the reader's browser.
  *
- * There is no search server. `staticGET` writes the whole Orama index to
+ * There is no search server. `staticGET` writes the whole ZBSearch index to
  * `/api/search.json` at build time; this dialog downloads it once, on first
  * open, and queries it locally. That is what lets the site be a folder of files
  * on any host.
@@ -28,14 +28,14 @@ import {
  * pages, the fix is to swap this one client for a hosted one: the rest of the
  * application does not change.
  */
-function initOrama() {
+function initDB() {
   return create({ schema: { _: 'string' }, language: 'english' });
 }
 
 export default function LianaSearchDialog(props: SharedProps) {
   const { search, setSearch, query } = useDocsSearch({
-    client: oramaStaticClient({
-      initOrama,
+    client: staticClient({
+      initDB,
       // Matches the route file name, `app/api/search.json/route.ts`. The `.json`
       // extension is deliberate: under a static export the handler becomes a
       // real file, and an extensionless one gets served as octet-stream.

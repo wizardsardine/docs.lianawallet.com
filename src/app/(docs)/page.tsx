@@ -84,7 +84,6 @@ export default function DocsHomePage() {
   return (
     <DocsPage
       toc={toc}
-      role="main"
       tabIndex={-1}
       tableOfContent={{ style: 'clerk' }}
       breadcrumb={{ enabled: false }}

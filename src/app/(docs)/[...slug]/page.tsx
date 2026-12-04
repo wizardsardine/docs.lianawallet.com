@@ -38,12 +38,10 @@ export default async function Page(props: { params: Promise<Params> }) {
       toc={page.data.toc}
       full={page.data.full}
       /**
-       * The article is the page's main landmark, and the target of the skip
-       * link. fumadocs renders `<article id="nd-page">` with no landmark role
-       * and no tab stop, so a screen reader has nothing to jump to and the skip
-       * link scrolls without moving the reading position.
+       * The article is the target of the skip link. fumadocs renders
+       * `<article id="nd-page">` inside its own `<main>`, with no tab stop, so
+       * the skip link would scroll without moving the reading position.
        */
-      role="main"
       tabIndex={-1}
       // A Liana Business page takes the blue of its brand as its accent, and
       // its outline follows (liana.tokens.css, LAYER 2b). Other pages: none.

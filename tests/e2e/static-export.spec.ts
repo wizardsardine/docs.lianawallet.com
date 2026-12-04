@@ -22,10 +22,10 @@ test.describe('search runs in the browser', () => {
 
     await input.fill('timelock');
 
-    // Results are buttons carrying `aria-selected`, not listbox options.
+    // Results are the options of a listbox (fumadocs-ui 16.19 and later).
     const result = page
       .getByRole('dialog')
-      .getByRole('button', { name: /timelock/i })
+      .getByRole('option', { name: /timelock/i })
       .first();
     await expect(result).toBeVisible({ timeout: 10_000 });
     await result.click();
