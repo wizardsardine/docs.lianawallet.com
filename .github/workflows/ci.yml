@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: typecheck · lint · checks · build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          # 22.16.0, the same version Cloudflare's build image uses, so CI
+          # validates the environment the site is actually deployed from.
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Also runs the `fumadocs-mdx` postinstall that generates .source.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check contrast
+        run: pnpm contrast
+
+      - name: Check Liana versions
+        run: pnpm versions
+
+      - name: Check changelog thumbnails
+        run: pnpm thumbs --check
+
+      - name: Build
+        run: pnpm build
+
+      # The guard that matters. It is what catches a dependency or a config
+      # change quietly reintroducing a server requirement, months before
+      # anyone would notice on deploy day.
+      - name: Assert the static export shape
+        run: |
+          test -f out/index.html
+          test -f out/404.html
+          test -d out/_next/static
+          test -f out/api/search.json
+          test -f out/llms.txt
+          test -f out/robots.txt
+          test -f out/sitemap.xml
+          test -f out/_headers
+          test -f out/learn/timelocks/index.html
+          test ! -d .next/standalone
+
+      - name: Report the search index size
+        run: |
+          RAW=$(wc -c < out/api/search.json)
+          BR=$(brotli -c out/api/search.json | wc -c)
+          echo "search index: $((RAW / 1024)) KB raw, $((BR / 1024)) KB brotli" >> "$GITHUB_STEP_SUMMARY"
+          # Readers download this on their first search. Past a few hundred
+          # kilobytes compressed, swap the client for a hosted index.
+          if [ "$BR" -gt 512000 ]; then
+            echo "::warning::Search index is over 500 KB compressed"
+          fi
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: out-${{ github.sha }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+
+  licences:
+    name: REUSE compliance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Every tracked file must resolve to a licence through REUSE.toml, and
+      # every licence named there must have its text in LICENSES/.
+      - uses: fsfe/reuse-action@v5
+
+  e2e:
+    name: end-to-end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: verify
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Built here rather than downloaded: the artifact upload does not preserve
+      # the tree well enough to serve, and a rebuild is under a minute.
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test:e2e
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore

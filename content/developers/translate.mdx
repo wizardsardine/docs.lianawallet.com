@@ -1,0 +1,152 @@
+---
+title: Translate Liana
+description: Edit the catalogs that hold the interface text, add an entry or a language, and keep every catalog in sync before you push.
+icon: Languages
+---
+
+Liana's interface text lives in one catalog per language, in the
+`liana-i18n/i18n/` folder of the repository <MinVersion v="16.0" />. English is
+the source.
+
+<Callout title="Liana 16.0 introduced the catalogs">
+  Work on the `master` branch, or on `v16.0` or a later tag. Liana 15.0 has no
+  `liana-i18n` crate.
+</Callout>
+
+## Read a catalog
+
+Each catalog is a `.lang` file, such as `liana_fr.lang`, that names its
+language in its header:
+
+```text
+# Language: Français
+```
+
+The English catalog, `liana_en.lang`, gives each entry an id and its text:
+
+```text
+common-no-label => "No label"
+```
+
+The other catalogs keep the English text next to the translation:
+
+```text
+common-no-label => "No label" => "Aucune étiquette"
+```
+
+- **`NONE`:** The bare word, without quotes, marks an entry nobody has
+  translated yet. Liana shows the English text for it.
+- **Long entries:** Write the id on its own line, each `=> "…"` on the lines
+  that follow, and end the entry with `;;`.
+- **Line breaks:** Write `\n` inside a value.
+
+## Add an entry
+
+```console
+$ cargo run -p liana-i18n-toolbox -- add-entry coins-label "Label"
+synced: liana-i18n/i18n/liana_fr.lang
+synced: liana-i18n/i18n/liana_it.lang
+synced: liana-i18n/i18n/liana_pt-BR.lang
+synced: liana-i18n/i18n/liana_pt-PT.lang
+added 'coins-label'
+```
+
+The tool adds the English value to `liana_en.lang` and marks the entry `NONE`
+in every other catalog.
+
+## Add a language
+
+Pass the locale, then the name the language picker shows, written in that
+language:
+
+```console
+$ cargo run -p liana-i18n-toolbox -- add-lang de Deutsch
+created liana-i18n/i18n/liana_de.lang
+Deutsch is picked up by the next build
+```
+
+The new catalog starts with every entry at `NONE`. After the next build,
+German appears in the language picker. Nothing else needs editing.
+
+## Change the English text of an entry
+
+Edit the value in `liana_en.lang` only, for example from `"No label"` to
+`"No label yet"`. The other catalogs no longer match, so `cargo build` fails,
+and so does the check that CI runs:
+
+```console
+$ cargo run -p liana-i18n-toolbox -- sync --verify
+outdated: liana-i18n/i18n/liana_fr.lang
+outdated: liana-i18n/i18n/liana_it.lang
+outdated: liana-i18n/i18n/liana_pt-BR.lang
+outdated: liana-i18n/i18n/liana_pt-PT.lang
+```
+
+Run `sync` to rewrite the other catalogs:
+
+```console
+$ cargo run -p liana-i18n-toolbox -- sync
+synced: liana-i18n/i18n/liana_fr.lang
+synced: liana-i18n/i18n/liana_it.lang
+synced: liana-i18n/i18n/liana_pt-BR.lang
+synced: liana-i18n/i18n/liana_pt-PT.lang
+```
+
+In each other catalog, the entry's translation becomes `NONE`, with the old
+one kept as a note:
+
+```text
+common-no-label => "No label yet" => NONE # "Aucune étiquette"
+```
+
+## Translate an entry
+
+In the catalog of your language, find each `NONE` and replace it with your
+translation, in double quotes. Delete the note that may follow it, such as
+`# "Aucune étiquette"`, because the build rejects a translated entry that keeps
+one:
+
+```text title="liana_fr.lang"
+common-no-label => "No label yet" => "Pas encore d'étiquette"
+```
+
+## Check a translation in Liana
+
+In a `liana-gui` that you [built](/developers/build-from-source/) from your
+branch, select the language under **Language** in **Settings** > **General**.
+Liana switches at once. The launcher shows the same picker in its top bar.
+
+<Figure src="/images/developers/translate/language-picker.webp" alt="Settings > General in Liana 16.0, with the Language picker open on English, Français, Italiano, Português (Brasil) and Português (Portugal)." width={1920} height={1171} caption="The Language picker lists each catalog under the name its header gives." />
+
+## Check the catalogs before you push
+
+CI runs these two checks on the tip of your branch:
+
+```bash
+cargo run -p liana-i18n-toolbox -- sync --verify
+cargo run -p liana-i18n-toolbox -- check-ids
+```
+
+- **`sync --verify`:** Fails on a catalog that no longer matches the English
+  one.
+- **`check-ids`:** Fails on an id that the code uses but the English catalog
+  lacks, and on an id in the catalog that nothing uses.
+
+When they pass, `sync --verify` prints `catalogs are synced with liana_en.lang`
+and `check-ids` prints `i18n id check passed`. Also run this test, which fails
+on a catalog it cannot read:
+
+```bash
+cargo test -p liana-i18n
+```
+
+## Next steps
+
+<Cards>
+  <Card href="/developers/contributing/" title="Contribute to Liana">
+    Discuss a change and prepare a pull request.
+  </Card>
+  <Card href="/developers/testing/" title="Run the tests">
+    Unit tests, functional tests on regtest, and fuzz targets.
+  </Card>
+</Cards>

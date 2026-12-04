@@ -1,0 +1,81 @@
+---
+title: Coldcard
+sidebarTitle: Overview
+description: "Which Coldcard models and firmware work with Liana, what to know before you use one, and how to fix common problems."
+icon: BrandColdcard
+---
+
+## You will need
+
+<DeviceFirmware device="coldcard" />
+
+<DeviceModels device="coldcard" />
+
+- **Connection:** A USB data cable, or a microSD card for every exchange.
+
+## What is specific to Coldcard
+
+Liana needs Coldcard's Edge firmware, for now the only Coldcard firmware that
+supports [Miniscript](/learn/glossary/#miniscript). Edge versions end in `X` on
+the Mk4 and Mk5, and in `QX` on the Q.
+
+<Callout type="warn" title="Edge is Coinkite's preview firmware">
+  Coinkite writes that Edge "has not been qualified and tested to the same
+  standard as a normal release". Its release notes add "DO NOT use for large
+  Bitcoin amounts".
+</Callout>
+
+<Callout type="error" title="Your Coldcard generated its seed phrase before the July 2026 fix?">
+  Seed phrases generated on a Mk4 or Mk5 before 5.6.0 or Edge 6.6.0X, or on a Q
+  before 1.5.0Q or Edge 6.6.0QX, have very little entropy and can be found by
+  brute force. An update does not repair them. Generate a new seed phrase on the
+  updated Coldcard, build a new Liana wallet with it, and move your coins there.
+  Read
+  [Wizardsardine's article on the Coldcard flaw](https://wizardsardine.com/blog/coldcard-rng-vulnerability/)
+  before you start.
+</Callout>
+
+On every model:
+
+- **USB starts off:** A Coldcard turns off its USB port during setup. Turn it
+  back on before you connect it to Liana.
+- **Refresh-only key:** Coldcard's spending policy can let a Coldcard
+  [refresh](/guides/refresh-coins/) your coins while it refuses any payment
+  out of the wallet. Your model's page shows how to set it up.
+
+## Known limitations
+
+- **Standard firmware:** For now, it has no Miniscript. Liana refuses a
+  Coldcard that runs it, and lists it with
+  **Install firmware version Edge firmware v6.2.1 or later**. No Q build
+  carries that number, so on a Q install the latest `QX` build.
+- **One wallet name for USB:** Over USB, Liana asks the Coldcard for the wallet
+  `Liana-<checksum>`, with a capital L. A wallet registered from a file takes
+  the file's name, so save the descriptor file as `Liana-<checksum>.txt`. A
+  wallet imported from `liana-<checksum>.txt` fails over USB with
+  `Miniscript wallet not found` until you rename it under **Settings** >
+  **Multisig/Miniscript**.
+- **Address display over USB:** It needs Edge 6.2.2X or later on the Mk4 and
+  Mk5. Every QX build of the Q has it.
+- **No registration check:** Liana does not warn you when a Coldcard lacks the
+  descriptor. Register it before you receive bitcoin.
+- **Spending policy:** It restricts the Coldcard, not the wallet. Neither Liana
+  nor Bitcoin Script enforces it, so the same seed phrase on another device
+  signs without any restriction. Once active, it applies on every spending
+  path, so the Coldcard cannot pay out through a recovery path either. It also
+  hides **Settings** and blocks new registrations over USB.
+- **No QR or NFC transfers on the Q:** Liana 16.0 shows no QR code for a
+  descriptor or a PSBT, and does not use NFC. With Liana, the Q's scanner only
+  checks addresses and whitelists them.
+- **Address check range on the Q:** The QR address check covers the first 764
+  receive and 764 change addresses of each wallet.
+
+## Fix common problems
+
+| Symptom | Fix |
+| --- | --- |
+| Liana does not list the Coldcard | Unlock it, use a data cable, and set **Settings** > **Hardware On/Off** > **USB Port** to **Default On**. See [Fix device detection](/guides/troubleshooting/device-not-detected/). |
+| **Install firmware version Edge firmware v6.2.1 or later** (**Device version not supported, upgrade to version > Edge firmware v6.2.1**) | Install the Edge firmware, as your model's page describes. |
+| `Update firmware to … or later to use Taproot.` on the key, in the installer | Install or update the Edge firmware to the Taproot version in the table above, or select **Segwit** as [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type) shows. |
+| An error that mentions `Miniscript wallet not found` | Rename the wallet `Liana-<checksum>` in **Settings** > **Multisig/Miniscript**. |
+| **Spending Policy violation.** | The transaction breaks the Coldcard's spending policy, such as a payment off its whitelist. |

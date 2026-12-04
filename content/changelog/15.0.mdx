@@ -1,0 +1,68 @@
+---
+title: Liana 15.0
+description: Reworks the interface and the installer a second time, asks for a label before generating a receive address, and fixes Ledger devices reported as locked.
+version: '15.0'
+summary: 'Second interface rework, label-first receive flow'
+date: 2026-08-01
+release: https://github.com/wizardsardine/liana/releases/tag/v15.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/15.0/sardine-label-first.webp"
+  alt="The sardine witch dives toward a blank receive card and slaps a tag marked Savings on it, and the first chunks of an address appear below."
+  width={1920}
+  height={960}
+  caption="In Liana 15.0, you enter a label first, then Liana generates the address."
+  priority
+/>
+
+## Upgrading
+
+15.0 is an optional upgrade. The release notes list no change to the descriptor
+or to the backup files.
+
+The home, receive and send panels look different, and so does the installer.
+The receive panel asks for a label before it generates an address. It displays
+the address in chunks so it is easier to read. 15.0 also fixes Ledger devices
+always being reported as locked.
+
+If you build Liana from source, 15.0 needs Rust 1.88.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana GUI
+
+- Reworked the home, receive and send panels, the installer flow, the tab menu
+  and the responsive behavior of the sidebar. The rework adds new signing device
+  modals, a chunked address display, and new badges, cards and amount
+  components. It also redefines the primary, secondary and tertiary buttons and
+  their sizes.
+- Reworked the receive flow so that you enter a label first. Liana then
+  generates the address. See [Add labels](/guides/labels/).
+- Added a spinner while the installer loads a long descriptor.
+- Added feedback to the copy buttons across the interface.
+- Enabled the cosigner token in the installer.
+- Limited label inputs to 80 bytes.
+- Linked Liana Connect credentials by the `user_id` of the JWT.
+- Removed the address index from the **Show QR Code** view of a receive
+  address, and moved it to the address verification step.
+- Changed the format of the receive address to make it easier to read.
+
+### Dependencies
+
+- Bumped iced to 0.14.
+- Bumped Rust to 1.88.
+
+## Fixes
+
+### Liana GUI
+
+- Fixed the signing device entry.
+- Fixed Ledger devices always being reported as locked.
+- Hid Liana Business wallets in the `liana-gui` installer.
+- Reworded the spend warning shown when a label is missing.
+- Made the wallet entries of the launcher consistent in height.
+- Fixed the reproducible Windows build by stripping the COFF symbol table.

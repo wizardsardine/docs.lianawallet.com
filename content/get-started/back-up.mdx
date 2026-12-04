@@ -1,0 +1,168 @@
+---
+title: Back up your wallet
+description: Back up the descriptor, then register it on your signing devices.
+icon: Archive
+---
+
+Complete each backup step of the installer before you receive bitcoin. Keep
+your signing devices at hand.
+
+<Callout type="error" title="Seed phrases alone do not restore a Liana wallet">
+  To recover your bitcoin, you need the [descriptor](/learn/descriptors/) and
+  enough keys to sign on one spending path. Without the descriptor, Liana
+  cannot find your coins, even with every seed phrase in hand.
+</Callout>
+
+## Back up the descriptor
+
+<Steps>
+
+<Step>
+
+### Save the descriptor file
+
+On **Back up your wallet configuration (descriptor)**, select
+**Back up descriptor**. Your operating system asks where to save the file, and
+suggests the name `liana.bip138`.
+
+Liana encrypts the file. To decrypt it later, Liana needs one key of the wallet:
+one of its signing devices, connected, or the xpub of one of its keys. The file
+holds the descriptor and no seed phrase.
+
+<Callout type="warn" title="How to keep the descriptor backup">
+  Back up the descriptor only in this encrypted form. Liana also shows the
+  plain-text descriptor on this screen, with a copy button. Wizardsardine does
+  not recommend keeping that text as a backup, for privacy. Whoever reads it
+  sees your balance, your history and your timelocks, as
+  [The descriptor is private, not secret](/learn/descriptors/#the-descriptor-is-private-not-secret)
+  explains.
+
+  Keep copies of the file in as many private places as you like, so that you
+  never lose the last one. Because it is encrypted, it can sit in your cloud
+  storage, in an email to yourself, on a USB drive, or with a relative you
+  trust. [Store the descriptor](/guides/descriptor-backup/) lists more
+  places. Never put a seed phrase in any of these places.
+
+  A copy of the file
+  [tells its reader that you own a Bitcoin wallet](/learn/descriptors/#a-copy-tells-its-reader-that-you-own-a-bitcoin-wallet).
+  Do not publish it on purpose, least of all where it can be tied to your name,
+  such as a social network. Never keep the descriptor on paper alone.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Confirm the descriptor backup
+
+Below the descriptor, Liana lists who can spend and when, under the name of each
+key. If a name or the delay is wrong, select **Previous** and fix it on
+**Set keys**.
+
+Tick **I have backed up my descriptor**, then select **Next**.
+
+<Video src="/videos/get-started/confirm-descriptor-backup.mp4" caption="Check the name and the delay of each key, then tick the box and select Next. In this example, My Ledger spends on the primary path and Heir key after 52596 blocks (~1y)." />
+
+</Step>
+
+</Steps>
+
+## Register the descriptor on your signing devices
+
+Liana shows **Register descriptor** when a key of the wallet comes from a
+connected signing device. [Register](/learn/glossary/#register) the descriptor
+on each of your signing devices, because a signing device needs it to work with
+the wallet.
+
+<Callout type="error" title="Registration does not replace the descriptor backup">
+  A signing device can be lost or reset, and its registration with it. Restore
+  the wallet from your descriptor backup, never from
+  [what a device keeps](/learn/descriptor-registration/#where-each-device-keeps-the-registration).
+</Callout>
+
+Liana registers the wallet under the name `Liana-` followed by the
+[checksum](/learn/glossary/#checksum) of the descriptor. Look for that name on
+each device.
+
+<Steps>
+
+<Step>
+
+### Register the descriptor on each device
+
+Connect and unlock one of your signing devices, then select it in the list.
+Liana shows `Processing, please check your device` while the device displays
+the wallet. Check the wallet on the device's screen, then approve the
+registration. Liana then marks the device with a check mark.
+
+Repeat for each signing device of the wallet, yours and your heir's. A device
+with no USB link to Liana loads the descriptor from a file instead.
+
+Your device's page below shows its screens and how to approve.
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Confirm the registration on the Ledger's screen.
+  </Card>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Confirm the registration on the Coldcard's screen.
+  </Card>
+  <Card href="/devices/bitbox/" title="BitBox">
+    Confirm the registration on the BitBox's screen.
+  </Card>
+  <Card href="/devices/jade/" title="Blockstream Jade">
+    Confirm the registration on the Jade's screen.
+  </Card>
+  <Card href="/devices/specter-diy/" title="Specter DIY">
+    Confirm the registration on the Specter DIY's screen.
+  </Card>
+  <Card href="/devices/krux/" title="Krux">
+    Load the descriptor on the Krux from a microSD card.
+  </Card>
+  <Card href="/learn/descriptor-registration/" title="Descriptor registration">
+    See what each device keeps, and when to register again.
+  </Card>
+</Cards>
+
+</Step>
+
+<Step>
+
+### Confirm the registration
+
+Tick **I have registered the descriptor on my device(s)**, then select
+**Next**.
+
+<Video src="/videos/get-started/register-descriptor.mp4" caption="Select each device in turn and approve on it. Liana marks each one with a check mark. Then tick the box." />
+
+</Step>
+
+</Steps>
+
+## Store each backup in a different place
+
+- **The `liana.bip138` file:** In as many private places as you like, as
+  [Save the descriptor file](#save-the-descriptor-file) says.
+- **Each seed phrase:** The one you wrote down when you set up each signing
+  device. Liana never shows it. Keep it offline, on paper or metal, apart from
+  the others.
+
+Before you continue, check that every key you hold has a written seed phrase,
+and that no digital copy of a seed phrase exists.
+
+<Cards>
+  <Card href="/learn/descriptors/" title="Descriptors">
+    See why the descriptor matters as much as the keys.
+  </Card>
+  <Card href="/guides/inheritance/" title="Set up inheritance">
+    Prepare what the holder of a recovery key needs.
+  </Card>
+</Cards>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/choose-a-backend/" title="Choose a backend">
+    Connect the wallet to the Bitcoin network.
+  </Card>
+</Cards>

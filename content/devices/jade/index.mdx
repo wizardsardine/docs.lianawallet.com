@@ -1,0 +1,71 @@
+---
+title: Blockstream Jade
+sidebarTitle: Overview
+description: The Jade models Liana works with, what differs with a Jade, and how to fix common problems.
+icon: BrandJade
+---
+
+Liana talks to every Jade model over its USB cable, never over QR codes or
+Bluetooth.
+
+## You will need
+
+<DeviceFirmware device="jade" />
+
+<DeviceModels device="jade" />
+
+## What is specific to Blockstream Jade
+
+- **USB, not QR Mode:** A Jade Classic or Jade Plus session opened in
+  **QR Mode**, with **QR PIN Unlock** or **Scan SeedQR**, refuses USB, so Liana
+  cannot use it. Select **USB** when the Jade asks how it connects.
+- **Network locked after the PIN:** The first time an app unlocks the Jade after
+  you set the PIN, the Jade locks itself to that app's network: mainnet, or the
+  test networks. Liana unlocks it on the network of the wallet or installer that
+  is open. Afterwards, only a factory reset or another wipe of its wallet
+  changes the network. So does the **Network** setting of a **QR PIN Unlock**
+  session on a Jade Classic or Jade Plus.
+- **Temporary Signer for tests:** A **Temporary Signer** has no PIN and needs no
+  PIN server. The Jade forgets it and its network when it turns off or
+  restarts. Each model's page shows how to sign with one.
+- **Unlock through a PIN server:** Liana relays each unlock to the PIN server
+  the Jade names, Blockstream's by default. The computer needs internet access.
+- **Wallet name on the Jade:** Liana registers the descriptor under the name
+  `Liana-` followed by the eight characters that end the descriptor, after the
+  `#`.
+- **No firmware check:** Liana does not check the Jade's firmware version.
+  Before you unlock the Jade, read its version in the bottom-right corner of
+  its home screen and compare it with the table above.
+
+<Figure src="/images/devices/jade/wallet-descriptor-checksum.webp" alt="Settings > Wallet in Liana, with the end of the descriptor after the # and the Register on device button." width={1520} height={783} caption="The eight characters after the # end the descriptor. The Jade names the wallet Liana- followed by them." />
+
+## Known limitations
+
+- **USB Storage menu:** Liana does not use the **USB Storage** menu of the Jade
+  Plus.
+- **No battery on the Jade Core:** The Jade Core turns off when you unplug it,
+  and a temporary signer goes with it.
+- **No Taproot:** The Jade signs a Taproot input only through its key path,
+  with no script. A Liana Taproot wallet always has scripts.
+- **16 registered wallets:** The Jade stores 16 registered descriptors at most.
+  Delete old ones under **Options** > **Wallet** > **Registered Wallets**.
+- **Descriptor size:** The Jade accepts at most 15 keys and a policy template of
+  511 characters.
+
+## Fix common problems
+
+<Callout type="error" title="A factory reset erases the key">
+  Before you reset a Jade, check that you have its seed phrase. Without it, any
+  bitcoin that only this key can spend is lost.
+</Callout>
+
+| Symptom | Fix |
+| --- | --- |
+| Liana does not list the Jade | Quit any other program connected to the Jade, such as the Blockstream app. Liana needs the USB connection alone. |
+| The Jade leaves Liana's list after you enter the PIN | Liana could not reach the PIN server. Connect the computer to the internet, then reconnect the Jade. |
+| `Wrong network in device settings`, or `The device is configured on the wrong network` in the **Select key source** window | The Jade is locked to another network. Use a **Temporary Signer** to test, or factory reset the Jade and set it up again. |
+| `Already have maximum number of descriptor wallets` | Delete an old registration under **Options** > **Wallet** > **Registered Wallets**. |
+| `This device doesn't support Taproot. Switch to Segwit or use another device.` | Select **Segwit** when you create the wallet, as [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type) shows. |
+
+[Fix device detection](/guides/troubleshooting/device-not-detected/) covers the
+other statuses.

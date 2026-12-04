@@ -1,0 +1,560 @@
+---
+title: Q
+description: Prepare a Coldcard Q, register the Liana descriptor on it, and sign over USB or from a microSD card.
+icon: DeviceColdcardQ
+---
+
+<DevicePhoto device="coldcard" model="q" />
+
+## You will need
+
+- **Edge 6.6.0QX or later:** Every Edge build for the Q meets both floors on the
+  [Coldcard page](/devices/coldcard/#you-will-need).
+  [What is specific to Coldcard](/devices/coldcard/#what-is-specific-to-coldcard)
+  explains why you need 6.6.0QX.
+- **Power:** Three AAA batteries, which Coinkite does not include, or a USB-C
+  cable. The Q does not turn on by itself when you plug in a cable.
+- **A USB-C data cable:** To connect over USB.
+- **A microSD card:** To install the firmware, and for every air-gapped
+  exchange. Use FAT32, 32 GB or less. A second card is optional.
+
+On the Q, **ENTER** approves and **CANCEL** rejects or closes a screen. The
+screen shows ten lines at a time. Press the down and up arrow keys to scroll
+one screen at a time.
+
+## Prepare the Q
+
+<Steps>
+
+<Step>
+
+### Install the Edge firmware
+
+Download the Edge firmware for the Q from
+[coldcard.com/downloads](https://coldcard.com/downloads). Its version ends in
+`QX`, as in `6.6.1QX`. Check its signature as
+[Coinkite's upgrade guide](https://coldcard.com/docs/upgrade/) describes.
+
+Copy the file to the microSD card, and insert the card in slot A, the top slot
+on the left side, gold contacts facing the screen. Go to **Advanced/Tools** >
+**Upgrade Firmware** > **From MicroSD**, and select the file. The Q refuses to
+start the upgrade on low batteries, so fit fresh ones or plug in a USB-C cable.
+
+<Figure src="/images/devices/coldcard/upgrade-from-microsd-on-q.webp" alt="Coldcard Q Upgrade Firmware menu with From MicroSD selected under Show Version." width={1036} height={992} caption="Select From MicroSD, then the firmware file on the card." />
+
+</Step>
+
+<Step>
+
+### Check the version
+
+Go to **Advanced/Tools** > **Upgrade Firmware** > **Show Version**. The version
+must be 6.6.0QX or later.
+
+<Figure src="/images/devices/coldcard/show-version-on-q.webp" alt="Coldcard Q screen titled Coldcard Firmware, showing the version 6.6.1QX and the date 2026-08-31, then the bootloader version." width={1036} height={992} caption="The first lines of Show Version give the firmware version. It ends in QX on Edge firmware." />
+
+</Step>
+
+<Step>
+
+### Create the seed phrase on the updated firmware
+
+<Callout type="error" title="Your Q generated its seed phrase before 1.5.0Q or Edge 6.6.0QX?">
+  Generate a new seed phrase on the updated Q, build a new Liana wallet with it,
+  and move your coins there. The
+  [Coldcard page](/devices/coldcard/#what-is-specific-to-coldcard) explains
+  why.
+</Callout>
+
+On a Q with no seed phrase yet, select **New Seed Words**, then **12 Words** or
+**24 Words**. Add the entropy the Q asks for, and write the words down.
+
+<Figure src="/images/devices/coldcard/seed-entropy-on-q.webp" alt="Coldcard Q menu listing Mash Keys, Dice Rolls, Coin Flips, View TRNG Words and CANCEL." width={1036} height={992} caption="After 12 Words or 24 Words, the Q asks how you add your own entropy." />
+
+</Step>
+
+<Step>
+
+### Turn on the USB port
+
+To connect the Q to Liana, go to **Settings** > **Hardware On/Off** >
+**USB Port** and select **Default On**, as the
+[Coldcard page](/devices/coldcard/#what-is-specific-to-coldcard) explains. Skip
+this step if you only use microSD cards.
+
+<Figure src="/images/devices/coldcard/usb-port-on-q.webp" alt="Coldcard Q USB Port setting with Default On ticked above Disable USB." width={1036} height={992} caption="Default On keeps the USB port on after every restart." />
+
+</Step>
+
+<Step>
+
+### Match Liana's network
+
+Leave **Testnet Mode** on **Bitcoin** for a mainnet wallet. For a Liana wallet
+on signet or testnet, go to **Advanced/Tools** > **Danger Zone** >
+**Testnet Mode** and select **Testnet4**. Select **Regtest** for regtest.
+
+<Figure src="/images/devices/coldcard/testnet-mode-on-q.webp" alt="Coldcard Q Testnet Mode setting listing Bitcoin, ticked, then Testnet4 and Regtest." width={1036} height={992} caption="Bitcoin is the setting for a mainnet wallet." />
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Turn on the Q
+
+Hold the power key for one second.
+
+</Step>
+
+<Step>
+
+### Unlock the Q
+
+Enter the PIN prefix and press **ENTER**. If the two anti-phishing words are
+not the ones you wrote down, stop and do not enter the suffix. Otherwise, enter
+the suffix and press **ENTER**.
+
+<Figure src="/images/devices/coldcard/anti-phishing-words-on-q.webp" alt="Coldcard Q screen reading Enter second part of PIN, with the two anti-phishing words under the PIN boxes." width={1036} height={992} caption="After the PIN prefix, the Q shows your two anti-phishing words under the PIN boxes. Enter the suffix only if you recognize them." />
+
+</Step>
+
+<Step>
+
+### Plug in the Q
+
+Connect the USB-C cable to the Q, then to the computer. Liana lists the Q as
+`coldcard`, followed by its [fingerprint](/learn/glossary/#fingerprint). It
+does not tell a Q from a Mk4. When Liana asks for a key, select it under
+**Detected devices**.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+Run the Q on batteries, turn it on, and unlock it. Keep the card in slot A.
+Whenever the Q asks where to read or write a file, press **1** for the card in
+slot A, or **B** for the card in slot B.
+
+<Steps>
+
+<Step>
+
+### Export the xpub from the Q
+
+Go to **Settings** > **Multisig/Miniscript** > **Export XPUB** and press
+**ENTER**. At **Account Number:**, enter `0`, the account Liana uses by
+default. Press **ENTER**, then press **1**. The Q writes a `ccxp-` file, named
+after its fingerprint, to the card.
+
+<Figure src="/images/devices/coldcard/export-xpub-written-on-q.webp" alt="Coldcard Q screen reading Multisig XPUB file written: ccxp-0F056943.json, then the signature file ccxp-0F056943.sig." width={1036} height={992} caption="The Q names the file after its fingerprint, here 0F056943." />
+
+</Step>
+
+<Step>
+
+### Import the file into Liana
+
+When Liana asks for a key, open **Other options** and select
+**Import extended public key file (xpub)**. Select the `ccxp-` file.
+<MinVersion v="14.0" />
+
+<Figure src="/images/devices/coldcard/key-picker-import-xpub-file.webp" alt="Liana's key picker with Other options expanded, showing Import extended public key file (xpub)." width={1430} height={1224} caption="Open Other options and select Import extended public key file (xpub) to load the ccxp file." />
+
+</Step>
+
+</Steps>
+
+Every later exchange is a file on the card. The
+[Sign air-gapped](/guides/air-gapped-signing/) guide covers the files in
+detail.
+
+</Tab>
+
+</Tabs>
+
+## Register the descriptor
+
+Register the descriptor on every Coldcard of the wallet, including one that
+holds only a recovery key. The Q signs for a Miniscript wallet only once you
+have registered it. [The Signing devices page](/devices/) explains why.
+
+<Steps>
+
+<Step>
+
+### Send the descriptor to the Q
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+During wallet creation, select the Q in the **Register descriptor** step. For
+a wallet that already exists, go to **Settings** > **Wallet**, select
+**Register on device**, then select the Q.
+
+</Tab>
+
+<Tab value="SD card">
+
+In Liana, go to **Settings** > **Import/export** and select
+**Descriptor only - plain-text**. Liana suggests the name
+`liana-<checksum>.txt`. Save it as `Liana-<checksum>.txt`, with a capital L, at
+the top of the card, as
+[Known limitations](/devices/coldcard/#known-limitations) explains.
+
+The file holds the descriptor in plain text, for the Q to read. Wizardsardine
+does not recommend keeping it as a backup, for privacy. Whoever reads it sees
+your balance, your history and your timelocks, as
+[The descriptor is private, not secret](/learn/descriptors/#the-descriptor-is-private-not-secret)
+explains.
+
+On the Q, go to **Settings** > **Multisig/Miniscript** > **Import**, press
+**1**, and select the file.
+
+<Figure src="/images/devices/coldcard/import-descriptor-file-on-q.webp" alt="Coldcard Q file list showing Liana-h5md234p.txt, selected." width={1036} height={992} caption="Select the descriptor file. The Q names the wallet after it." />
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Read the policy on the Q
+
+The Q asks **Create new miniscript wallet?** and shows the wallet name, the
+script type and the policy. Check the timelock in `older(…)` and the number of
+keys (`@0`, `@1`) against the wallet you built. Press **1** to compare each
+key's fingerprint.
+
+<Figure src="/images/devices/coldcard/register-on-q.webp" alt="Coldcard Q screen reading Create new miniscript wallet?, Wallet Name Liana-h5md234p, Segwit P2WSH, and the policy with older(52596)." width={1036} height={992} caption="The Q shows the wallet name and the policy. Check the timelock in older() before you press ENTER." />
+
+</Step>
+
+<Step>
+
+### Approve on the Q
+
+The screen ends with **OK to approve, X to cancel.** On the Q, press
+**ENTER**. The Q shows **Saved.** and lists the wallet under **Settings** >
+**Multisig/Miniscript**. In the installer, over USB, Liana puts a check mark
+next to the Q.
+
+<Figure src="/images/devices/coldcard/wallet-saved-on-q.webp" alt="Coldcard Q Multisig/Miniscript menu with the wallet Liana-h5md234p at the top, above Import and Export XPUB." width={1036} height={992} caption="The registered wallet heads the Multisig/Miniscript menu." />
+
+</Step>
+
+<Step>
+
+### Tell Liana you are done
+
+During wallet creation, tick
+**I have registered the descriptor on my device(s)** and select **Next**. A Q
+you use only by microSD card cannot register during wallet creation. Tick the
+box anyway, then register from the file before you receive bitcoin.
+
+</Step>
+
+</Steps>
+
+## Verify an address
+
+Check each new address on the Q before you share it.
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Ask the Q to display the address
+
+Generate an address as in [Receive your first bitcoin](/get-started/receive/),
+then select **Verify on signing device**. Under
+**Select device to verify address on:**, select the Q.
+
+</Step>
+
+<Step>
+
+### Compare the two addresses
+
+Under **Address:**, the Q shows the address, then **Wallet:**, **Index:** and
+**Change:**. Check that the address matches the one in Liana, and that the index
+matches the **Derivation index:** that Liana shows. Press **ENTER** to close.
+
+<Figure src="/images/devices/coldcard/show-address-on-q.webp" alt="Coldcard Q address screen showing a bc1q address in groups of four characters, then Wallet Liana-h5md234p and Index 0." width={1036} height={992} caption="Compare the address and its index with the Verify address window in Liana." />
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+With no cable, the Q's QR scanner checks the address against the wallets you
+registered.
+
+<Steps>
+
+<Step>
+
+### Show the address in Liana
+
+On the address you want to check, select **Show QR code**.
+
+</Step>
+
+<Step>
+
+### Scan it with the Q
+
+On the Q's main menu, press **QR**. Point the Q's top edge, where the scanner's
+lens faces, at the QR code.
+
+</Step>
+
+<Step>
+
+### Search the Q's wallets
+
+On the **Payment Address** screen, press **1**. The Q shows
+**Verified Address** and the wallet name if the address belongs to a wallet you
+registered, or **Unknown Address**.
+
+<Figure src="/images/devices/coldcard/qr-address-check-on-q.webp" alt="Coldcard Q screen titled Verified Address, showing the address and Found in wallet Liana-h5md234p." width={1036} height={992} caption="The Q finds the address in the wallet you registered." />
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## Sign a transaction
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Send the PSBT to the Q
+
+Build the transaction as in [Send bitcoin](/guides/send/) and select **Sign**.
+Under **Select signing device to sign with:**, select the Q.
+
+</Step>
+
+<Step>
+
+### Check the transaction on the Q
+
+The Q asks **OK TO SEND?** and shows the amount, the network fee and each
+destination. Scroll to the end and compare them with the payment you intended.
+Press **2** to explore the transaction.
+
+<Figure
+  src="/images/devices/coldcard/ok-to-send-on-q.webp"
+  alt="A Coldcard Q screen titled OK TO SEND?, showing the wallet Liana-h5md234p, the amount sent, the network fee, one input and two outputs."
+  width={1036}
+  height={992}
+  caption="The Q opens its review on the amount and the network fee. Scroll down to check each destination."
+/>
+
+</Step>
+
+<Step>
+
+### Approve on the Q
+
+Press **ENTER**, or **CANCEL** to abort. The Q sends the signature back. Liana
+adds the signature to the draft. Its **Signatures** count reaches the threshold,
+such as `2 of 2`, once the path has every signature it needs.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+<Steps>
+
+<Step>
+
+### Export the PSBT
+
+Save the draft, then select **Export** in its **Signatures** card. Save
+`psbt.psbt` at the top of the microSD card.
+
+</Step>
+
+<Step>
+
+### Sign on the Q
+
+Insert the card in slot A and select **Ready To Sign**. Check the transaction
+under **OK TO SEND?**, then press **ENTER**. The Q writes `psbt-part.psbt`
+next to the original, even when the transaction has all its signatures. Only a
+Taproot wallet signed by its single primary key gets `psbt-signed.psbt`. With a
+card in each slot, press **B** instead of **ENTER** to write the signed file to
+slot B.
+
+<Figure src="/images/devices/coldcard/psbt-signed-on-q.webp" alt="Coldcard Q screen titled PSBT Signed, reading Updated PSBT is: psbt-part.psbt." width={1036} height={992} caption="The Q names the file it wrote to the card. Import that file into Liana." />
+
+</Step>
+
+<Step>
+
+### Import the signed PSBT
+
+In the draft's **Signatures** card, select **Import** and select the `.psbt`
+file. Liana cannot import a `psbt-final.txn` file, which the Q writes only next
+to `psbt-signed.psbt`.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+If the spending path needs more signatures, sign with the next device.
+
+## Sign with a recovery path
+
+Once a recovery path is available, build the transaction in **Recovery**, as
+in [Recover in Liana](/guides/recovery/spend-with-recovery-path/). Then sign as
+above, with the Coldcard that holds a key of that path. The registration you
+already made covers every path of the descriptor.
+
+On the review screen, the Q lists the wait under **TX LOCKTIMES**, as
+`Block height RTL`, for example `maximum 52596 blocks`. Liana shows
+`This signing device is not part of this spending path.` next to a device that
+holds a key of this wallet but none of that path.
+
+<Figure src="/images/devices/coldcard/recovery-locktimes-on-q.webp" alt="Coldcard Q transaction review showing the destination, then TX LOCKTIMES with Block height RTL: 1 input(s), maximum 52596 blocks." width={1036} height={992} caption="On a recovery transaction, the Q lists the relative timelock under TX LOCKTIMES." />
+
+## Use the Q as a refresh-only key
+
+Coldcard's Single Signer Spending Policy (SSSP) makes the Q refuse any
+transaction that breaks rules you set. Whitelist one of your own addresses,
+and the Q signs a [refresh](/guides/refresh-coins/) but refuses any payment
+out of the wallet. It accepts your own addresses as change, whether or not
+they are on the list.
+
+<Figure
+  src="/images/devices/coldcard/sssp-refresh-only-key-on-q.webp"
+  alt="The Coldcard Q sits on the edge of your wallet, with one of your own addresses on its whitelist. It signs a refresh that returns to your own address and refuses a payment to an outside address."
+  width={1920}
+  height={1000}
+  caption="A refresh pays back into your wallet, so the Q signs it. A payment to an outside address leaves the wallet, so the Q refuses it."
+/>
+
+Register the descriptor first, and read the
+[spending policy limits](/devices/coldcard/#known-limitations) before you
+start.
+
+<Steps>
+
+<Step>
+
+### Set the Policy Unlock PIN
+
+Go to **Advanced/Tools** > **Spending Policy** > **Single-Signer**, read the
+screen, and press **ENTER**. Enter a new PIN, in two parts like the main PIN.
+This PIN is the only way to edit or leave the policy later. Your main PIN keeps
+working.
+
+<Figure src="/images/devices/coldcard/sssp-pin-prefix-on-q.webp" alt="Coldcard Q screen titled Spending Policy Unlock, asking Enter first part of PIN." width={1036} height={992} caption="The Q asks for the Policy Unlock PIN in two parts, first part first." />
+
+</Step>
+
+<Step>
+
+### Whitelist one of your own addresses
+
+Generate an address in Liana and [verify it](#verify-an-address) on the Q. In
+Liana, select **Show QR code** on that address. On the Q, open
+**Edit Policy...** > **Whitelist Addresses** and select **Scan QR**. Scan the
+code, then press **ENTER**.
+
+<Figure src="/images/devices/coldcard/sssp-whitelist-scan-on-q.webp" alt="Coldcard Q menu with Scan QR selected above Import from File and (none yet)." width={1036} height={992} caption="Select Scan QR, then scan the QR code Liana shows for your address." />
+
+Leave **Limit Velocity** off. Liana sometimes dates a transaction up to 100
+blocks back, which a velocity rule can refuse.
+
+</Step>
+
+<Step>
+
+### Test drive the policy
+
+Select **Test Drive**. Sign a refresh from Liana, then a payment to an outside
+address. The Q must refuse the payment with **Spending Policy violation.** Leave
+with **EXIT TEST DRIVE**.
+
+<Figure src="/images/devices/coldcard/sssp-policy-violation-on-q.webp" alt="Coldcard Q screen titled Failure, reading Spending Policy violation." width={1036} height={992} caption="In Test Drive, a payment to an address off the whitelist ends on Spending Policy violation." />
+
+</Step>
+
+<Step>
+
+### Delete the Policy Unlock PIN
+
+<Callout type="error" title="Other keys must be able to spend without this Q">
+  Without the Policy Unlock PIN, the Q never signs a payment out of the wallet
+  again, on any path. The only way back is to destroy its seed and restore the
+  seed phrase. Delete the PIN only if other keys of the wallet can move your
+  coins out.
+</Callout>
+
+Go to **Settings** > **Login Settings** > **Trick PINs** and select the Policy
+Unlock PIN, listed by its digits. Select **Delete Trick** and confirm twice.
+Skip this step to keep a way out, and keep the PIN away from the Q.
+
+</Step>
+
+<Step>
+
+### Activate the policy
+
+Go back to **Advanced/Tools** > **Spending Policy** > **Single-Signer**, select
+**ACTIVATE**, and confirm. The Q switches to its reduced menus and enforces the
+policy after every restart.
+
+<Figure src="/images/devices/coldcard/sssp-activate-on-q.webp" alt="Coldcard Q Single-Signer menu with ACTIVATE selected under Remove Policy and Test Drive." width={1036} height={992} caption="ACTIVATE is the last entry of the Single-Signer menu." />
+
+</Step>
+
+</Steps>
+
+<Cards>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

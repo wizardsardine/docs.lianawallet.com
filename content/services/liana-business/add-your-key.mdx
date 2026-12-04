@@ -1,0 +1,265 @@
+---
+title: Add your key
+description: Sign in to Liana Business, add the extended public key of your signing device to a wallet, and register the wallet on the device.
+icon: KeyRound
+---
+
+Follow this page when you receive the email
+`Action required: set your Liana Business wallet key`. It names your
+organization and the wallet whose key you hold.
+
+## You will need
+
+- **Your email address:** The one your Wallet Manager entered for your key.
+  Liana Business sends a six-digit token to it to sign you in.
+- **A signing device:** One from the table below, with the firmware it shows
+  or later.
+- **One device for each key:** If you hold two keys of the same wallet, use a
+  different signing device for each.
+- **Liana Business:** A separate application from Liana, for Linux, macOS and
+  Windows. See [Get Liana Business](/services/liana-business/#get-liana-business).
+
+<TaprootDevices devices={['ledger', 'coldcard', 'bitbox', 'specter-diy']} />
+
+A wallet appears in your list from its **Set keys** stage on, as
+[How a wallet gets set up](/services/liana-business/#how-a-wallet-gets-set-up) shows.
+
+## Sign in
+
+<Steps>
+
+<Step>
+
+### Enter your email address
+
+Open Liana Business. Enter your email address in **Email**, then select
+**Send token**. Liana Business shows `Email is invalid` if the address is
+malformed.
+
+<Figure src="/images/services/liana-business/business-sign-in-email.webp" alt="The Liana Business sign-in screen, with an email address entered under Enter the email associated with your account, and the Send token button." width={1920} height={1171} caption="Enter the email address of your key, then select Send token." />
+
+</Step>
+
+<Step>
+
+### Enter the token
+
+Open the email from Liana Business and enter the six digits in **Token**.
+Liana Business signs you in as soon as you enter the sixth digit. There is no
+button to select.
+
+If the email does not arrive, check your spam folder before you select
+**Resend token**. If you typed the wrong
+address, select **Change email**. A wrong token shows `Login failed.`
+
+<Figure src="/images/services/liana-business/business-sign-in-token.webp" alt="The token screen of Liana Business: An authentication token has been emailed to the address, three digits entered, and the Change email and Resend token buttons." width={1920} height={1171} caption="Enter the six digits of the token." />
+
+</Step>
+
+</Steps>
+
+Liana Business remembers your account on this computer for as long as your
+session lasts. The next time you open it, select your email address under
+**Select an account to continue**.
+
+## Open the wallet
+
+<Steps>
+
+<Step>
+
+### Select your organization
+
+Liana Business lists your organizations under **Organizations**, each with the
+number of wallets you can open. Select yours.
+
+<Figure src="/images/services/liana-business/business-organizations.webp" alt="The Organizations screen with one organization, Halden Freight, and 2 wallets." width={1920} height={1171} caption="Each organization shows the number of wallets you can open." />
+
+</Step>
+
+<Step>
+
+### Select the wallet marked Set keys
+
+Under **Wallets**, each wallet shows your role, **Participant**, and its stage.
+Select the wallet marked **Set keys**. Its keys are waiting for their extended
+public keys.
+
+<Figure src="/images/services/liana-business/business-wallets.webp" alt="The Wallets screen of Halden Freight: Operating reserve marked Set keys and Treasury marked Active, both with the Participant role." width={1920} height={1171} caption="Operating reserve waits for its keys. Treasury is already in use." />
+
+</Step>
+
+</Steps>
+
+## Add your extended public key
+
+Liana Business needs the [xpub](/learn/glossary/#xpub) of your key, which the
+interface calls the extended public key. Once every key has its xpub, the
+wallet's [descriptor](/learn/descriptors/) is generated from them. An xpub
+cannot spend.
+
+<Figure src="/images/services/liana-business/xpubs-to-descriptor.webp" alt="Three signing devices each send the xpub of their key into one descriptor, and the same descriptor then goes back to each of the three devices to be registered." width={1920} height={990} caption="Every xpub goes into one descriptor, which then goes back to each signing device." />
+
+<Steps>
+
+<Step>
+
+### Select your key
+
+The **Set keys** screen lists your keys under **Your keys**, each marked
+**Not set**. Select the key you hold.
+
+If the screen shows `No keys assigned to you.`, no **Internal** key of this
+wallet carries your email address. Ask your Wallet Manager. If you hold
+several keys, repeat the next two steps for each of them, with a different
+device each time.
+
+<Figure src="/images/services/liana-business/business-set-keys.webp" alt="The Set keys screen, with one key under Your keys, Jonas Berg, of type Internal, marked Not set." width={1920} height={1171} caption="Your keys lists the keys that carry your email address." />
+
+</Step>
+
+<Step>
+
+### Connect your signing device
+
+Connect and unlock your signing device, then open its Bitcoin app if it has
+one. It appears under **Detected devices** with its
+[fingerprint](/learn/glossary/#fingerprint), such as `#f5acc2fd`. Select it.
+
+If the device shows **Already used**, another key of this wallet already comes
+from it, whatever the account. Connect another device.
+
+<Figure src="/images/services/liana-business/business-select-key-source.webp" alt="The Select key source window for the key Jonas Berg, with a Ledger listed under Detected devices with its fingerprint, and Other options folded." width={1920} height={1171} caption="In this example, the connected Ledger appears with its fingerprint." />
+
+</Step>
+
+<Step>
+
+### Save the key
+
+Liana Business shows `Fetching from device...` while it reads the xpub. If
+your device asks you to confirm, approve it. Liana Business then shows the
+xpub and `Fetched from` with the device and its fingerprint.
+
+Leave the account on **Account #0** unless your Wallet Manager asked for
+another one. Changing it reads a different key from the same device.
+
+Select **Save**. Your key is marked **✓ Set**.
+
+<Video src="/videos/services/liana-business/business-add-xpub-ledger.mp4" caption="In this example, I select my key, then the Ledger. Liana Business reads the xpub from the Ledger, and the key turns ✓ Set once I select Save." />
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="Your signing device cannot connect to this computer?">
+
+Under **Other options**, select **Import extended public key file (xpub)** to
+load a text file that holds the xpub, or **Paste an extended public key
+(xpub)**. Liana Business takes the first non-empty line.
+
+Export the xpub from your device with the path `m/48'/0'/0'/2'`, or
+`m/48'/0'/1'/2'` for **Account #1** and so on. Keep the fingerprint and the
+path in front of the xpub, in the form `[f5acc2fd/48'/0'/0'/2']xpub…`. The
+fingerprint is the eight characters before the first `/`. Liana Business
+accepts `h` in place of `'`. Without the fingerprint and the path, Liana
+Business cannot tell which device holds the key. It then does not offer to
+register the wallet on it.
+
+Your signing device gives that line as follows:
+
+- **Coldcard:** Go to **Settings** > **Multisig/Miniscript** > **Export XPUB**,
+  and enter the account at **Account Number:**. Open the `ccxp-` file it writes
+  to the card, and copy the value of `p2wsh_key_exp`, such as
+  `[0F056943/48h/0h/0h/2h]xpub…`.
+- **Specter DIY:** Tap **Master public keys**, then **Multisig**. The screen
+  **Your master public key** shows the line as text and as a QR code. For
+  another account, tap **Change account number** first.
+- **Ledger and BitBox02:** Neither shows its xpub on its own screen. Sign in
+  to Liana Business on a computer the device can connect to, then follow
+  [Connect your signing device](#connect-your-signing-device).
+
+<Figure src="/images/services/liana-business/key-origin-anatomy.webp" alt="The line [f5acc2fd/48'/0'/0'/2']xpub… split into its fingerprint, its path and its xpub, and what Liana Business does with and without the fingerprint and the path." width={1920} height={1030} caption="The fingerprint tells Liana Business which device holds the key." />
+
+</Accordion>
+</Accordions>
+
+When all your keys are set, Liana Business shows
+`Your assigned keys are set. Waiting for the other participants to finish this step.`
+Leave it open, or close it and come back later. The next stage starts once
+Wizardsardine finalizes the wallet, as
+[How a wallet gets set up](/services/liana-business/#how-a-wallet-gets-set-up)
+shows.
+
+## Register the wallet on your device
+
+Once Wizardsardine finalizes the wallet, you receive the email
+`Register your Liana Business wallet on your device`. If Liana Business is
+open on **Set keys**, it opens the **Register** screen. Otherwise, sign in,
+select your organization, then the wallet marked **Register**. If you added
+your xpub without its fingerprint, Liana Business opens the wallet instead,
+and its card reads **Active**.
+
+Registering lets your signing device check the addresses and the
+[change](/learn/glossary/#change) of what you sign.
+[The Descriptor registration page](/learn/descriptor-registration/#where-each-device-keeps-the-registration)
+explains what each device keeps.
+
+<Steps>
+
+<Step>
+
+### Select your device
+
+Connect and unlock the device. Its card shows the key's name and the
+device's fingerprint. Select it.
+
+<Figure src="/images/services/liana-business/business-register-devices.webp" alt="The Register screen for the wallet Operating reserve, with one device card for the key Jonas Berg and its fingerprint, and Skip registration at the bottom." width={1920} height={1171} caption="Select each device card to register the wallet on that device." />
+
+</Step>
+
+<Step>
+
+### Confirm on the device
+
+Liana Business shows `Please confirm on your device...`. Check the wallet's
+name and its keys on the device's screen, then approve.
+
+On a Coldcard, Liana Business then asks
+`Did the registration succeed on your Coldcard?`. Select **Yes** once the
+Coldcard shows that the wallet is registered.
+
+If another of your devices still has to be registered, the card of the one you
+just registered shows `Registered on device`. Select the next device the same
+way.
+
+<Video src="/videos/services/liana-business/business-register-ledger.mp4" caption="In this example, I hold two keys. I select the Ledger, then approve on the Ledger. Its card then shows Registered on device." />
+
+</Step>
+
+</Steps>
+
+<Callout type="warn" title="Skip registration skips every device">
+  **Skip registration** applies to all your devices at once, connected or not.
+  [Register each of them later](/services/liana-business/faq/#i-skipped-registration-how-do-i-register-later),
+  before you check an address or sign with it.
+</Callout>
+
+When your last device is registered, Liana Business shows `Loading wallet...`
+and opens the wallet.
+
+## Use the wallet
+
+The wallet now opens in the Liana interface, in Liana Business colors. The next
+time you sign in, select it under **Wallets**, where it is marked **Active**.
+
+<Figure src="/images/services/liana-business/business-wallet-home.webp" alt="The Dashboard of the wallet Treasury in Liana Business: a balance of 42.55542974 BTC, the time left before the first recovery path becomes available, and the payment history." width={1920} height={1171} caption="An active wallet opens on the Liana Dashboard." />
+
+Everyday use works as in Liana.
+[How do I send, receive or recover bitcoin?](/services/liana-business/faq/#how-do-i-send-receive-or-recover-bitcoin)
+links to each task.
+
+Back up the wallet's descriptor too, as
+[How do I back up the wallet's descriptor?](/services/liana-business/faq/#how-do-i-back-up-the-wallets-descriptor)
+explains.

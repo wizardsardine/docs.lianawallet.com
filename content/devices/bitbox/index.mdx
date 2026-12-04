@@ -1,0 +1,65 @@
+---
+title: BitBox
+sidebarTitle: Overview
+description: Which BitBox models work with Liana, how they connect, and what differs from other signing devices.
+icon: BrandBitBox
+---
+
+## You will need
+
+<DeviceFirmware device="bitbox" />
+
+<DeviceModels device="bitbox" />
+
+## What is specific to BitBox
+
+- **One program at a time:** Liana reaches the BitBox only while the BitBoxApp
+  is closed.
+- **A pairing code:** The first time a BitBox connects to a Liana installation,
+  both show the same code of four groups of five characters. Liana saves the
+  pairing on this computer. It asks again after you delete the Liana data
+  directory, or after the BitBox forgets it. The BitBox remembers its last five
+  paired programs.
+- **One name for both models:** Liana lists either model as `bitbox02`
+  followed by its fingerprint, and as `Bitbox02` followed by the firmware
+  version when you add a key. Tell two BitBox devices apart by their
+  fingerprints.
+- **A named registration:** The BitBox shows an address or signs only for a
+  registered descriptor, which it names `Liana-` followed by the descriptor's
+  checksum. The policy shows each timelock as `older(` and a block count.
+- **A locktime screen:** When you sign, the BitBox usually shows
+  `Locktime on block:` with a height close to the current block. Liana sets it
+  against fee sniping. It is not a recovery timelock.
+
+<Callout type="error" title="The microSD card does not back up the descriptor">
+  The BitBox stores only a hash of the policy and its name. Its microSD backup
+  holds its key, unencrypted, and nothing about the wallet. Store the card as
+  carefully as a written seed phrase, and keep a descriptor backup, as
+  [Where each device keeps the registration](/learn/descriptor-registration/#where-each-device-keeps-the-registration)
+  explains.
+</Callout>
+
+## Known limitations
+
+- **Taproot:** A Taproot wallet needs the firmware version in the table above.
+- **USB only:** Liana has no QR code or microSD card flow for a BitBox, and
+  never uses the Nova's Bluetooth.
+- **20 keys per policy:** The BitBox refuses a policy with more keys.
+- **25 registrations per BitBox:** Liana wallets and multisig accounts share
+  these slots.
+- **Regtest:** Liana presents every test network to the BitBox as testnet. On
+  regtest, the BitBox shows a `tb1` address while Liana shows `bcrt1`.
+
+## Fix common problems
+
+| Symptom | Fix |
+| --- | --- |
+| Liana does not list the BitBox. | Quit the BitBoxApp, unlock the BitBox, and try another cable. On Linux, install the [udev rules](/guides/troubleshooting/device-not-detected/#give-liana-access-to-usb-devices-on-linux). |
+| Liana keeps showing `Locked, check code:`. | Compare the code, then confirm the pairing on the BitBox. |
+| Liana asks for a pairing code again. | Compare and confirm again. The BitBox forgets the oldest of its five paired programs. |
+| The warning icon's tooltip reads `The wallet descriptor is not registered on the device.` | Go to **Settings** > **Wallet**, select **Register on device**, and register this BitBox. |
+| Liana shows `This signing device is not related to this Liana wallet.` | This BitBox holds none of the wallet's keys. Connect the one you added. |
+| The installer shows `Update firmware to … or later to use Taproot.` on the key, or an error contains `firmware version >=9.15.0 required`. | Update the firmware in the BitBoxApp. |
+
+[Fix device detection](/guides/troubleshooting/device-not-detected/) covers
+the other cases.

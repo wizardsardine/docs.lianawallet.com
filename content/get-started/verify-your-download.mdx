@@ -1,0 +1,177 @@
+---
+title: Verify your download
+description: Check that the file you downloaded is the file Wizardsardine published.
+icon: ShieldCheck
+---
+
+Run these commands before you open the file you downloaded.
+
+## You will need
+
+Put these three files in the same folder:
+
+- The Liana file you downloaded in [Install Liana](/get-started/install/).
+- `liana-{{LIANA_VERSION}}-shasums.txt`, the list of hashes.
+- `liana-{{LIANA_VERSION}}-shasums.txt.asc`, the signature of that list.
+
+Both text files are in the **Assets** list of the
+[Liana {{LIANA_VERSION}} release on GitHub](https://github.com/wizardsardine/liana/releases/tag/v{{LIANA_VERSION}}).
+
+You also need GnuPG. Run this command in a terminal:
+
+```bash
+gpg --version
+```
+
+If the terminal does not find the command, install GnuPG from
+[gnupg.org](https://gnupg.org/download/). On Windows, the package is Gpg4win.
+
+<Callout type="error" title="Do not open the file until every check passes">
+  A modified copy of Liana can steal your bitcoin. If a check fails, delete the
+  files and download them again.
+</Callout>
+
+## Check the hash and the signature
+
+<Steps>
+
+<Step>
+
+### Open a terminal in the folder
+
+Open a terminal, or PowerShell on Windows, and move to the folder that holds the
+three files. In this example, they are in `~/Downloads`.
+
+```bash
+cd ~/Downloads
+```
+
+</Step>
+
+<Step>
+
+### Check the hash of your file
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+```bash
+sha256sum --check --ignore-missing liana-{{LIANA_VERSION}}-shasums.txt
+```
+
+```txt title="Expected output"
+liana-{{LIANA_VERSION}}-1_amd64.deb: OK
+```
+
+`FAILED` or `no file was verified` means the check did not pass.
+
+With the **Arch-based** package from the AUR, you have no file to check yet, so
+skip this step. Once you have verified the signature of the list, check that its
+hash for `liana-{{LIANA_VERSION}}-1_amd64.deb` matches the one in the
+`PKGBUILD`, as [Install Liana](/get-started/install/#install-the-verified-file)
+describes.
+
+</Tab>
+
+<Tab value="macOS">
+
+```bash
+shasum -a 256 --check --ignore-missing liana-{{LIANA_VERSION}}-shasums.txt
+```
+
+```txt title="Expected output"
+liana-{{LIANA_VERSION}}-macos.dmg: OK
+```
+
+`FAILED` or `no file was verified` means the check did not pass.
+
+</Tab>
+
+<Tab value="Windows">
+
+```powershell
+$hash = (Get-FileHash .\liana-{{LIANA_VERSION}}.exe -Algorithm SHA256).Hash.ToLower()
+Select-String -Path .\liana-{{LIANA_VERSION}}-shasums.txt -Pattern "$hash  liana-{{LIANA_VERSION}}.exe" -SimpleMatch
+```
+
+PowerShell prints the line of the list that matches your file. `<line>` is its
+position in the list, and `<hash>` is the SHA-256 hash of your file:
+
+```txt title="Expected output"
+liana-{{LIANA_VERSION}}-shasums.txt:<line>:<hash>  liana-{{LIANA_VERSION}}.exe
+```
+
+If PowerShell prints nothing, the hash does not match.
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Import the signing key
+
+Edouard Paris signs the Liana releases. Import his key from the
+`keys.openpgp.org` keyserver.
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --recv-keys 5B63F3B97699C7EEF3B040B19B7F629A53E77B83
+```
+
+```txt title="Expected output"
+gpg: key 9B7F629A53E77B83: public key "Edouard Paris (reine des reines) <m@edouard.paris>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+```
+
+If GnuPG later reports that this key has expired, fetch its new expiry date
+from the keyserver:
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --refresh-keys 5B63F3B97699C7EEF3B040B19B7F629A53E77B83
+```
+
+</Step>
+
+<Step>
+
+### Verify the signature of the hash list
+
+```bash
+gpg --verify liana-{{LIANA_VERSION}}-shasums.txt.asc liana-{{LIANA_VERSION}}-shasums.txt
+```
+
+```txt title="End of the expected output"
+gpg: Good signature from "Edouard Paris (reine des reines) <m@edouard.paris>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 5B63 F3B9 7699 C7EE F3B0  40B1 9B7F 629A 53E7 7B83
+     Subkey fingerprint: 4730 DDCC 64DF AEC1 6CEF  EB5B E65F 7A08 9C20 DC8F
+```
+
+Read three lines of that output:
+
+- **Good signature:** Nobody altered the hash list after Edouard Paris signed
+  it. `BAD signature` means someone altered the list. Delete the files.
+- **WARNING:** GnuPG prints it for every key you have not marked as trusted. It
+  is not a failure.
+- **Primary key fingerprint:** Compare it with the fingerprint on the
+  [security page of lianawallet.com](https://lianawallet.com/security/) and in
+  the repository's
+  [`SECURITY.md`](https://github.com/wizardsardine/liana/blob/master/SECURITY.md).
+  The 40 characters must be identical.
+
+</Step>
+
+</Steps>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/install/#install-the-verified-file" title="Install Liana">
+    Install the file you verified, then open Liana.
+  </Card>
+</Cards>

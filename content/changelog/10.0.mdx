@@ -1,0 +1,100 @@
+---
+title: Liana 10.0
+description: Adds a whole-wallet backup file and an Import/Export section in Settings, lets you fetch a key provider's xpub during installation, and upgrades the rust-bitcoin and iced dependencies.
+version: '10.0'
+summary: 'Whole-wallet backup and restore'
+date: 2025-04-03
+release: https://github.com/wizardsardine/liana/releases/tag/v10.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/10.0/sardine-suitcase.webp"
+  alt="The sardine witch flops onto the lid of an overstuffed purple suitcase and zaps its latch shut with her wand, while a descriptor scroll, transaction sheets and a label note spill out of the gap at the other end."
+  width={1920}
+  height={960}
+  caption="Liana 10.0 saves the wallet configuration, descriptor and labels included, to one backup file."
+  priority
+/>
+
+## Upgrading
+
+10.0 does not change the database schema, so this upgrade is not one-way.
+
+When you create a new wallet, 10.0 can produce a different output descriptor
+from the one 9.0 produces for the same set of keys, because the
+`rust-miniscript` compiler changed. Both forms are valid. 9.0 and 10.0 accept
+either. This concerns descriptors that 10.0 generates, not descriptors that
+already exist.
+
+The default timelock of a standard recovery path is now 52,596 blocks (about one
+year). Existing wallets keep the timelocks they were created with.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana GUI
+
+- Added a backup system covering the whole wallet configuration: the descriptor,
+  key aliases, labels, transactions, PSBTs and the last derivation indexes. You
+  download the backup file during wallet creation. After changing labels or
+  aliases, download an updated one from **Settings** > **Import/Export**.
+- Added restoring a wallet from that backup file, which also keeps a wallet in
+  step across several computers. Select **Add an existing Liana wallet**, select
+  a backend, then select **Import backup** on the **Import the wallet** step.
+
+<Figure
+  src="/images/changelog/10.0/import.webp"
+  alt="The Import the wallet step, offering a Descriptor field or an Import backup button, with a note that a Bitcoin Core node requires a rescan afterwards"
+  width={1024}
+  height={711}
+/>
+
+<Callout type="warn" title="A restored wallet on Bitcoin Core needs a rescan">
+  The backup file carries your configuration, not the chain. If you use Bitcoin
+  Core, [rescan the blockchain](/guides/rescan/) after restoring. Until you do,
+  the wallet does not show your coins and past transactions.
+</Callout>
+
+<Callout type="error" title="The backup does not contain your keys">
+  The backup file does not contain hot keys (the mnemonics Liana generated on
+  this computer) or the private keys held by your signing devices. A backup file
+  alone cannot spend, and cannot replace your mnemonic backups.
+</Callout>
+
+- Added an **Import/Export** section to the settings. It consolidates every
+  export and import option: **Back up wallet**, **Restore wallet**,
+  **BIP 329 labels**, **Transactions table** and **Descriptor only**.
+- Exported labels in the
+  [BIP 329](https://github.com/bitcoin/bips/blob/master/bip-0329.mediawiki)
+  format, both inside the wallet backup and in **BIP 329 labels**.
+- Allowed you to fetch a key provider's xpub during the install process by
+  entering a token. You can then use that key as a recovery key in the wallet.
+- Changed the default timelock of the standard recovery paths to 52,596 blocks
+  (about one year).
+- Added a **Paste** button to the context menu of a text input.
+- Allowed you to build a replace-by-fee for a transaction that has no related
+  PSBT in the database.
+- Upgraded the `rust-bitcoin` dependency to 0.32 for both `lianad` and
+  `liana-gui`, and the `iced` dependency to 0.13.1 for `liana-gui`.
+
+## Fixes
+
+### Lianad
+
+- Fixed a feerate that could come out below the target because of rounded-up
+  vbytes, by updating the `bdk_coin_select` dependency.
+
+### Liana GUI
+
+- Fixed typos and wording.
+- Allowed deletion of any primary key in the installer, and prevented deletion of
+  every recovery path.
+- Fixed a bug that could lead to address reuse, for both deposit and change
+  addresses, in a wallet running as several instances such as a multisig with
+  several participants. It arose when you received a coin at an address revealed
+  by another instance, with a derivation index higher than any address this
+  instance had revealed. Liana could then show that address again as a new
+  deposit address, or use it as a change address. Wallets using Liana Connect
+  were not affected.

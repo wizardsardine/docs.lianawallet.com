@@ -1,0 +1,222 @@
+---
+title: Fix device detection
+description: "Get your signing device into Liana's list, then clear the message Liana shows next to it."
+icon: Unplug
+---
+
+Until Liana finds a signing device, it shows
+`No signing device detected. Connect one and unlock it.`
+
+<Video src="/videos/guides/troubleshooting/device-not-detected/verify-address-no-device.mp4" caption="Generate an address, then select Verify on signing device. Liana shows No signing device detected until you connect and unlock a device." />
+
+## Get the device into the list
+
+Go through these steps in order. After each one, wait a few seconds for Liana
+to refresh the list.
+
+<Steps>
+
+<Step>
+
+### Unlock the device
+
+Enter the PIN on the signing device, or the device password on a BitBox02.
+Liana cannot read the fingerprint of a locked device.
+
+</Step>
+
+<Step>
+
+### Open the Bitcoin app on a Ledger
+
+Open the **Bitcoin** app on the Ledger. On a test network, open **Bitcoin
+Test** instead. Liana talks to the app, not to the Ledger's dashboard.
+
+</Step>
+
+<Step>
+
+### Quit the other programs that use the device
+
+Quit Ledger Wallet, the BitBoxApp, the Blockstream app, and any other program
+that can reach the device. Another program that holds the device can keep
+Liana from reaching it.
+
+Quit your web browsers too. A browser extension or an open web page can hold
+the connection to the device.
+
+</Step>
+
+<Step>
+
+### Reconnect the device
+
+Unplug the device, then plug it back in. If it still does not appear, use
+another USB cable. Some cables only charge.
+
+</Step>
+
+</Steps>
+
+Liana then lists the device with its type and fingerprint, such as
+`ledger #a1b2c3d4`.
+
+## Check how the device connects
+
+These devices can stay off the USB connection:
+
+- **Coldcard:** A Coldcard turns off its USB port when you first set it up. On
+  the Coldcard, set **Settings** > **Hardware On/Off** > **USB Port** to
+  **Default On**. See [Coldcard](/devices/coldcard/) for the firmware Liana
+  needs.
+- **Blockstream Jade:** A Jade session opened in **QR Mode**, with
+  **QR PIN Unlock** or **Scan SeedQR**, refuses USB. Liana lists it as
+  `Locked`, then drops it. Select **USB** when the Jade asks how it connects,
+  as [the Blockstream Jade page](/devices/jade/) describes.
+- **Krux:** Krux never connects to Liana over USB. Sign with an SD card
+  instead, as [Sign air-gapped](/guides/air-gapped-signing/) describes.
+
+## Give Liana access to USB devices on Linux
+
+On Linux, your user account needs permission to open the device. Install the
+udev rules your device needs:
+
+| Device | What Linux needs | Source |
+| --- | --- | --- |
+| Ledger | `20-hw1.rules` | [LedgerHQ/udev-rules](https://github.com/LedgerHQ/udev-rules) |
+| Coldcard | `51-coinkite.rules` | [Coldcard/ckcc-protocol](https://github.com/Coldcard/ckcc-protocol/blob/master/51-coinkite.rules) |
+| BitBox02 | `53-hid-bitbox02.rules` and `54-hid-bitbox02.rules` | The BitBoxApp's Debian package [writes them for you](https://github.com/BitBoxSwiss/bitbox-wallet-app/blob/master/frontends/qt/resources/deb-afterinstall.sh). |
+| Blockstream Jade | Your user in the `dialout` group | [Jade's README](https://github.com/Blockstream/Jade#serial-port) |
+| Specter DIY | `49-micropython.rules`, and your user in the `dialout` group | [specter-diy/udev](https://github.com/cryptoadvance/specter-diy/tree/master/udev) |
+
+<Steps>
+
+<Step>
+
+### Copy the rules file
+
+For a Jade, skip this step and the next.
+
+Download the rules file for your device from its source, then copy it into
+`/etc/udev/rules.d/`. Replace `20-hw1.rules` with the name of your file:
+
+```bash
+sudo cp 20-hw1.rules /etc/udev/rules.d/
+```
+
+</Step>
+
+<Step>
+
+### Reload the rules
+
+```bash
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+</Step>
+
+<Step>
+
+### Join the dialout group
+
+For a Jade or a Specter DIY, add your user to the `dialout` group, then log
+out and back in. On a distribution not based on Debian, check the name of the
+group in its documentation.
+
+```bash
+sudo usermod -aG dialout $USER
+```
+
+</Step>
+
+<Step>
+
+### Reconnect the device
+
+Unplug the device and plug it back in.
+
+</Step>
+
+</Steps>
+
+## Clear the message next to a device
+
+When Liana lists the device but you cannot select it, the line next to it says
+why. In the installer's **Select key source** window, some messages read
+differently. The table gives that wording in parentheses.
+
+| Liana shows | What to do |
+| --- | --- |
+| `Locked` (`Please unlock the device`) | Unlock the device. For a Jade, enter the PIN on the Jade when it asks. Keep the computer online, because Liana relays the Jade's PIN check to its PIN server. |
+| `Locked, check code` and a code (`Pairing code` and a code) | Check that the BitBox02 shows the same code, then confirm on the BitBox02. If the codes differ, unplug it and do not confirm. |
+| `Locked`, then the device leaves the list | The unlock or the pairing failed. Unplug the device and plug it back in to try again. |
+| `Connection error` (`Please open the app on device`) | Unlock the Ledger and open its Bitcoin app. The message clears within a few seconds. |
+| `Wrong network in device settings` (`The device is configured on the wrong network`) | The Jade is locked to another network than the wallet. Use a **Temporary Signer** to test, or factory reset the Jade and set it up again, as [the Blockstream Jade page](/devices/jade/) describes. |
+| `Install firmware version … or later` (`Device version not supported, upgrade to version > …`) | Update the Ledger's Bitcoin app or the Coldcard's firmware to at least the version Liana names. The [Ledger](/devices/ledger/) and [Coldcard](/devices/coldcard/) pages have the procedure. |
+| Once you add the device's key, its card on **Set keys** shows `Update firmware to … or later to use Taproot.` or `This device doesn't support Taproot. Switch to Segwit or use another device.` | The wallet uses Taproot, and this device's firmware cannot sign for it. Update the firmware, or select **Segwit**. A Blockstream Jade cannot sign for Taproot at all. [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type) shows both messages. [The Signing devices page](/devices/) lists the firmware each device needs. |
+| `This signing device is not related to this Liana wallet.` | The device holds no key of this wallet. Connect the right device. **Settings** > **Wallet** lists the fingerprint of every key under **Fingerprint aliases:**. |
+| `This signing device is not part of this spending path.` | The key belongs to the wallet, but not to the path this transaction spends through. Connect a device that holds a key of that path. |
+| A warning icon whose tooltip starts with `The wallet descriptor is not registered on the device.` | Go to **Settings** > **Wallet** and select **Register on device**. |
+
+<Figure src="/images/guides/troubleshooting/device-not-detected/sign-signer-not-in-path.webp" alt="The signing window of a recovery transaction: Heir key, a Specter DIY, ready to sign, and a Ledger listed with the status This signing device is not part of this spending path." width={1920} height={1171} caption="Liana lists a key of the wallet that is not in the path this transaction spends through, with the reason next to it." />
+
+**Settings** > **Wallet** also shows which keys can spend through each path.
+
+<Figure src="/images/guides/troubleshooting/device-not-detected/settings-wallet-keys.webp" alt="The Wallet settings with the descriptor card, the policy card naming Mum's Ledger for the primary path and Heir key for the recovery path, and the fingerprint aliases." width={1920} height={1171} caption="Settings > Wallet shows which key spends through each path, and the fingerprint of every key." />
+
+## Clear a Hardware wallet error
+
+When an action on the device fails, such as a signature or a registration,
+Liana shows a `Hardware wallet error` banner.
+
+<Steps>
+
+<Step>
+
+### Read the device's error
+
+Select **Learn more** on the banner. The text that opens is the device's own
+error.
+
+</Step>
+
+<Step>
+
+### Check the device
+
+Check that the device is connected and unlocked, with the app for the wallet's
+network open. Quit any other program that uses it.
+
+</Step>
+
+<Step>
+
+### Try the action again
+
+Select the device again in the list to repeat the signature or the
+registration.
+
+</Step>
+
+</Steps>
+
+## Read the log when the list stays empty
+
+Start Liana with `LOG_LEVEL` set to `debug`, as
+[Read Liana's log file](/guides/troubleshooting/wallet-not-syncing/#read-lianas-log-file)
+shows, then connect the device. Some failures, such as a Ledger that refuses
+the connection, appear only at that level. Attach the lines about your device
+when you [open an issue](https://github.com/wizardsardine/liana/issues).
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/air-gapped-signing/" title="Sign air-gapped">
+    Carry the PSBT on an SD card instead of USB.
+  </Card>
+  <Card href="/guides/troubleshooting/" title="Diagnose a problem">
+    Start from another message Liana shows.
+  </Card>
+</Cards>

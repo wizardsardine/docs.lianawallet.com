@@ -1,0 +1,248 @@
+---
+title: Run the tests
+description: Run Liana's unit tests, its functional tests against Bitcoin Core on regtest, and its fuzz targets.
+icon: TestTube
+---
+
+Run every command from the root of your clone of the
+[Liana repository](https://github.com/wizardsardine/liana), with Rust and the
+system libraries of [Build from source](/developers/build-from-source/). The
+functional tests and the fuzz targets do not run on Windows.
+
+## Run the unit tests
+
+```bash
+cargo test
+```
+
+This tests every crate of the workspace except the fuzz targets. On Windows,
+add `--no-default-features`, as CI does.
+
+To test one crate, name it:
+
+```bash
+cargo test -p lianad
+```
+
+## Run the functional tests
+
+The suite starts a new `bitcoind` on regtest for each test, and drives `lianad`
+through its JSON-RPC socket.
+
+<Steps>
+
+<Step>
+
+### Build `lianad` without optimizations
+
+```bash
+cargo build -p lianad
+```
+
+The suite runs `target/debug/lianad`, the output of a
+[debug build](/developers/build-from-source/#make-a-debug-build). To test
+another binary, set `LIANAD_PATH` to its path, as CI does with a release build.
+
+</Step>
+
+<Step>
+
+### Install the Python dependencies
+
+```bash
+python3 -m venv venv
+. venv/bin/activate
+pip install -r tests/requirements.txt
+```
+
+`tests/README.md` lists these Ubuntu packages as ones you may also need:
+
+```bash
+sudo apt update
+sudo apt install build-essential libssl-dev libffi-dev python3-dev autoconf automake libtool
+```
+
+</Step>
+
+<Step>
+
+### Point the suite at Bitcoin Core
+
+Install Bitcoin Core 24.0.1 or later from
+[bitcoincore.org](https://bitcoincore.org/en/download/). The suite runs the
+`bitcoind` on your `PATH`, or the one `BITCOIND_PATH` names:
+
+```bash
+export BITCOIND_PATH="$HOME/bitcoin-31.1/bin/bitcoind"
+```
+
+With Bitcoin Core 24.0.1 or another 24.x release, also set
+`IS_NOT_BITCOIND_24=0`. The suite then skips the two tests that need the
+`submit` argument of `generateblock`, which Bitcoin Core added in 25.0.
+
+</Step>
+
+<Step>
+
+### Run the suite
+
+```bash
+pytest -n 8 tests/
+```
+
+`-n 8` spreads the tests over 8 processes, as CI does. A default run skips the
+tests that need Taproot mode or `OLD_LIANAD_PATH`.
+
+</Step>
+
+</Steps>
+
+## Run the functional tests on Taproot descriptors
+
+With `USE_TAPROOT=1`, the suite builds Taproot (P2TR) descriptors, `tr(...)`,
+instead of SegWit (P2WSH) descriptors, `wsh(...)`. This mode needs Bitcoin Core
+26.0 or later.
+
+The suite signs Taproot PSBTs with a helper program. Build it, then run the
+suite:
+
+```bash
+(cd tests/tools/taproot_signer && cargo build --release)
+USE_TAPROOT=1 pytest -n 8 tests/
+```
+
+## Run the functional tests against an Electrum server
+
+With `BITCOIN_BACKEND_TYPE=electrs`, the suite starts `electrs` on top of its
+`bitcoind`. `lianad` then connects to `electrs` instead. Install electrs
+0.10.6, the version CI uses. Set `ELECTRS_PATH` to the full path of `electrs`,
+because the suite starts `electrs` with no `PATH` in its environment.
+
+```bash
+export ELECTRS_PATH="$HOME/electrs/target/release/electrs"
+BITCOIN_BACKEND_TYPE=electrs pytest -n 8 tests/
+```
+
+## Set the other test variables
+
+The suite also reads these variables, defined in
+`tests/test_framework/utils.py` and `tests/fixtures.py`.
+
+<TypeTable
+  type={{
+    OLD_LIANAD_PATH: {
+      type: 'path',
+      description:
+        'A lianad that reports version 0.3.0 or 1.0.0, for the migration test. Without it, with USE_TAPROOT=1 or with the electrs backend, the suite skips that test. CI uses the one from Liana 0.3.1.',
+    },
+    EXECUTOR_WORKERS: {
+      type: 'integer',
+      default: '5',
+      description:
+        'How many threads a test uses to run calls in parallel. CI sets 3.',
+    },
+    TIMEOUT: {
+      type: 'integer (seconds)',
+      default: '20',
+      description:
+        'How long the suite waits for a log line or a condition before it fails the test. CI sets 120.',
+    },
+    VERBOSE: {
+      type: '0 | 1',
+      default: '0',
+      description:
+        'Copy the output of lianad into the test log at DEBUG level. pytest keeps it only with --log-level=DEBUG or --log-cli-level=DEBUG.',
+    },
+    LOG_LEVEL: {
+      type: '"trace" | "debug" | "info" | "warn" | "error"',
+      default: '"debug"',
+      description: 'The log_level of every lianad the suite starts.',
+    },
+    TEST_DIR: {
+      type: 'path',
+      default: '/tmp',
+      description: 'Where the suite creates its lianad-tests-* folder.',
+    },
+  }}
+/>
+
+## Debug a failing test
+
+Run the test alone, with its log printed live:
+
+```bash
+VERBOSE=1 pytest -vvv --log-cli-level=DEBUG tests/test_rpc.py::test_create_recovery
+```
+
+Leave out `-n` here, because pytest-xdist does not show the output of its
+workers.
+
+The suite keeps the folder of a failed test, inside its `lianad-tests-*` folder
+in `TEST_DIR`. It saves the output of each daemon there, in a `log` file:
+`lianad/log`, `bitcoind/log`, and `electrs/log` in electrs mode.
+
+## Fuzz the descriptor code
+
+cargo-fuzz needs nightly Rust, a C++ compiler, and an x86-64 or AArch64 machine
+running a Unix-like system such as Linux or macOS.
+
+<Steps>
+
+<Step>
+
+### Install nightly Rust and cargo-fuzz
+
+```bash
+rustup toolchain install nightly
+cargo install cargo-fuzz
+```
+
+`rust-toolchain.toml` pins Rust 1.88.0 in the repository. Add `+nightly` to
+every `cargo fuzz` command to override it.
+
+</Step>
+
+<Step>
+
+### Pick a target
+
+- **`descriptor_parse`:** Parses its input as a Liana descriptor, then checks
+  that the descriptor survives a round trip through its string form.
+- **`descriptors`:** Builds Liana policies, SegWit (P2WSH) and Taproot (P2TR),
+  then calls the descriptor and PSBT methods of the `liana` crate on them.
+
+This command prints the same two names:
+
+```bash
+cargo +nightly fuzz list
+```
+
+</Step>
+
+<Step>
+
+### Run the target
+
+```bash
+cargo +nightly fuzz run descriptor_parse -- -max_total_time=600
+```
+
+libFuzzer stops at the first crash, or after 600 seconds.
+
+cargo-fuzz saves a crashing input in `fuzz/artifacts/descriptor_parse/`. Pass
+that file to replay the crash:
+
+```bash
+cargo +nightly fuzz run descriptor_parse fuzz/artifacts/descriptor_parse/crash-<sha1>
+```
+
+</Step>
+
+</Steps>
+
+CI does not build the fuzz targets. After a change to the `liana` crate, check
+that they still compile:
+
+```bash
+cargo +nightly fuzz build
+```

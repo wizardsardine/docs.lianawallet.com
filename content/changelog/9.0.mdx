@@ -1,0 +1,121 @@
+---
+title: Liana 9.0
+description: Adds a CSV export of your transactions and support for the Blockstream Jade Plus, reorganizes the repository as a Rust workspace, and moves the macOS and Windows reproducible builds to Nix.
+version: '9.0'
+summary: 'Transaction export, Blockstream Jade Plus'
+date: 2025-01-15
+release: https://github.com/wizardsardine/liana/releases/tag/v9.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/9.0/sardine-paper-planes.webp"
+  alt="The sardine witch flies wand first among a squadron of paper planes, each folded from a sheet printed with a table, which take off from a stack of sheets headed CSV."
+  width={1920}
+  height={960}
+  caption="Liana 9.0 exports your transactions to a CSV file from the Transactions panel."
+  priority
+/>
+
+## Upgrading
+
+9.0 migrates the wallet database. The migration is one-way. Copy your data
+directory somewhere safe before you install it.
+[Breaking changes](#breaking-changes) has the details.
+
+If you run `lianad` yourself, 9.0 removes its daemonization feature. Run it under
+a process manager such as systemd instead. See
+[Run lianad](/developers/run-lianad/).
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+### The wallet database migrates, and the migration is one-way
+
+- **What changed:** Running 9.0 on an existing installation migrates its
+  database. Once migrated, the database is no longer compatible with previous
+  versions of Liana. Liana 8.0 and earlier cannot open a wallet that 9.0 opened
+  or created.
+- **What you need to do:** Copy your Liana data directory somewhere safe before
+  you run 9.0 for the first time. To go back to 8.0, restore that copy.
+
+### Minimum supported Rust version
+
+- **What changed:** The minimum supported Rust version of the GUI is now 1.80,
+  which up-to-date system dependencies such as `rfd` require.
+- **What you need to do:** Nothing, if you install a released binary. If you
+  build from source, update your toolchain to 1.80 or later. See
+  [Build from source](/developers/build-from-source/).
+
+## Features
+
+### Lianad
+
+- Removed the daemon feature. Use your own process manager, such as systemd.
+- Added three columns to the transaction table: the number of inputs, the number
+  of outputs, and whether the transaction is a coinbase transaction.
+- Added an `is_from_self` column to the coins table, and an `is_from_self` field
+  to each coin entry returned by `listcoins`. It is true when the coin comes from
+  a transaction whose inputs, or whose ancestors' inputs, all belong to the
+  wallet.
+
+### Liana GUI
+
+- Added a button on the Transactions panel that exports your transactions to a
+  CSV file.
+
+<Figure
+  src="/images/changelog/9.0/Tx_Export.webp"
+  alt="A spreadsheet of exported Liana transactions, with columns for date, label, value, fee, txid and block height"
+  width={1058}
+  height={221}
+/>
+
+- Made the `bitcoind` and Electrum information in the settings panel copyable to
+  the clipboard.
+- Displayed the sync progress as a percentage with two decimals.
+- Stopped trimming the trailing zeros of the calculated maximum amount on the
+  Send panel.
+- Counted unconfirmed coins, such as change, as part of the balance when every
+  input of their transaction belongs to the wallet.
+- Allowed automatic coin selection to pick unconfirmed coins when they come from
+  a transaction whose inputs the wallet controls.
+- Added the USB identifiers of the Blockstream Jade Plus to the list Liana uses
+  to find a Jade, so Liana detects it when you connect it. The Jade Plus
+  firmware presents `303a:4001`. The other identifier, `303a:1001`, belongs to
+  the USB Serial/JTAG controller built into the ESP32-S3 chip of the Jade Plus.
+  See [Jade Plus](/devices/jade/jade-plus/).
+- Built the Linux binary against the older GLIBC 2.31, so older distributions
+  can run it.
+- Shipped the macOS asset as a universal2 target that runs on both x86_64 and
+  ARM Macs.
+- Moved the reproducible build of the macOS and Windows binaries from Docker to
+  [Nix](https://nixos.org/). The Linux binaries still build with Guix. See
+  [Reproduce a release](/developers/reproducible-builds/).
+- Reorganized the repository as a Rust workspace.
+
+## Fixes
+
+### Lianad
+
+- Resolved a spurious overestimation of fees.
+
+### Liana GUI
+
+- Loaded the payments list on the home panel asynchronously and more lightly.
+- Stopped generating a new address when you open the Receive panel. Liana
+  reveals an address only when you select **Generate address**.
+
+<Figure
+  src="/images/changelog/9.0/Generate_address.webp"
+  alt="Liana's Receive panel, empty apart from a Generate address button in the top right corner"
+  width={1147}
+  height={874}
+  caption="Liana reveals a new address only when you select Generate address."
+/>
+
+- Fixed a rescan request that failed with recent versions of `bitcoind` because
+  Liana did not match hardened derivation indexes. See
+  [Rescan the blockchain](/guides/rescan/).
+- Fixed the merging of Taproot signatures when updating a PSBT.

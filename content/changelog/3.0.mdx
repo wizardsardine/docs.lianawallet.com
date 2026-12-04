@@ -1,0 +1,90 @@
+---
+title: Liana 3.0
+description: Support for the BitBox02 signing device, and labels for coins, payments and addresses.
+version: '3.0'
+summary: 'Labels, BitBox02'
+date: 2023-11-02
+release: https://github.com/wizardsardine/liana/releases/tag/v3.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/3.0/sardine-sticky-notes.webp"
+  alt="The sardine witch perches on top of a wobbly stepladder and presses a sticky note reading Rent onto the top of a tall column of transactions with her wand, while notes she stuck on the way up dot the rows below."
+  width={1920}
+  height={960}
+  caption="Liana 3.0 lets you label your coins, payments, batches of payments and addresses."
+  priority
+/>
+
+## Upgrading
+
+Liana no longer accepts a descriptor that repeats the same signer inside a
+single spending path. Reusing a signer across different spending paths is
+unaffected. Check your descriptor as described in
+[Breaking changes](#breaking-changes).
+
+Using a BitBox02 with Liana requires firmware 9.15.0 or later.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+- **What changed:** Liana no longer supports descriptors with duplicate signers
+  within a single spending path. It still supports reusing a signer across
+  spending paths, as an expanding multisig does.
+- **What you need to do:** Read each spending path in your descriptor and check
+  that no signer appears twice in the same one. Upstream describes such a
+  descriptor as pathological.
+
+## Features
+
+### Liana
+
+- Added two optional parameters to the `listcoins` command, to filter coins by
+  status (confirmed, spent and so on) and by outpoint.
+- Updated the "quick try" guide to use the managed `bitcoind`.
+
+### Liana GUI
+
+- Added support for the BitBox02 signing device, with a minimum supported firmware
+  version of 9.15.0.
+- Added labels for coins and payments (a transaction output), for batches of
+  payments (a transaction itself) and for addresses.
+- Reduced the number of steps in the installer by dropping the final confirmation
+  screen. The wallet now starts automatically after configuration.
+- Sanitized all text inputs to remove whitespace, so you no longer have to
+  remove a trailing space by hand when importing a PSBT.
+- Added more information to the loading screens shown at startup.
+- Displayed the transaction feerate alongside the absolute fee in the details.
+- Bumped the managed `bitcoind` version to 25.1 for new installations.
+
+<Figure
+  src="/images/changelog/3.0/bitbox-signing.webp"
+  alt="A BitBox02 held in front of a laptop running Liana, its screen reading Spend from BTC Testnet policy with 2 keys"
+  width={1360}
+  height={1024}
+  caption="The BitBox02 shows the wallet policy it is signing for, not a raw script."
+/>
+
+## Fixes
+
+### Liana
+
+- Fixed the minimum glibc version in the dependencies of the Debian package.
+- Fixed a crash that could happen when starting against a `bitcoind` that was
+  itself recovering from a crash and reconnecting the entire chain.
+- Corrected a few commands in the wallet recovery documentation.
+
+### Liana GUI
+
+- Stopped the GUI crashing when you select a coinbase transaction.
+- Removed the short lag at startup before the home page updates with the list of
+  payments and the correct balance.
+- Fixed the GUI freezing after starting `bitcoind` during installation with a
+  managed `bitcoind`.
+
+## Contributors
+
+Thanks to the team at BitBox, and to Benma in particular, for working closely with
+Wizardsardine on the BitBox02 integration.

@@ -1,0 +1,33 @@
+---
+title: Liana 13.1
+description: A patch release for 13.0 that keeps the Liana icon on the Windows taskbar and retries the connection to a Liana-managed Bitcoin Core node that is starting.
+version: '13.1'
+summary: 'Windows icon, node connection retry'
+date: 2025-10-09
+release: https://github.com/wizardsardine/liana/releases/tag/v13.1
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/13.1/sardine-taskbar-pin.webp"
+  alt="The sardine witch dives from the sky and, with one blow of her wand, drives a giant purple pushpin through a blue app icon into a long taskbar."
+  width={1920}
+  height={960}
+  caption="Liana 13.1 keeps its icon on the Windows taskbar when you pin Liana to it."
+  priority
+/>
+
+## Upgrading
+
+13.1 makes two fixes to 13.0. It changes neither the descriptor of a wallet nor
+the data directory of 13.0.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Fixes
+
+- Fixed the Liana icon disappearing on Windows when you pin Liana to the
+  taskbar.
+- Fixed a 401 error when Liana starts its Liana-managed Bitcoin Core node.
+  Liana could read the previous cookie file before Bitcoin Core wrote the new
+  one. It now tries again with the new credentials.

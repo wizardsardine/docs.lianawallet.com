@@ -1,0 +1,74 @@
+---
+title: Liana 0.4
+description: Several recovery paths in one descriptor, plus descriptor registration and signer aliases in the settings.
+version: '0.4'
+summary: 'Several recovery paths in one descriptor'
+date: 2023-04-11
+release: https://github.com/wizardsardine/liana/releases/tag/v0.4
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/0.4/sardine-door-stairs.webp"
+  alt="The sardine witch leaps up a staircase of three doors, each with its own small hourglass, out of the open first door toward the second as it swings open, while the third stays shut under a full hourglass."
+  width={1920}
+  height={960}
+  caption="Liana 0.4 supports several recovery paths in one descriptor, each opening after its own timelock."
+  priority
+/>
+
+## Upgrading
+
+The upstream release notes record no breaking change for this release. Still,
+0.4 migrates the wallet database one way. Liana 0.3.1 refuses a database that
+0.4 has opened. Copy your Liana data directory somewhere safe before you run 0.4
+for the first time. To go back to 0.3.1, restore that copy.
+
+You add further recovery paths with **Add a recovery path** in the installer,
+when you create a wallet.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana
+
+- Added support for more than one recovery path in a descriptor.
+- Added support for more general descriptors. A multisig in the primary path or in
+  any recovery path no longer has to use `multi()`, which lifts the maximum number
+  of keys per spending path.
+
+### Liana GUI
+
+- Added re-registration of the descriptor on a signing device from the settings.
+- Added editing of each signer's alias from the settings panel.
+- Warned at signing time when the descriptor is not registered on the signing
+  device.
+- Displayed the signer alias alongside its type when signing.
+- Allowed connecting to a running daemon without passing the path to its
+  configuration. This works when the daemon uses the default location for its
+  data directory, or when you start `liana-gui` with `--datadir`.
+- Logged to `installer.log` at the root of the data directory during installation,
+  and to `<network>/liana-gui.log` when running, so a crash leaves a backtrace.
+- Checked the connection to `bitcoind` during installation.
+
+<Figure
+  src="/images/changelog/0.4/settings-wallet.webp"
+  alt="Liana Settings, Wallet page, showing the descriptor with a button to register it on a connected device, above a list of fingerprint aliases"
+  width={1040}
+  height={784}
+  caption="Descriptor registration and the fingerprint aliases are also under Settings > Wallet, so you can change them after you create the wallet."
+/>
+
+## Fixes
+
+### Liana
+
+- Stopped erroring when parsing a descriptor with a 1-of-N multisig as the primary
+  path.
+- Stopped erroring at startup when the watch-only wallet is still loading on
+  `bitcoind`. Liana now waits for the previous loading attempt to finish.
+
+### Liana GUI
+
+- Stopped treating blank addresses as duplicates when creating a transaction.

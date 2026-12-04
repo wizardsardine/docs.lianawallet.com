@@ -1,0 +1,268 @@
+---
+title: Choose a policy
+description: "Match an installer template to what you want to survive, then set its keys, thresholds, and timelocks."
+icon: ListChecks
+---
+
+## You will need
+
+- **The installer open:** If a wallet is open, select the plus icon at the end
+  of the tab bar to reach the launcher. On the launcher, select **Add wallet**
+  if Liana already lists a wallet, then click **Select** under
+  **Create a new Liana wallet**.
+- **A source for every key:** A [signing device](/devices/) for each key you
+  hold, with its seed phrase written down. An [xpub](/learn/glossary/#xpub) for
+  each key that someone else holds, such as
+  [your heir's](/guides/inheritance/#get-your-heirs-key).
+
+## Match a template to what you want to survive
+
+| Template | Keys | It covers | It leaves open |
+| --- | --- | --- | --- |
+| **Simple inheritance** | 2 | Your death, or the loss of your key. The second key, an heir's or a spare of your own, spends after the [timelock](/learn/glossary/#timelock). | A thief who gets your primary key can spend at once. |
+| **Expanding multisig** | 3 | The theft of one key, and the loss of one key. Spending takes two keys, before and after the timelock. | Every payment needs two signing devices. |
+| **Build your own** | Your choice | What the other two do not: several heirs, staged timelocks, or a threshold you set on a recovery path. | You check every path yourself. |
+
+For a custom policy, start from the closest template anyway. On **Set keys**,
+**Customize** turns it into Build your own and keeps the keys you set.
+[The Wallet policies page](/learn/wallet-policies/) shows each template path by path.
+[The Threat model page](/learn/threat-model/) covers each loss in turn.
+
+## Select the template
+
+<Steps>
+
+<Step>
+
+### Select a template
+
+On **Choose wallet type**, select **Simple inheritance**,
+**Expanding multisig**, or **Build your own**. Liana opens the template's
+**Introduction** screen.
+
+</Step>
+
+<Step>
+
+### Open the Set keys screen
+
+Select **Next**. **Set keys** lists the primary spending path first, then each
+recovery path with its timelock.
+
+</Step>
+
+</Steps>
+
+<Video src="/videos/guides/choose-a-policy/select-expanding-multisig.mp4" caption="Select Expanding multisig, then Next. Set keys asks for two primary keys, and for a recovery path that 2 out of 3 keys open after about a year." />
+
+## Pick the descriptor type
+
+At the top of **Set keys**, **Descriptor type** shows the script type of the
+new wallet. Select the arrow next to it to see both options:
+
+- **Taproot (recommended):** The default <MinVersion v="16.0" />. A recovery
+  path that nobody uses never appears on the blockchain. Every signing device
+  of the wallet must
+  [support Taproot Miniscript](/learn/script-types/#a-taproot-wallet-needs-taproot-support-on-every-device).
+- **Segwit:** A P2WSH wallet. It needs no Taproot support from your signing
+  devices.
+
+Under **Taproot (recommended)**, Liana keeps **Next** unavailable while a key
+comes from a device that cannot sign for it. The key's card shows why:
+
+| Message on the key | What to do |
+| --- | --- |
+| `Update firmware to … or later to use Taproot.` | Update the firmware of that device, or select **Segwit**. |
+| `This device doesn't support Taproot. Switch to Segwit or use another device.` | Select **Segwit**, or use another device. A Blockstream Jade, for example, shows this message. |
+
+Liana cannot check the device behind an imported xpub, such as your heir's. It
+shows an info icon next to that key, with the tooltip
+`Use with a Taproot-compatible device`. Keep **Taproot (recommended)** only if
+that device supports Taproot too. The support
+matrix on [Signing devices](/devices/) shows which devices do.
+[The Privacy page](/learn/privacy/) compares what each script type publishes.
+
+## Add a key for each spending path
+
+Select **Set** next to a key.
+
+<Figure src="/images/guides/choose-a-policy/set-keys-paths.webp" alt="Set keys for a Build your own wallet: the Primary key of the primary spending path with its Set button, and Heir key on Recovery path #1 with a check mark and an Edit button." width={1920} height={1171} caption="Select Set next to each key. A key you set shows a check mark and Edit." />
+
+Liana opens **Select key source**, which lists two kinds of key directly:
+
+- **Detected devices:** A connected and unlocked signing device.
+- **Already used sources:** A key you added to another path of this wallet.
+
+The other sources sit under **Other options**:
+
+- **Import extended public key file (xpub):** An xpub that a signing device
+  exported to a file.
+- **Paste an extended public key (xpub):** An xpub that someone sent you as
+  text, such as your heir's.
+- **Generate hot key stored on this computer:** A hot key
+  ([not recommended for a wallet that holds real bitcoin](/devices/hot-key/#before-you-start))
+  that Liana generates and keeps on this computer, one per wallet.
+- **Enter a Cosigner token:** A key held by a professional
+  [cosigner](/learn/glossary/#cosigner) <MinVersion v="15.0" />. Give its path
+  at least one key that is not a cosigner key.
+
+Before you use an xpub that someone else sent you, as a file or as text,
+[check it with them](/guides/inheritance/#check-the-xpub-with-your-heir). A
+swapped xpub puts someone else's key in your wallet.
+
+<Figure src="/images/guides/choose-a-policy/select-key-source.webp" alt="The Select key source window with No signing device detected, My Ledger under Already used sources, and Other options expanded to four sources: import an extended public key file (xpub), paste an extended public key (xpub), generate a hot key stored on this computer, enter a Cosigner token." width={1920} height={1171} caption="Other options holds every source other than a connected signing device or a key already used in this wallet." />
+
+<Callout type="warn" title="The xpub comes from other wallet software?">
+  Take each xpub from a signing device. Liana signs only with a signing device
+  or a [hot key](/devices/hot-key/). A key whose seed phrase stays in other
+  wallet software signs only outside Liana, as
+  [Sign with the seed phrase in Bitcoin Core](/guides/recovery/recover-with-bitcoin-core/#sign-with-the-seed-phrase-in-bitcoin-core)
+  shows.
+</Callout>
+
+Enter a name under **Key name (alias):**, for example `My Ledger`. For a
+signing device, keep **Account #0** under **Key path account:** unless the
+device already holds a key in another wallet, as
+[Manage several wallets](/guides/multiple-wallets/) explains. Then select
+**Apply**.
+
+<Figure src="/images/guides/choose-a-policy/heir-key-name.webp" alt="The key name window over Set keys, with Heir key entered under Key name (alias) and an active Apply button." width={1920} height={1171} caption="Enter a name, then select Apply. Key path account: appears under the name only for a signing device." />
+
+<Callout type="tip" title="Want to change a key you set?">
+  Select **Edit** next to it. Change the name and select **Apply**, or select
+  **Replace** to use another source.
+</Callout>
+
+## Set the timelock of each recovery path
+
+Each recovery path starts at 52,596 blocks (about 1 year), which Liana shows
+as `1y` next to **Available after inactivity of ~**. The timelock sets how
+soon the keys of the path can spend, and how often you move your coins:
+
+| Timelock | What it means for you |
+| --- | --- |
+| 52,596 blocks (about 1 year), the default | Spend or refresh each coin at least once a year. After a loss, the recovery path opens on a coin about a year after it last moved. |
+| 26,298 blocks (about 6 months) | The recovery path opens sooner after a loss, and you refresh twice as often. |
+| Under 4,383 blocks (about 1 month) | You refresh every few weeks. Keep it for tests. |
+| 65,535 blocks (about 1 year and 3 months) | The longest a relative timelock can be. |
+
+<Callout type="error" title="After the timelock, the recovery keys spend without you">
+  Once a coin has stayed unspent for the whole timelock, the keys of that
+  recovery path can move it on their own. Set a timelock longer than your
+  longest stretch without spending, or
+  [refresh your coins](/guides/refresh-coins/) before it runs out.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Open the timelock editor
+
+Select the duration next to **Available after inactivity of ~**. Liana opens
+the timelock editor.
+
+</Step>
+
+<Step>
+
+### Enter the number of blocks
+
+Enter the number in the field next to **blocks**, for example `26298`, or move
+the slider. Liana shows the matching duration under the field.
+
+<Figure src="/images/guides/choose-a-policy/timelock-editor.webp" alt="The timelock editor of Set keys with 26298 in the field next to blocks, about 6 months shown under it, the slider, and the Apply button." width={1920} height={1171} caption="Enter the blocks or move the slider. Liana shows the matching duration under the field." />
+
+</Step>
+
+<Step>
+
+### Apply the timelock
+
+Select **Apply**. The recovery path shows the new duration.
+
+</Step>
+
+</Steps>
+
+## Set how many keys must sign
+
+Simple inheritance and Expanding multisig fix the number of signatures. Under
+Build your own, you set it for each path:
+
+<Steps>
+
+<Step>
+
+### Add a key to the path
+
+Select **Add key** under the path. Liana adds an empty key and raises the
+threshold by one, so a path with two keys starts at `2 out of 2 keys`.
+
+</Step>
+
+<Step>
+
+### Open the threshold editor
+
+Select the button that shows the threshold, such as `2 out of 2 keys`.
+
+</Step>
+
+<Step>
+
+### Set the threshold
+
+Select the up or down arrow until the value under **Threshold:** shows how many
+keys must sign. Then select **Apply**.
+
+</Step>
+
+</Steps>
+
+<Video src="/videos/guides/choose-a-policy/set-recovery-threshold.mp4" caption="Add two keys to Recovery path #1, then lower its threshold to 2 out of 3 keys." />
+
+To remove a key, select the cross next to it. Removing the last key of a
+recovery path removes the path.
+
+## Add a recovery path for each other situation
+
+Under Build your own, each extra path covers another person or another wait.
+Select **Add recovery path**, and Liana adds `Recovery path #2:` with its own
+keys, threshold, and timelock. It starts at 52,596 blocks (about 1 year), so
+give it a timelock that no other recovery path uses. If two recovery paths
+share one, Liana shows
+`No two recovery paths may become available at the very same date.` under
+both and keeps **Next** unavailable.
+
+For example, I give a spare key of my own 26,298 blocks (about 6 months), and
+my heir's key 52,596 blocks (about 1 year).
+
+<Video src="/videos/guides/choose-a-policy/add-recovery-option.mp4" caption="Two recovery paths that share a timelock both carry a warning. In this example, I enter 26,298 blocks for Recovery path #2 and the warning leaves both of them." />
+
+## Check the policy before you continue
+
+Once every key shows a check mark, select **Next**. Liana shows
+**Back up your wallet configuration (descriptor)**, after
+**Back up your seed phrase** if you generated a hot key. Under
+**The wallet policy:**, check the line of each path, such as
+`1 signature by Spare key can spend coins inactive for 26298 blocks (~6m) (recovery path #1)`.
+
+If a line is not what you intended, select **Previous** until **Set keys**
+reappears, then fix the path. Once Liana creates the wallet, changing the
+policy takes [a new wallet and moving every coin to it](/guides/add-recovery-path/).
+[Back up your wallet](/get-started/back-up/) covers the backup screens that
+follow.
+
+<Figure src="/images/guides/choose-a-policy/review-wallet-policy.webp" alt="The descriptor card with its backup button, and the wallet policy card listing My Ledger on the primary path, Spare key after 26298 blocks and Heir key after 52596 blocks." width={1500} height={642} caption="Read one line per path before you back up the descriptor." />
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/inheritance/" title="Set up inheritance">
+    Prepare what your heir needs to use the recovery path.
+  </Card>
+  <Card href="/guides/refresh-coins/" title="Refresh coins">
+    Restart each coin's timelock before a recovery path opens.
+  </Card>
+</Cards>

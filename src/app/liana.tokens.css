@@ -1,0 +1,665 @@
+/* The Liana documentation tokens. Primitives (--liana-*) are raw values.
+   Semantic tokens (--l-*) are roles, and a component takes its colours from
+   them, never from a colour primitive. See DESIGN.md. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIANA DOCS: TOKENS
+   ───────────────────────────────────────────────────────────────────────────
+   The CSS source of truth for the look of the Liana documentation.
+
+   Where the values come from (all measured, none invented):
+   · lianawallet.com: computed styles read in the browser (1440×1000, production)
+   · the Liana application: liana-ui/src/color.rs
+
+   ARCHITECTURE: three layers, in this order.
+     1. PRIMITIVES  --liana-<name>      Raw values. Never use them directly in
+                                        a component.
+     2. SEMANTIC    --l-<role>          Roles. This is what components
+                                        consume.
+     3. BRIDGE      --color-fd-*        The Fumadocs mapping, in liana.fumadocs.css.
+
+   THEME
+     The site is dark only, like lianawallet.com. :root carries the dark values
+     and there is no theme switch. The .light / [data-theme="light"] block
+     further down holds light values that nothing on the site activates.
+
+   SCOPE
+     Every page with a single accent, the green #00FF66, except what belongs
+     to Liana Business, which takes its blue #00BDFF (LAYER 2b).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   FONTS
+   Helvetica Neue: the typeface of lianawallet.com. It is proprietary, so the
+   docs reuse the files Wizardsardine already deploys.
+   Fallback: SF Pro through -apple-system, then Arial (close metrics).
+   IBM Plex Mono: SIL OFL 1.1, the monospace sibling of the Liana app typeface.
+   Both are loaded in fonts.ts and reach this file through --font-helvetica and
+   --font-plex-mono.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYER 1: PRIMITIVES
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Brand: source hue ───────────────────────────────────────────────────
+     METADATA, NOT A MECHANISM. The website derives its whole ramp from these
+     three values (`hsl(var(--base))`). Here the hex values are frozen, because
+     a computed ramp drifts across browser versions and none of these hex values
+     may move. No `var()` consumes these three variables: they record the
+     original hue and give a starting point if a product variant is ever needed.
+       144 gives #00FF66, the accent.                                          */
+  --liana-hue: 144;
+  --liana-sat: 100%;
+  --liana-lum: 50%;
+
+  /* ── Accent: the Liana Wallet green ───────────────────────────────────── */
+  --liana-green: #00ff66;          /* hsl(144 100% 50%), the accent             */
+  --liana-green-hover: #00e65c;    /* --base-d-100 on the website (L −10%)      */
+  --liana-green-pressed: #00cc52;  /* --base-d-200 on the website (L −20%)      */
+  --liana-green-on: #042e16;       /* text on a green background, 11.0:1        */
+  --liana-green-ink: #007a33;      /* green readable on a light bg, AA 5.5:1    */
+  --liana-green-tint: rgb(0 255 102 / 0.08);   /* pill background (website)     */
+  --liana-green-veil: rgb(0 255 102 / 0.16);   /* hover on an accented surface  */
+
+  /* ── Accent of Liana Business: its blue, where Liana Business is meant ───
+     Official values: liana-ui src/color.rs (BUSINESS_BLUE, BUSINESS_BLUE_DARK,
+     BUSINESS_BLACK) and theme/palette/liana_business.rs (BTN_PRIMARY_PRESSED).
+     #00BDFF is also the blue of public/logos/LIANA_BUSINESS_Brand.svg. It
+     replaces the green only inside the business scope of LAYER 2b. */
+  --liana-business-blue: #00bdff;          /* BUSINESS_BLUE, 8.5:1 on the page  */
+  --liana-business-blue-hover: #0099cc;    /* BUSINESS_BLUE_DARK                */
+  --liana-business-blue-pressed: #0077a0;  /* BTN_PRIMARY_PRESSED               */
+  --liana-business-blue-on: #0f172a;       /* BUSINESS_BLACK, text on the blue  */
+  --liana-business-blue-tint: rgb(0 189 255 / 0.08);
+  --liana-business-blue-veil: rgb(0 189 255 / 0.16);
+
+  /* ── Dark neutrals (measured on lianawallet.com) ─────────────────────────
+     The website has 13 of them with no regular progression (#181818, #1B1D20,
+     #1F2226, #26272C…). Six are kept, picked by how often they are really
+     used, and the bluish shades are dropped. */
+  --liana-black: #000000;          /* site page background, app menu_background */
+  --liana-ink-920: #141414;        /* Liana app main background, liana-ui color::LIGHT_BLACK */
+  --liana-ink-950: #050608;        /* deepest section (testimonial)             */
+  --liana-ink-900: #101216;        /* low surface (testimonial card)            */
+  --liana-ink-880: #1c1c1c;        /* DOMINANT CARD SURFACE (7 uses)            */
+  --liana-ink-870: #191919;        /* inner surface (card body, download)       */
+  --liana-ink-800: #1e1e1e;        /* high surface, black button background     */
+  --liana-ink-700: #2b2b2b;        /* accordion, plan-card: section-bg 0 0% 17% */
+  --liana-ink-600: #343434;        /* DOMINANT BORDER (7 uses) and chips        */
+
+  /* ── Light neutrals ─────────────────────────────────────────────────────── */
+  --liana-white: #ffffff;
+  --liana-paper-50: #f8f8f8;       /* light section-bg (website and app)        */
+  --liana-paper-100: #f0f0f0;      /* dark-theme text, light surface            */
+  --liana-paper-200: #e3e3e3;      /* --border-color on the website             */
+  --liana-paper-300: #d5d5d5;
+  --liana-slate-900: #0f172a;      /* main text on a light background           */
+  --liana-slate-700: #333333;
+  --liana-slate-600: #555555;      /* secondary text on a light background      */
+  --liana-slate-500: #6b6b6b;
+
+  /* ── Text greys for dark backgrounds ─────────────────────────────────────
+     The four white veils come from the website's `.guide__*` block (the
+     article stylesheet written by the Liana team). The hex values are for
+     cases where alpha cannot be used (a background we do not control). */
+  --liana-grey-100: #f0f0f0;             /* headings, the site's --heading-color */
+  --liana-white-85: rgb(255 255 255 / 0.85);  /* BODY TEXT (.guide__body)       */
+  --liana-white-75: rgb(255 255 255 / 0.75);  /* lead (.guide__header .lead)    */
+  --liana-white-65: rgb(255 255 255 / 0.65);  /* breadcrumb, metadata           */
+  --liana-white-55: rgb(255 255 255 / 0.55);  /* legal bar                      */
+  --liana-white-45: rgb(255 255 255 / 0.45);  /* disabled                       */
+  --liana-grey-200: #cccccc;             /* opaque equivalent of white-85       */
+  --liana-grey-300: #a3a3a3;             /* opaque equivalent of white-65       */
+  --liana-grey-400: #717171;             /* disabled, never running text        */
+
+  /* ── State colors ───────────────────────────────────────────────────────── */
+  --liana-danger: #e24e1b;         /* Liana app: RED                         */
+  --liana-danger-bright: #ff0a0a;  /* --danger on the website: hsl(0 100% 52%)  */
+  --liana-danger-tint: rgb(226 78 27 / 0.12);
+  --liana-warning: #ffa700;        /* Liana app: ORANGE                      */
+  --liana-warning-tint: rgb(255 167 0 / 0.12);
+  --liana-success: #4ca55e;        /* Liana app: SUCCESS_GREEN               */
+  --liana-info: #7dd3fc;           /* Liana app: BLUE, info on dark          */
+  --liana-info-ink: #0077a0;       /* info readable on a light bg, AA 5.1:1     */
+  --liana-info-tint: rgb(125 211 252 / 0.12);
+  --liana-info-tint-light: rgb(0 119 160 / 0.08);
+
+  /* ── Neutral veils (borders, separators, hovers) ────────────────────────── */
+  --liana-veil-white-06: rgb(255 255 255 / 0.06);  /* type badge background    */
+  --liana-veil-white-08: rgb(255 255 255 / 0.08);
+  --liana-veil-white-12: rgb(255 255 255 / 0.12);
+  --liana-veil-white-18: rgb(255 255 255 / 0.18);  /* border seen on the site   */
+  --liana-veil-white-30: rgb(255 255 255 / 0.30);  /* strong border on the site */
+  --liana-veil-black-08: rgb(0 0 0 / 0.08);
+  --liana-veil-black-10: rgb(0 0 0 / 0.10);
+  --liana-veil-black-45: rgb(0 0 0 / 0.45);
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     TYPOGRAPHY
+     ═══════════════════════════════════════════════════════════════════════ */
+  --liana-font-sans: var(--font-helvetica), -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Arial, 'Helvetica', sans-serif;
+  --liana-font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, 'SF Mono',
+    Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* SCALE: steps measured on the `.guide__*` block of lianawallet.com, the
+     ARTICLE stylesheet written by the Liana team (17px/1.7 body, headings at
+     56/32/22 in weight 600). The marketing scale (h1 84px, h2 64px) is NOT
+     used: it is tuned for full-page heroes. These are primitives. The docs
+     pages set their own 16/24/36 px scale through the --l-doc-* roles in
+     liana.chrome.css (see DESIGN.md).
+     Values are in rem (16px base). The comment gives the source px, then the
+     px rendered today, one step smaller than the site scale. */
+  --liana-text-2xs: 0.625rem;   /* 11px -> 10px: type badge (…__tag--video)     */
+  --liana-text-xs: 0.6875rem;   /* 12px -> 11px: legal bar                     */
+  --liana-text-sm: 0.8125rem;   /* 14px -> 13px: breadcrumb, captions, code    */
+  --liana-text-md: 0.875rem;    /* 15px -> 14px: DENSE text (table cell, nav
+                                   entry, card description, tab). A step
+                                   between UI and caption.                     */
+  --liana-text-base: 0.9375rem; /* 16px -> 15px: UI, navigation, buttons       */
+  --liana-text-body: 1rem;      /* 17px -> 16px: body text of .guide__body     */
+  --liana-text-lg: 1.0625rem;   /* 18px -> 17px: body on mobile, smaller lead  */
+  --liana-text-xl: 1.125rem;    /* 20px -> 18px: lead (.guide__header .lead)   */
+  --liana-text-2xl: 1.25rem;    /* 22px -> 20px: h3 (.guide__body h3)          */
+  --liana-text-3xl: 1.5rem;     /* 26px -> 24px: h2 on mobile                  */
+  --liana-text-4xl: 1.875rem;   /* 32px -> 30px: h2 (.guide__body h2)          */
+  --liana-text-5xl: 2.375rem;   /* 40px -> 38px: h1 on mobile                  */
+  --liana-text-6xl: 3.25rem;    /* 56px -> 52px: h1 (.guide__header h1)        */
+
+  --liana-weight-regular: 400;
+  --liana-weight-medium: 500;   /* weight of the site's marketing headings     */
+  --liana-weight-semibold: 600; /* weight of article headings (.guide__*)      */
+  --liana-weight-bold: 700;
+
+  /* Four line heights, four uses, never interchangeable.
+     tight: headings (the website's ratio: 79.2/72 = 66/60 = 1.1)
+     snug:  lead (.guide__header .lead)
+     ui:    mirrors the Liana app (iced applies Relative(1.3))
+     body:  long reading (.guide__body) */
+  --liana-leading-tight: 1.1;
+  --liana-leading-snug: 1.5;
+  --liana-leading-ui: 1.3;
+  --liana-leading-body: 1.7;
+  --liana-leading-code: 1.6;
+
+  --liana-tracking-tight: -0.01em;  /* headings of 32px and above              */
+  --liana-tracking-normal: 0;
+  --liana-tracking-wide: 0.08em;    /* eyebrows and uppercase badges            */
+
+  --liana-measure: 72ch;            /* maximum line length of body text         */
+
+  /* Vertical rhythm of article headings (.guide__body) */
+  --liana-heading-mt-2: 3.5rem;     /* 56px: top margin of an h2               */
+  --liana-heading-mb-2: 1rem;       /* 16px: bottom margin of an h2            */
+  --liana-heading-mt-3: 2rem;       /* 32px: top margin of an h3               */
+  --liana-heading-mb-3: 0.75rem;    /* 12px: bottom margin of an h3            */
+  --liana-block-mb: 1rem;           /* 16px: bottom margin of a p / ul / ol    */
+  --liana-list-item-mb: 0.5rem;     /*  8px: bottom margin of an li            */
+  --liana-list-indent: 1.5rem;      /* 24px: list indent                       */
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     SPACING: 4px base
+     ═══════════════════════════════════════════════════════════════════════ */
+  --liana-space-0: 0;
+  --liana-space-1: 0.25rem;   /*  4px */
+  --liana-space-2: 0.5rem;    /*  8px */
+  --liana-space-3: 0.75rem;   /* 12px */
+  --liana-space-4: 1rem;      /* 16px */
+  --liana-space-5: 1.25rem;   /* 20px */
+  --liana-space-6: 1.5rem;    /* 24px: reference inner padding                 */
+  --liana-space-8: 2rem;      /* 32px: card padding (website)                  */
+  --liana-space-10: 2.5rem;   /* 40px */
+  --liana-space-12: 3rem;     /* 48px: breathing room between doc sections     */
+  --liana-space-16: 4rem;     /* 64px */
+  --liana-space-20: 5rem;     /* 80px: py-80 on the website                    */
+  --liana-space-24: 6rem;     /* 96px */
+  --liana-space-25: 6.25rem;  /* 100px: py-100 on the website                  */
+  --liana-space-30: 7.5rem;   /* 120px: marketing rhythm (not for docs)        */
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     SHAPES: the "petal" radius, Liana's visual signature
+     ───────────────────────────────────────────────────────────────────────
+     Syntax: `border-radius: A B` sets top-left and bottom-right to A,
+                                  top-right and bottom-left to B.
+     Two opposite corners rounded, two sharp: the shape of the Liana symbol.
+     The `-alt` suffix is the mirror (useful for previous/next pairs).
+     ═══════════════════════════════════════════════════════════════════════ */
+  --liana-petal-xs: 8px 2px;
+  --liana-petal-sm: 12px 2px;       /* .modal-footer .btn                      */
+  --liana-petal-md: 16px 2px;       /* .plan-card__cta, carousel buttons       */
+  --liana-petal-lg: 20px 2px;       /* the website's default .btn              */
+  --liana-petal-xl: 24px 0;         /* compact cards                           */
+  --liana-petal-2xl: 32px 0;        /* .plan-card, .testimonial__card          */
+  --liana-petal-3xl: 40px 0;        /* .tutorial__single, .user-interface__card*/
+  --liana-petal-4xl: 48px 0;        /* .resources-two-column__card, filters    */
+
+  --liana-petal-xs-alt: 2px 8px;
+  --liana-petal-sm-alt: 2px 12px;
+  --liana-petal-md-alt: 2px 16px;   /* "previous" arrow of a carousel          */
+  --liana-petal-lg-alt: 2px 20px;
+  --liana-petal-xl-alt: 0 24px;     /* video embed on the website              */
+  --liana-petal-2xl-alt: 0 32px;
+  --liana-petal-4xl-alt: 0 48px;    /* .resources-two-column__card--blog       */
+
+  /* Pills: the large radius moves to top-right and bottom-left, the small one
+     drops to 0. This is the shape of the website's badges (padding 10px 24px). */
+  --liana-petal-pill: 0 16px;       /* .plan-card__badge                       */
+  --liana-petal-pill-sm: 0 12px;    /* .setup-tabs__step                       */
+  --liana-petal-pill-xs: 0 14px;    /* .resources-video-card__tag              */
+
+  /* Symmetric radii, for elements that do not carry the brand
+     (form fields, code blocks, elements borrowed from Bootstrap). */
+  --liana-radius-xs: 2px;
+  --liana-radius-sm: 4px;           /* .accordion-item on the website          */
+  --liana-radius-md: 8px;
+  --liana-radius-lg: 12px;          /* Liana app BUTTONS (its fields use 4px)  */
+  --liana-radius-xl: 16px;          /* Liana app cards and modals              */
+  --liana-radius-full: 999px;
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     ELEVATION
+     Neither the app nor the website uses a decorative shadow: depth comes from
+     value contrast. These shadows are only meant for floating surfaces on a
+     light background (popover, dropdown menu, modal).
+     ═══════════════════════════════════════════════════════════════════════ */
+  --liana-shadow-none: none;
+  --liana-shadow-card: 0 4px 4px rgb(0 0 0 / 0.15);      /* Liana app          */
+  --liana-shadow-card-hover: 0 4px 4px rgb(0 0 0 / 0.30);
+  --liana-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.24);
+
+  /* ── Signature gradient ──────────────────────────────────────────────────
+     The website uses it 8 times, always as a 2 px border revealed on hover.
+     The website writes it from #00ff66 to `rgb(0 187 255 / 0)`: the second
+     stop is fully transparent, and premultiplied interpolation makes its hue
+     irrelevant. So it is written here as transparent green. The rendering is
+     identical, with no leftover blue in a system that no longer has any. */
+  --liana-gradient-brand: linear-gradient(135deg, #00ff66 0%, rgb(0 255 102 / 0) 100%);
+  --liana-gradient-veil: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.65) 100%);
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     MOTION: 150 to 300 ms, never more
+     ═══════════════════════════════════════════════════════════════════════ */
+  --liana-duration-fast: 150ms;
+  --liana-duration-base: 200ms;     /* color transition on the website (0.2s)  */
+  --liana-duration-slow: 250ms;     /* carousel buttons (0.25s)                */
+  --liana-duration-slower: 300ms;   /* the website's .btn (0.3s)               */
+
+  --liana-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --liana-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --liana-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+
+  --liana-transition-colors:
+    color var(--liana-duration-base) var(--liana-ease),
+    background-color var(--liana-duration-base) var(--liana-ease),
+    border-color var(--liana-duration-base) var(--liana-ease);
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     LAYOUT
+     ═══════════════════════════════════════════════════════════════════════ */
+  /* The website steps `.container` down in stages:
+     1500 ≥1500 · 1320 ≤1499 · 1140 ≤1399 · 960 ≤1199 · 720 ≤991 · 540 ≤767.
+     A documentation site does not need that cascade: three widths are enough. */
+  --liana-container: 1500px;        /* the website's .container, top stage     */
+  --liana-container-narrow: 1270px; /* the website's .container-main           */
+  --liana-container-doc: 1440px;    /* total width of a docs page              */
+  --liana-gutter: 24px;             /* the website's Bootstrap 5 gutter        */
+  --liana-sidebar: 268px;
+  --liana-toc: 268px;               /* Fumadocs default                        */
+
+  /* Breakpoints, aligned with Bootstrap 5, which the website uses.
+     For reference only: in CSS, write media queries with literal values. */
+  --liana-bp-sm: 576px;
+  --liana-bp-md: 768px;
+  --liana-bp-lg: 992px;
+  --liana-bp-xl: 1200px;
+  --liana-bp-2xl: 1400px;
+
+  /* ── z-index scale ──────────────────────────────────────────────────────── */
+  --liana-z-base: 0;
+  --liana-z-nav: 10;
+  --liana-z-toc: 20;
+  --liana-z-header: 30;
+  --liana-z-popover: 40;
+  --liana-z-modal: 50;
+  --liana-z-toast: 60;
+
+  /* ── Focus ──────────────────────────────────────────────────────────────── */
+  --liana-focus-width: 2px;
+  --liana-focus-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYER 2: SEMANTIC TOKENS, DARK (default)
+   This is what components consume. Never a raw primitive anywhere else.
+   ───────────────────────────────────────────────────────────────────────────
+   SPECIFICITY: this block and the light block below both weigh (0,1,0), so
+   their ORDER in this file decides between them: dark first, then light. Do
+   not reorder them, and do not put `:root` in front of an attribute selector:
+   `:root[data-theme='light']` would weigh (0,2,0) and win over anything else
+   set on the same element.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root,
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  /* The page takes the Liana app's main background (#141414), not the
+     site's pure black. The
+     subtle plane follows the app too: its side menu is pure black, one step
+     BELOW the page, which is where #050608 already sat. */
+  --l-bg: var(--liana-ink-920);
+  --l-bg-subtle: var(--liana-black);
+  --l-surface: var(--liana-ink-880);        /* card, the site's dominant surface*/
+  --l-surface-inner: var(--liana-ink-870);  /* surface nested inside a card     */
+  --l-surface-raised: var(--liana-ink-800);
+  --l-surface-strong: var(--liana-ink-700); /* accordion, panel                 */
+  --l-surface-hover: var(--liana-ink-700);
+  --l-overlay: rgb(0 0 0 / 0.72);
+
+  /* Text: white veils taken from `.guide__*` */
+  --l-text: var(--liana-white-85);          /* BODY TEXT                        */
+  --l-text-strong: var(--liana-white);      /* headings, <strong>               */
+  --l-text-heading: var(--liana-white);
+  --l-text-lead: var(--liana-white-75);     /* lead                             */
+  --l-text-muted: var(--liana-white-65);    /* breadcrumb, metadata             */
+  --l-text-subtle: var(--liana-white-55);   /* legal bar, captions              */
+  --l-text-disabled: var(--liana-white-45);
+  --l-text-on-accent: var(--liana-green-on);
+  --l-text-inverse: var(--liana-ink-800);
+
+  /* Borders.
+     `--l-border-control` is the ONLY token allowed to outline a control
+     (field, checkbox, select). It holds 3:1 on every dark surface here,
+     unlike the website's decorative #343434 (1.7:1 on black). */
+  --l-border: var(--liana-veil-white-12);   /* discreet hairline                */
+  --l-border-solid: var(--liana-ink-600);   /* #343434, the site's card border  */
+  --l-border-strong: var(--liana-veil-white-30);
+  --l-border-control: #7a7a7a;              /* 3.3:1 minimum: fields, controls  */
+  /* A thin line that carries meaning (hovered border, active tab rule).
+     It points to the text variant of the accent, not to the vivid accent:
+     #00FF66 on white gives 1.4:1 and would vanish on a light background. */
+  --l-border-accent: var(--l-accent-text);
+
+  /* Accent: Liana Wallet */
+  --l-accent: var(--liana-green);
+  --l-accent-hover: var(--liana-green-hover);
+  --l-accent-pressed: var(--liana-green-pressed);
+  --l-accent-text: var(--liana-green);      /* readable on a dark background    */
+  --l-accent-fill: var(--l-accent);         /* the primary button's fill        */
+  --l-accent-tint: var(--liana-green-tint);
+  --l-accent-veil: var(--liana-green-veil);
+  --l-accent-on: var(--liana-green-on);
+
+  /* States */
+  --l-danger: var(--liana-danger);
+  --l-danger-text: #ff8a5c;
+  --l-danger-tint: var(--liana-danger-tint);
+  --l-warning: var(--liana-warning);
+  --l-warning-text: var(--liana-warning);
+  --l-warning-tint: var(--liana-warning-tint);
+  --l-success: var(--liana-green);
+  --l-success-text: var(--liana-green);
+  --l-success-tint: var(--liana-green-tint);
+  --l-info: var(--liana-info);
+  --l-info-text: var(--liana-info);
+  --l-info-tint: var(--liana-info-tint);
+
+  /* Elevation: dark relies on value contrast */
+  --l-shadow: var(--liana-shadow-none);
+  --l-shadow-overlay: var(--liana-shadow-overlay);
+
+  /* Table striping. The website's pattern comes from lianawallet.com/business/ (a LIGHT page,
+     `#F8F8F8`). Carried over as is, `--l-bg-subtle` on `--l-bg` would give
+     1.04:1, which is invisible. Hence a dedicated token. */
+  --l-table-stripe: var(--liana-veil-white-06);
+
+  /* Code: absent from both the website and the app, so defined entirely here */
+  --l-code-bg: var(--liana-ink-870);
+  --l-code-border: var(--liana-ink-600);
+  --l-code-inline-bg: var(--liana-veil-white-08);
+  --l-code-text: var(--liana-grey-100);
+
+  /* Selection and focus */
+  --l-selection-bg: var(--liana-green-veil);
+  --l-selection-text: var(--liana-white);
+  --l-focus-ring: var(--l-accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYER 2b: THE BUSINESS ACCENT
+   Wherever Liana Business is meant, the accent is its blue instead of the
+   green. Nothing else changes: same dark page, same text, same states. The
+   scope is everything that leads to or belongs to Liana Business:
+
+     · `[data-accent='business']`: a Liana Business page (`#nd-page`, set in
+       [...slug]/page.tsx), a card that links to one (card.tsx), and the
+       Liana Business symbol (brand-icons.tsx);
+     · the sidebar group whose heading carries that symbol, on every page;
+     · the outline of a Liana Business page, which sits outside `#nd-page`;
+     · a previous or next link that leads to a Liana Business page.
+
+   Every role that points at the accent is declared again here, not only
+   `--l-accent`: a custom property that reads another one is resolved where it
+   is declared, so `--l-focus-ring: var(--l-accent)` on :root would stay green.
+   The Fumadocs bridge does the same for its own names (liana.fumadocs.css,
+   section 3b). The selector is the same in both files: change them together.
+   ═══════════════════════════════════════════════════════════════════════════ */
+[data-accent='business'],
+[id^='nd-sidebar'] div:has(> button[data-state] > [data-accent='business']),
+:root:has(#nd-page[data-accent='business']) :is(#nd-toc, [data-toc-popover]),
+.liana-pagination > a[href^='/services/liana-business/'] {
+  --l-accent: var(--liana-business-blue);
+  --l-accent-hover: var(--liana-business-blue-hover);
+  --l-accent-pressed: var(--liana-business-blue-pressed);
+  --l-accent-text: var(--liana-business-blue);
+  --l-accent-fill: var(--l-accent);
+  --l-accent-tint: var(--liana-business-blue-tint);
+  --l-accent-veil: var(--liana-business-blue-veil);
+  --l-accent-on: var(--liana-business-blue-on);
+  --l-text-on-accent: var(--liana-business-blue-on);
+  --l-border-accent: var(--l-accent-text);
+  --l-selection-bg: var(--liana-business-blue-veil);
+  --l-focus-ring: var(--l-accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYER 2: SEMANTIC TOKENS, LIGHT VALUES
+   Modelled on the light sections of lianawallet.com: white, black text.
+   These apply only under `.light` or `[data-theme='light']`. The site is dark
+   only and sets neither, so this block is inactive. See DESIGN.md.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.light,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --l-bg: var(--liana-white);
+  --l-bg-subtle: var(--liana-paper-50);
+  --l-surface: var(--liana-white);
+  --l-surface-inner: var(--liana-paper-50);
+  --l-surface-raised: var(--liana-paper-50);
+  --l-surface-strong: var(--liana-paper-100);
+  --l-surface-hover: var(--liana-paper-100);
+  --l-overlay: rgb(0 0 0 / 0.40);
+
+  --l-text: var(--liana-slate-900);       /* #0F172A, 17.9:1 on white           */
+  --l-text-strong: var(--liana-black);
+  --l-text-heading: var(--liana-black);
+  --l-text-lead: var(--liana-slate-700);  /* #333333, 12.6:1                    */
+  --l-text-muted: var(--liana-slate-600); /* #555555,  7.5:1                    */
+  --l-text-subtle: var(--liana-slate-500);/* #6B6B6B,  5.3:1                    */
+  --l-text-disabled: var(--liana-veil-black-45);
+  --l-text-on-accent: var(--liana-green-on);
+  --l-text-inverse: var(--liana-white);
+
+  --l-border: var(--liana-paper-200);     /* #E3E3E3, the site's --border-color */
+  --l-border-solid: var(--liana-paper-200);
+  --l-border-strong: var(--liana-paper-300);
+  --l-border-control: #8f8f8f;            /* 3.1:1 on white: fields, controls   */
+  /* Declared again here although inheritance would already resolve it: this
+     keeps the rendering right even if `.light` sits on an element other than
+     the one that carries `:root`. The two blocks stay strictly parallel. */
+  --l-border-accent: var(--l-accent-text);
+
+  /* On a light background, the vivid accent is kept for fills and lines.
+     Any accented TEXT goes through --l-accent-text (the AA text variant). */
+  --l-accent: var(--liana-green);
+  --l-accent-hover: var(--liana-green-hover);
+  --l-accent-pressed: var(--liana-green-pressed);
+  --l-accent-text: var(--liana-green-ink);
+  --l-accent-fill: var(--l-accent);
+  --l-accent-tint: var(--liana-green-tint);
+  --l-accent-veil: var(--liana-green-veil);
+  --l-accent-on: var(--liana-green-on);
+
+  /* On a light background, `--l-*` (no suffix) is used for BORDERS and ICONS,
+     so it must hold 3:1 on white. The vivid accents (#00FF66 gives 1.4:1,
+     #00BBFF gives 2.2:1) are replaced by their darker text variants. */
+  --l-danger: var(--liana-danger);        /* #E24E1B, 3.9:1 on white           */
+  --l-danger-text: #b83c14;
+  --l-danger-tint: rgb(226 78 27 / 0.08);
+  --l-warning: #b37400;                   /* 3.9:1 (#FFA700 only reaches 1.95:1)*/
+  --l-warning-text: #8a5a00;
+  --l-warning-tint: rgb(255 167 0 / 0.10);
+  --l-success: var(--liana-green-ink);    /* #007A33, 5.5:1                    */
+  --l-success-text: var(--liana-green-ink);
+  --l-success-tint: rgb(0 122 51 / 0.08);
+  --l-info: var(--liana-info-ink);        /* #0077A0, 5.1:1                    */
+  --l-info-text: var(--liana-info-ink);
+  --l-info-tint: var(--liana-info-tint-light);
+
+  --l-shadow: var(--liana-shadow-card);
+  --l-shadow-overlay: var(--liana-shadow-overlay);
+
+  --l-table-stripe: var(--liana-paper-50);   /* #F8F8F8, the site's pattern    */
+
+  --l-code-bg: var(--liana-paper-50);
+  --l-code-border: var(--liana-paper-200);
+  --l-code-inline-bg: var(--liana-veil-black-08);
+  --l-code-text: var(--liana-slate-900);
+
+  --l-selection-bg: rgb(0 255 102 / 0.28);
+  --l-selection-text: var(--liana-black);
+  --l-focus-ring: var(--liana-green-ink);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UTILITIES: the bare minimum, usable anywhere
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Text selection in the accent color */
+::selection {
+  background: var(--l-selection-bg);
+  color: var(--l-selection-text);
+}
+
+/* Focus ring: one style across the whole site.
+   NO `border-radius` here: `outline` already follows the element's radius in
+   every target browser. This rule sits in no `@layer`, so a radius set here
+   would override Tailwind's `petal-*` utilities as soon as an element takes
+   focus, and a card would lose its shape under keyboard navigation. */
+.liana-focus-ring:focus-visible,
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--liana-focus-width) solid var(--l-focus-ring);
+  outline-offset: var(--liana-focus-offset);
+}
+
+/* Eyebrow: spaced uppercase text above a heading */
+.liana-eyebrow {
+  font-family: var(--liana-font-sans);
+  font-size: var(--liana-text-sm);
+  font-weight: var(--liana-weight-medium);
+  letter-spacing: var(--liana-tracking-wide);
+  text-transform: uppercase;
+  color: var(--l-text-subtle);
+}
+
+/* Content type badge, taken from `.resources-video-card__tag--video`, the only
+   component on the website already written in a technical register. */
+.liana-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--liana-space-1);
+  padding: 5px 12px;
+  border: 1px solid var(--l-border);
+  border-radius: var(--liana-radius-sm);
+  background: var(--liana-veil-white-06);
+  color: var(--l-text-muted);
+  font-family: var(--liana-font-sans);
+  font-size: var(--liana-text-2xs);
+  font-weight: var(--liana-weight-semibold);
+  letter-spacing: var(--liana-tracking-wide);
+  text-transform: uppercase;
+  line-height: 1;
+}
+:where(.light, [data-theme='light']) .liana-tag { background: var(--liana-veil-black-08); }
+
+/* Accent pill, taken from `.plan-card__badge` (padding 10px 24px) */
+.liana-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--liana-space-2);
+  padding: 10px 24px;
+  border-radius: var(--liana-petal-pill);
+  background: var(--l-accent-tint);
+  color: var(--l-accent-text);
+  font-family: var(--liana-font-sans);
+  font-size: var(--liana-text-base);
+  font-weight: var(--liana-weight-medium);
+  line-height: 1;
+}
+
+/* Signature gradient border.
+   The website builds it with a `padding: 2px` container and an opaque child,
+   which means two DOM nodes and two radii to keep in sync. Here it takes one
+   element: a transparent `border` and a double `background-clip`. */
+.liana-brand-border {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--l-surface), var(--l-surface)) padding-box,
+    var(--liana-gradient-brand) border-box;
+  transition: background var(--liana-duration-slower) var(--liana-ease);
+}
+
+/* Scrollbar: discreet, like the product */
+.liana-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--l-border-strong) transparent;
+}
+.liana-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.liana-scroll::-webkit-scrollbar-thumb {
+  background: var(--l-border-strong);
+  border-radius: var(--liana-radius-full);
+}
+.liana-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Comfortable line length for long reading */
+.liana-measure { max-width: var(--liana-measure); }
+
+/* Horizontal scroll container: tables, code blocks, diagrams.
+   The `body` NEVER scrolls horizontally: this container does. */
+.liana-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--l-border-strong) transparent;
+}
+.liana-scroll-x::-webkit-scrollbar { height: 6px; }
+.liana-scroll-x::-webkit-scrollbar-thumb {
+  background: var(--l-border-strong);
+  border-radius: var(--liana-radius-full);
+}
+.liana-scroll-x::-webkit-scrollbar-track { background: transparent; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION: not negotiable
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

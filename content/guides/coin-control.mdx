@@ -1,0 +1,133 @@
+---
+title: Use coin control
+description: Pick the coins a payment spends, instead of leaving the choice to Liana.
+icon: Coins
+---
+
+You tick coins in the **Coins selection** list of the **Send** screen. Liana
+spends every coin you tick, and no other.
+
+## Decide when to pick coins yourself
+
+Liana picks the coins for the lowest fee. It ignores their timelocks and
+labels.
+
+Pick the coins yourself in these cases:
+
+- **Keep sources apart:** A transaction links all the coins it spends, publicly
+  and for good. Tick only coins you are willing to link. See
+  [Privacy](/learn/privacy/).
+- **Pay with an old coin:** The change of a payment is a new coin, with a
+  timelock that starts over. Paying with the coin closest to its timelock
+  spares you a [refresh](/guides/refresh-coins/).
+- **Let a coin age:** Spending a coin restarts the countdown on its change.
+  Leave a coin unticked if you count on its recovery path opening on schedule.
+- **Merge small coins while feerates are low:** Each coin a transaction spends
+  adds to its fee. One larger coin costs less to spend later than several small
+  ones. Merging them also links them.
+
+## Pick the coins for a payment
+
+<Steps>
+
+<Step>
+
+### Fill in the payment
+
+Select **Send** and enter the address, the payment label, the amount, and the
+feerate, as in [Send bitcoin](/guides/send/). Liana ticks the coins it picked.
+
+</Step>
+
+<Step>
+
+### Read the coin list
+
+Each row of **Coins selection** shows the coin's label, the time left before
+its first recovery path opens, and its amount. A coin with no label of its own
+shows its [default label](/guides/labels/#read-a-default-label), or
+`(No label)`.
+
+<Figure src="/images/guides/coin-control/coins-selection-list.webp" alt="The Coins selection list of the Send screen for a 0.25 BTC payment, each coin row with a checkbox, a label or From and a transaction label, a time-left pill, and an amount, with the Exchange withdrawal coin ticked." width={1920} height={1171} caption="Each coin shows its label, the time left before its first recovery path, and its amount." />
+
+</Step>
+
+<Step>
+
+### Tick the coins to spend
+
+Tick each coin you want to spend. Untick the coins Liana picked that you do not
+want. Your first change stops the automatic selection for this payment.
+
+<Video src="/videos/guides/coin-control/tick-coins.mp4" caption="Untick the coin Liana picked, then tick your own until the missing amount under Next disappears." />
+
+</Step>
+
+<Step>
+
+### Cover the payment and the fee
+
+Tick more coins until the missing amount under **Next**, followed by
+`left to select`, disappears.
+
+To spend the ticked coins in full, tick **MAX** on the recipient. Liana sets
+the amount to what the coins pay after the fee and any other recipients.
+
+</Step>
+
+<Step>
+
+### Build the draft
+
+Select **Next**. Expand the coins row of the draft, such as `2 coins spent`, to
+check the coins it spends. Then
+[sign the transaction](/guides/send/#sign-the-transaction).
+
+<Figure src="/images/guides/coin-control/draft-coins-spent.webp" alt="A draft with its 2 coins spent row expanded, listing Exchange withdrawal for 0.5 BTC and Salary July for 0.25 BTC with their outpoints and addresses, under a miner fee of 400 sats at about 2 sats/vbyte and the Signatures 0 of 1 card." width={1920} height={1171} caption="The draft lists the coins you ticked. Check them before you sign." />
+
+</Step>
+
+</Steps>
+
+<Callout type="tip" title="Want Liana to pick the coins again?">
+  Select **Clear** to untick every coin and turn the automatic selection back
+  on. **Clear** also empties the recipients and the feerate.
+</Callout>
+
+## Spend an unconfirmed coin
+
+To spend a coin marked `Unconfirmed`, tick it under **Coins selection**. If the
+transaction that created the coin paid a lower feerate than yours, Liana raises
+your fee so that both transactions together reach your feerate. The draft
+states the extra sats in a `CPFP` warning.
+
+<Callout type="warn" title="A coin from someone else can disappear">
+  Until a block confirms the transaction that paid you, it can drop out of the
+  mempool, for example if the sender replaces it. A transaction that spends
+  the coin then fails. Wait for the confirmation when you can.
+</Callout>
+
+To use a coin that an unconfirmed transaction already spends, replace that
+transaction first with **Bump fee** or **Cancel transaction**, as in
+[Send bitcoin](/guides/send/#speed-up-or-cancel-an-unconfirmed-transaction).
+
+## Leave coins out of a recovery transaction
+
+In **Recovery**, Liana ticks every confirmed coin whose timelock has expired for
+the path you ticked. Untick the coins to leave in the wallet. The same path can
+spend them later.
+
+The recipient receives everything the ticked coins pay after the fee.
+[Recover in Liana](/guides/recovery/spend-with-recovery-path/) covers the rest
+of the recovery.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/send/" title="Send bitcoin">
+    Build, sign, and broadcast a payment.
+  </Card>
+  <Card href="/guides/labels/" title="Add labels">
+    Name your coins so that the coin list stays readable.
+  </Card>
+</Cards>

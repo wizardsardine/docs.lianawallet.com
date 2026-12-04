@@ -1,0 +1,49 @@
+---
+title: Finish the setup
+description: Name the wallet, let Liana finish the installation, and wait for the first sync.
+icon: CircleCheck
+---
+
+## Name the wallet
+
+On the **Give your wallet an alias** screen, Liana fills **Wallet alias:** with
+`My Liana Bitcoin wallet`. Keep it or enter a name of your own, then select
+**Next**. You can change the alias later in **Settings** > **Wallet**.
+
+Liana then shows **Installing...** on the **Finalize installation** screen, and
+opens the wallet once it shows **Installed**.
+
+<Video src="/videos/get-started/name-wallet-and-finish.mp4" caption="In this example, I name the wallet Family savings. Liana then finishes the installation and opens the wallet." />
+
+## Wait for the first sync
+
+With Liana Connect, an Electrum server, or a synced Bitcoin Core, Liana opens the
+wallet at once.
+
+While Bitcoin Core syncs, a loading screen shows **Progress** as a percentage
+and a bar. Under its message, Liana shows the line of Bitcoin Core's log for the
+latest block it processed. The first sync takes a few days, depending on your
+connection and your computer, so leave the computer on and connected to the
+internet.
+
+<Figure src="/images/get-started/first-sync-progress.webp" alt="Liana's loading screen during the first sync: Progress 0.16%, an empty progress bar, the message that Bitcoin Core is synchronising the blockchain, and Bitcoin Core's log line for block 166386, dated 2012-02-11." width={1920} height={1171} caption="Early in the first sync, Progress stays close to 0%. The log line names the latest block Bitcoin Core processed." />
+
+You can close Liana during the sync. Liana stops the Bitcoin Core it installed
+when it closes, and starts it again when you open your wallet.
+
+When the sync ends, Liana opens the **Dashboard**, with a **Balance** of zero
+and an empty **Payment history**.
+
+<Cards>
+  <Card href="/guides/troubleshooting/wallet-not-syncing/" title="Fix wallet syncing">
+    Find why the sync stalls, or why Liana fails to start.
+  </Card>
+</Cards>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/receive/" title="Receive your first bitcoin">
+    Generate an address, check it on a signing device, and share it.
+  </Card>
+</Cards>

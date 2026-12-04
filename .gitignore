@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Next.js and Fumadocs build output
+.next/
+out/
+.source/
+next-env.d.ts
+*.tsbuildinfo
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local Cloudflare and Wrangler state
+.dev.vars
+.wrangler/
+
+# Local settings of editors and agents
+.claude/
+*.local.*
+
+# Logs
+*.log
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

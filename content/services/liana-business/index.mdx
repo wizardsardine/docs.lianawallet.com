@@ -1,0 +1,200 @@
+---
+title: Liana Business
+sidebarTitle: Overview
+description: A shared Bitcoin wallet for an organization, with several keyholders and timelocked recovery, set up with Wizardsardine.
+icon: BrandLianaBusiness
+---
+
+Liana Business is for an organization whose bitcoin is held by several
+keyholders, such as a company treasury or a family office, without a
+custodian. The organization decides who can spend, how many keys must sign,
+and which keys can recover the bitcoin if others are lost. Wizardsardine
+builds this spending policy with you. After an onboarding session with your
+team, Wizardsardine prepares each wallet from the keys you list and runs it on
+its own servers. The Wallet Manager approves each policy before Wizardsardine
+finalizes the wallet. Each person keeps their key on their own signing device.
+Once a wallet is active, it opens in the same interface as Liana. Liana
+Business is a paid Wizardsardine service. You pay for the
+onboarding when you
+[create your organization](#create-your-organization), then for the service
+after the onboarding. The
+[Liana Business prices](https://lianawallet.com/business/prices/) page lists
+both.
+
+<Figure src="/images/services/liana-business/business-overview-wallets.webp" alt="The Wallets screen seen by a Wallet Manager: four wallets with the Manager role, marked Draft, To approve, Set keys and Active." width={1920} height={1171} caption="Each wallet card shows your role and the wallet’s stage." />
+
+## Who does what
+
+Liana Business has two roles for the people who sign in to a wallet. Each
+wallet shows yours on its card.
+
+- **Wallet Manager:** The person who owns the wallet for the organization,
+  shown as **Manager**. They list the keys and who holds each one, approve the
+  spending policy Wizardsardine prepares, and can set keys on behalf of other
+  people.
+- **Participant:** A person whose email address is the signer of a key of the
+  wallet. They add the extended public key of their **Internal** key and
+  register the wallet on their signing device. The Wallet Manager sets the
+  **External** keys. [Add your key](/services/liana-business/add-your-key/) walks through
+  it.
+
+You create your organization. Wizardsardine creates each wallet in it, adds
+its Wallet Manager, and builds its spending policy.
+
+## Create your organization
+
+<Steps>
+
+<Step>
+
+### Sign in at connect.lianawallet.com
+
+Open [connect.lianawallet.com](https://connect.lianawallet.com/login), the
+Wizardsardine website where you create your organization. Enter your email
+address in **Email address**, then select **Send link**. Open the link in the
+email you receive.
+
+</Step>
+
+<Step>
+
+### Name your organization
+
+In the sidebar, select the menu at the top, which reads **Personal**, then
+select **Create business org**. Enter the name of your organization in
+**Organization name**, then select **Continue**.
+
+</Step>
+
+<Step>
+
+### Choose an onboarding package
+
+Select one of the two onboarding packages, then select **Continue**. The
+[Liana Business prices](https://lianawallet.com/business/prices/) page lists
+what each package includes and what it costs.
+
+<Callout type="tip" title="Not sure which package fits your organization?">
+  Book a consultation through the
+  [Liana Business contact form](https://lianawallet.com/business/contact-form/)
+  before you choose.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Pay for the onboarding
+
+Enter your billing information, then select the **Pay** button. The website
+sends you to BTCPay to pay for the onboarding at the price on the
+[Liana Business prices](https://lianawallet.com/business/prices/) page.
+Wizardsardine then contacts you to schedule your onboarding session.
+
+</Step>
+
+</Steps>
+
+## How a wallet gets set up
+
+Each wallet goes through five stages, and its card shows the current one. The
+card reads **Register** while one of your signing devices is waiting for the
+wallet, and **Active** once none is.
+
+| Stage | What happens | Who acts |
+|---|---|---|
+| **Draft** | The Wallet Manager lists the keys and their signers, then selects **Mark keys as ready**. Wizardsardine builds the spending policy from these keys. | Wallet Manager, Wizardsardine |
+| **To approve** | The Wallet Manager reviews the policy and selects **Approve**. | Wallet Manager |
+| **Set keys** | Each Participant adds the extended public key of their key. The Wallet Manager can do it on their behalf. Once every key is set, Wizardsardine finalizes the wallet. | Participants, Wallet Manager, Wizardsardine |
+| **Register** | Each person registers the wallet on their own signing devices. | Participants, Wallet Manager |
+| **Active** | The wallet is ready for you, and opens in the Liana interface. | Everyone |
+
+A Participant sees a wallet only from **Set keys** on. During **Draft** and
+**To approve**, it is not in their list.
+
+<Figure src="/images/services/liana-business/stages-and-actors.webp" alt="The five stages of a Liana Business wallet, Draft, To approve, Set keys, Register and Active, in a fixed order, with one lane each for Wizardsardine, the Wallet Manager and the Participants. Wizardsardine builds the policy, then finalizes the wallet once every key is set." width={1920} height={1100} caption="Each person acts at their own stages. Participants join at Set keys." />
+
+### List the keys and their signers
+
+On a **Draft** wallet whose keys are not marked as ready, the Wallet Manager
+starts on **Keys & signers**. Each key has a name, a type, and a signer:
+
+- **Internal:** Held by a member of your organization. Its signer is their
+  email address.
+- **External:** Held by a trusted third party, such as a lawyer. Its signer is
+  their email address.
+- **Cosigner:** A professional cosigning service. Its signer is a service
+  token from the provider.
+
+<Figure src="/images/services/liana-business/key-types-and-signers.webp" alt="The Liana Business key types, sorted by who holds them. A person holds an Internal or External key, with their email address as its signer. A professional service holds a Cosigner key, with a service token as its signer." width={1920} height={950} caption="A key held by a person has an email address as its signer. A key held by a service has a service token." />
+
+**Mark keys as ready** stays inactive until the wallet has two keys. Until
+Wizardsardine sends the policy for approval, the Wallet Manager can change a
+key with **Edit keys**.
+
+<Figure src="/images/services/liana-business/business-keys-signers.webp" alt="The Keys & signers tab of a draft wallet: three Internal keys and one External key, each with its signer email, Add a key, and Mark keys as ready." width={1920} height={1320} caption="The Wallet Manager lists the keys and who holds each one." />
+
+### Approve the spending policy
+
+Wizardsardine builds the policy: the keys of the primary path and how many of
+them must sign, then each recovery path, its keys, its threshold and its
+[timelock](/learn/timelocks/). A recovery path opens on a coin once the coin
+has stayed unmoved for its timelock, which can be as long as 65,535 blocks
+(about 1 year and 3 months).
+
+<Callout type="error" title="Check the policy before you approve it">
+  Approving fixes who can spend the wallet's bitcoin, and after how long a
+  recovery path opens. Check every key, threshold and timelock against what
+  your organization decided before you select **Approve**.
+</Callout>
+
+The wallet then reaches **To approve**. The Wallet Manager reads each path on
+**Spending policy**, such as `2 of 3 keys required to spend`, and selects
+**Approve**. To ask for a change instead, they select
+**Something’s wrong with this template?**, then **Email WS**, which opens an
+email to Wizardsardine. The Wallet Manager cannot edit the policy in Liana
+Business.
+
+<Figure src="/images/services/liana-business/business-spending-policy.webp" alt="The Spending policy tab of a wallet to approve: the primary path needs 2 of 3 keys and is always available, recovery path 1 needs 1 of 1 key after 6 months, with the Approve button." width={1920} height={1171} caption="Read each path before you select Approve." />
+
+### Set the keys
+
+Once the Wallet Manager selects **Approve**, Liana Business opens **Set keys**.
+Wizardsardine then emails each Participant to set their key. The Wallet Manager
+sees every key held by a person, each marked **Not set** until its xpub is
+saved:
+
+- **Your keys:** Set each of yours as
+  [Add your key](/services/liana-business/add-your-key/#add-your-extended-public-key)
+  shows.
+- **Other participants' keys:** Each Participant sets their own. To set one on
+  their behalf, select it, then connect their signing device or paste their
+  xpub under **Other options**.
+- **External keys:** Select the key, then paste the xpub its holder sends you
+  under **Other options**, in the form
+  [Add your key](/services/liana-business/add-your-key/#add-your-extended-public-key)
+  shows.
+
+## Prepare before Wizardsardine starts
+
+- **Who holds which key:** One person or service for each key, and an email
+  address for each person. Enter the address each person signs in with, with
+  the same capitalization.
+- **A signing device for each key a person holds:** One device holds one key
+  of a wallet.
+  [Add your key](/services/liana-business/add-your-key/#you-will-need)
+  lists the devices and their versions.
+- **Your recovery plan:** Which keys should be able to spend if the primary
+  keys are lost, and after how long. See
+  [Spending paths](/learn/spending-paths/).
+
+## Get Liana Business
+
+Download Liana Business for Linux, macOS or Windows from the
+[Liana Business page](https://lianawallet.com/business/) of lianawallet.com.
+Wizardsardine also publishes it in the
+[releases of the Liana repository](https://github.com/wizardsardine/liana/releases),
+under tags that start with `business-v`.
+
+The questions that come up most are in
+[Questions about Liana Business](/services/liana-business/faq/).

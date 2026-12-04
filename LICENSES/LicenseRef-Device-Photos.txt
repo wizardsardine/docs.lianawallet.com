@@ -1,0 +1,11 @@
+The photos in public/images/devices/models/ are product photos of the signing
+devices they show. Each one was published by the manufacturer of its device, in
+a press kit, a media kit, on its website or in its documentation, and belongs
+to that manufacturer. The folder of a photo is named after its device.
+
+They are included so the documentation shows the device each page is about.
+Each photo is cropped to the device and scaled down, and the white backdrop of
+a photo that had one is removed. Nothing else is changed.
+
+They are not covered by the BSD-3-Clause or CC-BY-SA-4.0 licences of this
+repository. Ask the manufacturer before you reuse one.

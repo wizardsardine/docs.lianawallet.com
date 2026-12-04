@@ -1,0 +1,349 @@
+---
+title: Nano Gen5
+description: Set up a Ledger Nano Gen5 for Liana, register the descriptor on it, verify an address, and sign on its touchscreen.
+icon: DeviceLedgerNanoGen5
+---
+
+<DevicePhoto device="ledger" model="nano-gen5" />
+
+## You will need
+
+- **Setup:** A Nano Gen5 that already has its PIN and seed phrase.
+- **Ledger Wallet:** Ledger's desktop program (formerly Ledger Live), to install
+  and update the Bitcoin app. See
+  [Download and install Ledger Wallet](https://support.ledger.com/article/4404389606417-zd).
+- **Cable:** The USB-C to USB-C cable from the box, or another USB-C data
+  cable, plugged into a USB-C port of the computer.
+
+## Prepare the Nano Gen5
+
+<Steps>
+
+<Step>
+
+### Install the Bitcoin app
+
+In Ledger Wallet, select the profile icon, then **My Ledger**. Connect and
+unlock the Nano Gen5, then tap **Allow** on it to allow **My Ledger**. Find
+**Bitcoin** in the **App catalog** and select **Install**. Ledger's
+[Install, uninstall and update apps](https://support.ledger.com/article/4404382258961-zd)
+covers each screen.
+
+</Step>
+
+<Step>
+
+### Update the Bitcoin app
+
+When **My Ledger** offers updates, select **Update all**, then check the
+version against the table on the
+[Ledger page](/devices/ledger/#you-will-need).
+
+</Step>
+
+<Step>
+
+### Install Bitcoin Test for a test network (optional)
+
+Skip this step on mainnet. On signet, testnet, or regtest, turn on
+**Developer mode** in Ledger Wallet's **Settings** > **Experimental features**,
+then install **Bitcoin Test** from the **App catalog**. The
+[Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains why each
+network needs its own app.
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Steps>
+
+<Step>
+
+### Connect and unlock the Nano Gen5
+
+Plug the Nano Gen5 into the computer with the USB-C cable, then enter your PIN
+on the touchscreen.
+
+</Step>
+
+<Step>
+
+### Open the Bitcoin app
+
+Open **Bitcoin** on the Nano Gen5, or **Bitcoin Test** on a test network.
+Bitcoin Test shows its name as **Bitcoin Testnet**.
+
+<Figure src="/images/devices/ledger/open-bitcoin-app-on-nano-gen5.webp" alt="Ledger Nano Gen5 home screen of the Bitcoin app, with the Bitcoin logo, a settings button, and Quit app." width={600} height={800} caption="The Bitcoin app is open and waits for Liana." />
+
+</Step>
+
+<Step>
+
+### Quit Ledger Wallet
+
+Quit Ledger Wallet and any other wallet software that can reach the Nano Gen5, as
+the [Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
+
+</Step>
+
+<Step>
+
+### Find the Nano Gen5 in Liana
+
+Liana looks for devices every two seconds. In the installer's
+**Select key source** window, it lists the Nano Gen5 under
+**Detected devices** as a Ledger with the version of the Bitcoin app, such as
+`Ledger 2.5.1`. Select it to add its key. Liana reads the key without asking
+you to confirm on the Nano Gen5.
+
+In the windows where you register, verify, and sign, Liana lists the Nano Gen5
+under the name of its key, with its type and
+[fingerprint](/learn/glossary/#fingerprint) below, such as `ledger #f5acc2fd`.
+
+</Step>
+
+</Steps>
+
+## Register the descriptor
+
+[Register](/learn/glossary/#register) the descriptor on every Ledger that holds
+a key of the wallet, including one that holds only a recovery key, as the
+[Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
+
+<Steps>
+
+<Step>
+
+### Open the registration screen
+
+When you create a wallet, Liana shows the **Register descriptor** screen after
+the descriptor backup. When you add an existing wallet from its descriptor, it
+shows the same screen. Later, go to **Settings** > **Wallet** and select
+**Register on device**.
+
+</Step>
+
+<Step>
+
+### Select the Nano Gen5
+
+Connect the Nano Gen5 with the Bitcoin app open, then select it in the list.
+Liana shows `Processing, please check your device` while the Nano Gen5
+displays the registration.
+
+<Video src="/videos/devices/ledger/register-descriptor.mp4" caption="Select Register on device, then the Ledger. Liana waits while you check and approve on the Ledger, then marks it Registered." />
+
+</Step>
+
+<Step>
+
+### Check the account on the Nano Gen5
+
+The Nano Gen5 opens on **Review account to register**. Swipe, or tap the arrow
+at the bottom right, to move through the pages. Where a value is cut short, tap
+**More** to read all of it. Check each page against your descriptor:
+
+- **Account name:** `Liana-` followed by the descriptor's checksum, the eight
+  characters after the `#` at the end of the descriptor. Liana shows the
+  descriptor under **Wallet descriptor:** in **Settings** > **Wallet**.
+- **Descriptor template:** The descriptor with each key replaced by `@0`, `@1`,
+  and so on. The number in `older()` is the recovery path's timelock in
+  blocks, such as `older(52596)`.
+- **Review co-signer public keys:** A page that opens the list of keys.
+- **Internal key** and **External key:** **Internal key** is the Nano Gen5's own
+  key. **External key** is each other key. Both carry the number the template
+  uses, such as **Internal key@0**. Each starts with its fingerprint, such as
+  `[f5acc2fd/48'/0'/0'/2']`.
+
+In some Taproot wallets, a key that Liana adds on purpose and that no one can
+sign with shows as **Unspendable key**. With Bitcoin app 2.5.0 or later, some
+Taproot wallets also get pages that describe the spending paths in words, such
+as **Primary spending path** and **Spending path #1**. These pages come between
+**Account name** and **Descriptor template**.
+
+<Figure src="/images/devices/ledger/register-keys-on-nano-gen5.webp" alt="Ledger Nano Gen5 registration page 4 of 6 showing Internal key@0 with fingerprint f5acc2fd, its derivation path and its xpub." width={600} height={800} caption="The Nano Gen5 labels the key it holds Internal key, here Internal key@0. Check each fingerprint against your descriptor." />
+
+During wallet creation, Liana's **Register descriptor** screen shows the same
+**Descriptor template** and each **Key @0:**, **Key @1:**, and so on.
+
+</Step>
+
+<Step>
+
+### Approve the registration
+
+On the last page, **Register account?**, tap **Approve**. The Nano Gen5 shows
+`Account registered`. Liana marks the Nano Gen5 with a check mark, or with
+`Registered` when you register from **Settings**.
+
+<Figure src="/images/devices/ledger/register-on-nano-gen5.webp" alt="Ledger Nano Gen5 registration page 6 of 6 asking Register account?, with an Approve button and Reject at the bottom left." width={600} height={800} caption="On the last page, tap Approve to register the descriptor." />
+
+To refuse, tap **Reject** at the bottom left, then **Yes, reject**. Liana shows
+no error. You can select the Nano Gen5 again.
+
+</Step>
+
+<Step>
+
+### Finish the installer step
+
+When you create a wallet, tick
+**I have registered the descriptor on my device(s)**, then select **Next**.
+When you add an existing wallet, select **Next**.
+
+</Step>
+
+</Steps>
+
+Register again after the descriptor changes, for example after
+[Change a policy](/guides/add-recovery-path/). The new descriptor has a new
+checksum, so the Nano Gen5 sees a new account. Do the same whenever Liana marks
+the Nano Gen5 with a warning icon whose tooltip reads
+`The wallet descriptor is not registered on the device.`
+
+## Verify an address
+
+Liana asks the Nano Gen5 to display an address of the wallet. You compare the
+two addresses yourself.
+
+<Steps>
+
+<Step>
+
+### Generate the address
+
+In **Receive**, select **Generate address**, enter a label, then select
+**Generate**. For an address already in the list, skip to the next step.
+
+</Step>
+
+<Step>
+
+### Send the address to the Nano Gen5
+
+Select **Verify on signing device**, then select the Nano Gen5 in the
+**Verify address** window.
+
+<Video src="/videos/devices/ledger/verify-address.mp4" caption="Generate an address, select Verify on signing device, then the Ledger. Liana asks the Ledger to display the address." />
+
+</Step>
+
+<Step>
+
+### Compare the addresses
+
+The Nano Gen5 opens on **Verify bitcoin address**. Swipe to the **Address** and
+the **Account name** of the wallet. Check that the address matches the one in
+Liana, and check the account name.
+
+<Callout type="error" title="The two addresses differ?">
+  Do not share either one. Malware on the computer can swap the address Liana
+  shows. Update the Bitcoin app, check that the Nano Gen5 shows this wallet's
+  account name, and try again before you receive anything.
+</Callout>
+
+<Figure src="/images/devices/ledger/verify-address-on-nano-gen5.webp" alt="Ledger Nano Gen5 page showing a bc1q address and the account name Liana-kgcve5ak, with a QR code button, Confirm, and Cancel." width={600} height={800} caption="The Nano Gen5 shows the address and the wallet's account name. Check that the address matches the one in Liana before you tap Confirm." />
+
+</Step>
+
+<Step>
+
+### Approve on the Nano Gen5
+
+Tap **Confirm**. The Nano Gen5 shows `Address verified`. Share the address
+only now. To refuse, tap **Cancel** at the bottom left.
+
+</Step>
+
+</Steps>
+
+## Sign a transaction
+
+<Steps>
+
+<Step>
+
+### Open the transaction
+
+Build the transaction in **Send**, as [Send bitcoin](/guides/send/) shows,
+then select **Sign**.
+
+</Step>
+
+<Step>
+
+### Select the Nano Gen5
+
+In the **Select signing device to sign with:** window, select the Nano Gen5.
+Liana closes the window and shows `Processing...` and
+`Please check your device` at the top right.
+
+<Video src="/videos/devices/ledger/sign-transaction.mp4" caption="Select Sign, then the Ledger. Once you approve on the Ledger, Liana marks the transaction To broadcast and lists the Ledger under Signed by." />
+
+</Step>
+
+<Step>
+
+### Check the transaction on the Nano Gen5
+
+The Nano Gen5 opens on **Review transaction to send bitcoin**. Swipe through
+the pages:
+
+- **From registered account:** The account name of the wallet.
+- **Amount** and **To:** Each payment and its address. With several payments,
+  **Transaction output** numbers them. Check the change in Liana, as
+  [Known limitations](/devices/ledger/#known-limitations) explains.
+- **Fees:** The fee this transaction pays.
+
+Compare each payment with the address you meant to pay. When the fee is at
+least 10% of the coins spent, and those coins total more than 100,000 sats, the
+Nano Gen5 adds a **High fees warning** page. For a
+[refresh](/learn/glossary/#refresh), where every output returns to the wallet,
+**Amount** reads `0 BTC (self-transfer)` on mainnet.
+
+<Figure src="/images/devices/ledger/review-transaction-on-nano-gen5.webp" alt="Ledger Nano Gen5 signing page 2 of 4 showing From registered account Liana-kgcve5ak, Amount 0.1 BTC, and the To address." width={600} height={800} caption="Check the account name, then each amount and address against the payment you meant to make." />
+
+</Step>
+
+<Step>
+
+### Sign on the Nano Gen5
+
+On the last page, **Sign transaction to send bitcoin?**, keep your finger on
+**Hold to sign** until the Nano Gen5 shows `Transaction signed`. Liana adds the
+signature to the draft. Its **Signatures** count reaches the threshold, such as
+`2 of 2`, once the path has every signature it needs. If the path needs other
+signatures, sign with the next key.
+
+To refuse, tap **Reject** at the bottom left, then **Yes, reject**.
+
+<Figure src="/images/devices/ledger/hold-to-sign-on-nano-gen5.webp" alt="Ledger Nano Gen5 screen asking Sign transaction to send bitcoin?, with a Hold to sign row, its check mark button, and Reject at the bottom left." width={600} height={800} caption="On the last page, keep your finger on Hold to sign." />
+
+</Step>
+
+</Steps>
+
+## Sign with a recovery path
+
+The Nano Gen5 signs a recovery transaction with the same steps and the same
+pages. What changes:
+
+- **Where you build it:** In **Recovery**, once the timelock of the path has
+  expired, as [Recover in Liana](/guides/recovery/spend-with-recovery-path/)
+  shows.
+- **Which Ledger signs:** The one that holds a key of that recovery path.
+  Liana marks any other key of this wallet with
+  `This signing device is not part of this spending path.` A Ledger that has
+  not registered the descriptor shows a warning icon instead.
+- **Registration:** On a computer where the wallet is new, such as an heir's,
+  register the descriptor on the Nano Gen5 at the **Register descriptor** step.
+  [Claim an inheritance](/guides/recovery/inherited-a-wallet/) covers the whole
+  procedure.
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

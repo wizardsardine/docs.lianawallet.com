@@ -1,0 +1,26 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Developers",
+  "description": "Build Liana, run the Liana daemon, drive it over JSON-RPC.",
+  "icon": "Terminal",
+  "root": true,
+  "pages": [
+    "index",
+    "---Build and test---",
+    "build-from-source",
+    "reproducible-builds",
+    "bootstrappable-builds",
+    "testing",
+    "---Run---",
+    "run-lianad",
+    "configuration",
+    "---Drive---",
+    "liana-cli",
+    "json-rpc-api",
+    "---Contribute---",
+    "contributing",
+    "translate",
+    "hardware-wallet-interface",
+    "security"
+  ]
+}

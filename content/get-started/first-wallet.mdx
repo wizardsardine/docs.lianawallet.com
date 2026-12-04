@@ -1,0 +1,160 @@
+---
+title: Create your first wallet
+description: Select a template, add a key for each spending path, and set the timelock of the recovery path.
+icon: Wallet
+---
+
+## You will need
+
+- **Your signing device:** Set up, with its seed phrase written down.
+  Each model has its page under [Signing devices](/devices/).
+- **Your heir's signing device:** A second device, set up the same way, and
+  with you during the setup. If your heir keeps it,
+  [Set up inheritance](/guides/inheritance/#get-your-heirs-key) explains how to
+  use its xpub instead.
+
+## Build the wallet in the installer
+
+<Steps>
+
+<Step>
+
+### Start a new wallet
+
+On the **Welcome** screen, under **Create a new Liana wallet**, click
+**Select**.
+
+</Step>
+
+<Step>
+
+### Select a template
+
+The **Choose wallet type** screen offers three templates:
+
+- **Simple inheritance:** Your primary key spends at any time. An inheritance
+  key can spend after the timelock, so your heir can recover without you.
+- **Expanding multisig:** Two primary keys spend together at any time. After
+  the timelock, any two of three keys can spend, so you survive losing one.
+- **Build your own:** More keys and recovery paths, each path with its own
+  timelock, for a policy no template covers.
+
+Select the template that matches the loss you want to survive, then select
+**Next** on the **Introduction** screen.
+
+<Video src="/videos/get-started/select-simple-inheritance.mp4" caption="In this example, I start a new wallet and select Simple inheritance." />
+
+<Cards>
+  <Card href="/guides/choose-a-policy/" title="Choose a policy">
+    Match a template to the loss you want to survive.
+  </Card>
+  <Card href="/learn/wallet-policies/" title="Wallet policies">
+    See what each template fixes and what it leaves to you.
+  </Card>
+</Cards>
+
+</Step>
+
+<Step>
+
+### Add a key for each spending path
+
+On the **Set keys** screen, select **Set** next to a key. In the
+**Select key source** window, select where the key comes from:
+
+- **A signing device:** Connect and unlock it, then select it under
+  **Detected devices**.
+- **An [xpub](/learn/glossary/#xpub):** Select **Other options**, then
+  **Import extended public key file (xpub)** or
+  **Paste an extended public key (xpub)**. Use it for a key whose device stays
+  with someone else, such as your heir's. Before you use an xpub that someone
+  else sent you,
+  [check it with them](/guides/inheritance/#check-the-xpub-with-your-heir).
+- **A hot key:** Select **Other options**, then
+  **Generate hot key stored on this computer**
+  ([not recommended for a wallet that holds real bitcoin](/devices/hot-key/#before-you-start)).
+
+Enter a name of 24 characters at most in **Key name (alias):**, then select
+**Apply**. Repeat for each key of the template.
+
+<Video src="/videos/get-started/set-primary-key.mp4" caption="In this example, I select the Ledger under Detected devices and name its key My Ledger. Liana then offers Set next to Inheritance key." />
+
+Some signing devices appear under **Detected devices** only after a step of
+their own, such as an app to open or a setting to turn on. Your device's page
+below gives that step.
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Connect the Ledger and add its key.
+  </Card>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Connect the Coldcard and add its key.
+  </Card>
+  <Card href="/devices/bitbox/" title="BitBox">
+    Connect the BitBox and add its key.
+  </Card>
+  <Card href="/devices/jade/" title="Blockstream Jade">
+    Connect the Jade and add its key.
+  </Card>
+  <Card href="/devices/specter-diy/" title="Specter DIY">
+    Connect the Specter DIY and add its key.
+  </Card>
+  <Card href="/devices/krux/" title="Krux">
+    Import the Krux's xpub from a microSD card.
+  </Card>
+  <Card href="/devices/hot-key/" title="Hot key">
+    Generate a key that Liana keeps on this computer.
+  </Card>
+  <Card href="/guides/troubleshooting/device-not-detected/" title="Fix device detection">
+    Get Liana to list a device it does not detect.
+  </Card>
+</Cards>
+
+</Step>
+
+<Step>
+
+### Set the timelock
+
+Decide how long a coin must stay inactive before your heir can spend it. Liana
+shows this [timelock](/learn/glossary/#timelock) of the recovery path next to
+**Available after inactivity of ~**. The default is `1y`, 52,596 blocks
+(about 1 year).
+
+To change it, select the duration, then move the slider or enter a number of
+**blocks** from 1 to 65,535 (about 1 year and 3 months). Select **Apply**. A
+shorter timelock lets your heir spend sooner. It also means refreshing your
+coins more often.
+
+<Figure src="/images/get-started/keys-set.webp" alt="The Set keys screen with Primary key My Ledger, Inheritance key Heir key, and 1y next to Available after inactivity of ~." width={1920} height={1171} caption="Both keys carry a check mark. In this example, the inheritance key keeps the default timelock of 1y." />
+
+<Cards>
+  <Card href="/learn/timelocks/" title="Timelocks">
+    See how Liana counts the delay, coin by coin.
+  </Card>
+  <Card href="/guides/refresh-coins/" title="Refresh coins">
+    Restart the delay on your coins before it ends.
+  </Card>
+</Cards>
+
+</Step>
+
+<Step>
+
+### Generate the descriptor
+
+Select **Next**. Liana generates the [descriptor](/learn/glossary/#descriptor),
+the text that records the public keys and the timelock of your wallet. It holds
+no seed phrase.
+
+</Step>
+
+</Steps>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/back-up/" title="Back up your wallet">
+    Back up the descriptor, then register it on your signing devices.
+  </Card>
+</Cards>

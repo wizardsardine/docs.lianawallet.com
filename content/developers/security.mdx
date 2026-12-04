@@ -1,0 +1,79 @@
+---
+title: Report a vulnerability
+description: Send a security report to Wizardsardine by email, encrypted to Edouard Paris's key.
+icon: ShieldAlert
+---
+
+This covers any vulnerability, and any bug that could affect the security of
+users' bitcoin. Never make it public, in a GitHub issue or anywhere else.
+
+## Encrypt and send the report
+
+<Steps>
+
+<Step>
+
+### Get Edouard Paris's key
+
+Fetch Edouard Paris's key, fingerprint
+`5B63F3B97699C7EEF3B040B19B7F629A53E77B83`:
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --receive 5B63F3B97699C7EEF3B040B19B7F629A53E77B83
+```
+
+</Step>
+
+<Step>
+
+### Write the report
+
+Put your report in a text file, for example `report.txt`. Include what
+[lianawallet.com/security](https://lianawallet.com/security/) asks a report to
+contain.
+
+</Step>
+
+<Step>
+
+### Encrypt the report
+
+```bash
+gpg --encrypt --armor --recipient 5B63F3B97699C7EEF3B040B19B7F629A53E77B83 report.txt
+```
+
+GnuPG writes `report.txt.asc`. If it asks `Use this key anyway? (y/N)`, check
+that the primary key fingerprint it shows matches the one above, then answer
+`y`.
+
+</Step>
+
+<Step>
+
+### Send it to Wizardsardine
+
+Email `report.txt.asc` to the address that
+[lianawallet.com/security](https://lianawallet.com/security/) gives for
+reports, with the second address it names in CC.
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="GnuPG says Unusable public key?">
+
+Your copy of the key has expired. Refresh it, then encrypt again:
+
+```bash
+gpg --keyserver hkps://keys.openpgp.org --refresh-keys 5B63F3B97699C7EEF3B040B19B7F629A53E77B83
+```
+
+</Accordion>
+</Accordions>
+
+## Read the disclosure terms
+
+[lianawallet.com/security](https://lianawallet.com/security/) sets what
+Wizardsardine does with your report, and what it asks of you before any public
+disclosure.

@@ -1,0 +1,408 @@
+---
+title: BitBox02 Nova
+description: Pair a BitBox02 Nova with Liana, register the descriptor on it, verify addresses, and sign.
+icon: DeviceBitBox02Nova
+---
+
+<DevicePhoto device="bitbox" model="bitbox02-nova" />
+
+## You will need
+
+- **Liana 12.0 or later:** Earlier versions do not detect the Nova.
+  <MinVersion v="12.0" />
+- **Firmware:** Any. The first Nova firmware, 9.23.0, is above both floors on
+  the [BitBox page](/devices/bitbox/#you-will-need).
+- **Setup:** A Nova set up in the BitBoxApp, with its device password, as in
+  BitBox's
+  [setup guide](https://support.bitbox.swiss/en_US/basics-/bitbox02-setup-microsd-backup). The
+  [BitBox page](/devices/bitbox/#what-is-specific-to-bitbox) says what its
+  microSD backup holds.
+- **Port:** A USB-C port, where the Nova plugs in directly. Use the extension
+  cable from the box for a hard-to-reach port, and its USB-A adapter on a
+  computer without USB-C.
+- **On Linux:** The
+  [udev rules](/guides/troubleshooting/device-not-detected/#give-liana-access-to-usb-devices-on-linux)
+  that give Liana access to USB devices.
+
+## Prepare the BitBox02 Nova
+
+The Nova has no buttons. Three gestures on its touch sensors, above and below
+the screen, answer every prompt:
+
+- **Tap:** Tap the right end of the top sensor, above the arrow or the
+  checkmark, to continue. Tap its left end, above the cross, to reject.
+- **Slide:** Slide a finger along the bottom sensor to scroll a long policy,
+  key or address.
+- **Hold:** Touch the right end of both sensors at once, and keep holding
+  until the two arrows meet.
+
+You set no network on the Nova. Liana names the network in every request.
+
+<Steps>
+
+<Step>
+
+### Update the firmware in the BitBoxApp
+
+Open the BitBoxApp, plug in the Nova and unlock it. Go to **Settings** >
+**Manage device**. Under **Device information**, the **Firmware** row reads
+**New BitBox upgrade available** when an update exists. Select it, then select
+**Upgrade**. Confirm `Proceed to upgrade?` on the Nova, then select
+**Upgrade firmware now** in the BitBoxApp. Keep the Nova plugged in until the
+BitBoxApp finishes. BitBox's
+[firmware update guide](https://support.bitbox.swiss/en_US/update-bitbox02-firmware)
+shows each screen.
+
+</Step>
+
+<Step>
+
+### Check the firmware version
+
+Read the version on the **Firmware** row and compare it with the table on the
+[BitBox page](/devices/bitbox/#you-will-need).
+
+</Step>
+
+<Step>
+
+### Quit the BitBoxApp
+
+Close the BitBoxApp completely before you open Liana, as the
+[BitBox page](/devices/bitbox/#what-is-specific-to-bitbox) explains.
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Steps>
+
+<Step>
+
+### Plug in the Nova
+
+With Liana open, plug the Nova into the computer. Liana asks it to unlock. The
+Nova shows **Enter password**.
+
+<Figure src="/images/devices/bitbox/enter-password-on-bitbox02-nova.webp" alt="BitBox02 Nova screen Enter password, with the digit groups 012, 345 and 6789 on the bottom line and abc at the top." width={892} height={432} caption="The Nova asks for its device password as soon as Liana connects." />
+
+</Step>
+
+<Step>
+
+### Enter the device password
+
+Tap the bottom sensor under the group that holds each character, until only
+that character is left. Tap the middle of the top sensor to switch to the next
+keyboard. Hold both sensors to confirm the password. After ten wrong passwords
+in a row, the Nova resets itself.
+
+<Figure src="/images/devices/bitbox/enter-password-keyboard-on-bitbox02-nova.webp" alt="BitBox02 Nova lowercase password keyboard, with the groups abc, de and fgh, and ABC at the top." width={892} height={432} caption="The top sensor switches keyboards. This one holds the lowercase letters." />
+
+</Step>
+
+<Step>
+
+### Compare the pairing code
+
+The first time the Nova connects to this Liana installation, both show a
+pairing code of four groups of five characters. Liana shows it as
+`Locked, check code:` in its device lists, or as `Pairing code:` when you add a
+key in the installer. The Nova shows it under `Pairing code`.
+
+<Callout type="warn" title="The codes do not match?">
+  Tap the cross on the Nova and unplug it. Different codes mean Liana and the
+  Nova are not talking to each other directly.
+</Callout>
+
+<Figure src="/images/devices/bitbox/pairing-code-on-bitbox02-nova.webp" alt="BitBox02 Nova screen titled Pairing code with four groups of five characters on two lines, a cross at top left and a checkmark at top right." width={892} height={432} caption="The Nova shows the pairing code. Tap the checkmark only if Liana shows the same four groups." />
+
+</Step>
+
+<Step>
+
+### Confirm the pairing on the Nova
+
+Tap the checkmark once the codes match. Liana then lists the Nova as
+`bitbox02` followed by its [fingerprint](/learn/glossary/#fingerprint), such as
+`bitbox02 #a1b2c3d4`.
+
+The [BitBox page](/devices/bitbox/#what-is-specific-to-bitbox) says when Liana
+asks for the code again.
+
+</Step>
+
+<Step>
+
+### Add the Nova's key to a new wallet
+
+In the installer's **Select key source** window, Liana lists the Nova under
+**Detected devices** with its firmware version, such as `Bitbox02 9.27.1`.
+Select it, enter a name in **Key name (alias):**, then select **Apply**.
+[Create your first wallet](/get-started/first-wallet/) walks through the
+installer.
+
+</Step>
+
+</Steps>
+
+## Register the descriptor
+
+Register the descriptor on every BitBox of the wallet, including one that holds
+only a recovery key, as the
+[BitBox page](/devices/bitbox/#what-is-specific-to-bitbox) explains.
+
+<Steps>
+
+<Step>
+
+### Start the registration in Liana
+
+<Tabs items={['New wallet', 'Existing wallet']}>
+<Tab value="New wallet">
+
+On the installer's **Register descriptor** step, select the Nova under
+**Select signing device to register descriptor on:**.
+
+</Tab>
+<Tab value="Existing wallet">
+
+Go to **Settings** > **Wallet**, select **Register on device**, then select the
+Nova under **Select device:**.
+
+<Figure src="/images/devices/bitbox/settings-wallet-register-on-device.webp" alt="Liana's Wallet settings with the descriptor, the Register on device button, and the fingerprint aliases." width={1920} height={1171} caption="Register on device sits under the descriptor. The Nova names the wallet Liana- followed by the eight characters after #." />
+
+</Tab>
+</Tabs>
+
+Liana shows `Processing, please check your device` while the Nova asks you to
+check the policy.
+
+</Step>
+
+<Step>
+
+### Check the policy on the Nova
+
+Read each screen, then tap the arrow to move to the next one. Slide along the
+bottom sensor to scroll the long ones.
+
+- **Register:** The network and the number of keys, such as
+  `Bitcoin policy with 2 keys`. On signet and testnet, the Nova shows
+  `BTC Testnet`.
+- **Name:** `Liana-` followed by the eight characters after the `#` at the end
+  of your descriptor.
+- **Policy:** The policy, with `@0`, `@1` in place of the keys. Each recovery
+  path shows its timelock in blocks, such as `older(52596)` for 52,596 blocks
+  (about 1 year).
+- **Key 1/2:** One screen per key, with its fingerprint, derivation path and
+  xpub. The Nova starts its own key with `This device:`. Compare the
+  fingerprints with those in **Settings** > **Wallet**.
+
+<Video src="/videos/devices/bitbox/register-on-bitbox02-nova.mp4" caption="Read the name, the timelock in older(52596) and each key, then hold on the last key until the Nova shows Policy registered." />
+
+</Step>
+
+<Step>
+
+### Hold on the last key
+
+On the last **Key** screen, hold both sensors until the arrows meet. The Nova
+shows `Policy registered`. In the installer, Liana marks the Nova with a check
+mark. Under **Settings**, the **Select device:** window stays as it was. To see
+`Registered` next to the Nova, select outside the window to close it, then
+select **Register on device** again.
+
+<Figure src="/images/devices/bitbox/policy-registered-on-bitbox02-nova.webp" alt="BitBox02 Nova screen showing Policy registered with a checkmark." width={892} height={432} caption="The Nova has stored the wallet policy." />
+
+</Step>
+
+<Step>
+
+### Finish in Liana
+
+For a new wallet, tick **I have registered the descriptor on my device(s)**,
+then select **Next**. For an existing wallet, the registration is done.
+
+</Step>
+
+</Steps>
+
+<Callout type="warn" title="A new descriptor needs a new registration">
+  Adding a recovery path, replacing a key, or changing a timelock gives the
+  wallet a new descriptor. The Nova cannot sign for it until you register it
+  again.
+</Callout>
+
+## Verify an address
+
+<Callout type="error" title="Use the address only if both screens match">
+  Malware on the computer can change the address Liana shows. The Nova derives
+  it from the registered policy, so its screen is the one to trust.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Generate an address in Liana
+
+In **Receive**, select **Generate address**, enter a label, then select
+**Generate**. [Receive your first bitcoin](/get-started/receive/) covers this
+screen.
+
+</Step>
+
+<Step>
+
+### Send the address to the Nova
+
+In the **Address** window, select **Verify on signing device**. Then select
+the Nova under **Select device to verify address on:**.
+
+</Step>
+
+<Step>
+
+### Skip to the address
+
+The Nova shows **Receive to** with the policy, then its **Name**. Tap the
+arrow on each. On **Show policy details?**, tap the cross to go straight to the
+address. This does not cancel the check.
+
+<Figure src="/images/devices/bitbox/skip-policy-details-on-bitbox02-nova.webp" alt="BitBox02 Nova screen asking Show policy details?, with a cross at top left and an arrow at top right." width={892} height={432} caption="Tap the cross to go straight to the address." />
+
+</Step>
+
+<Step>
+
+### Compare the address
+
+The Nova shows the address under **Receive to**, in groups of four characters
+from firmware 9.26.0. Slide along the bottom sensor to see every group, then
+check that the address matches the one in Liana. Tap the checkmark if it does.
+
+<Figure src="/images/devices/bitbox/verify-address-on-bitbox02-nova.webp" alt="BitBox02 Nova screen titled Receive to with the start of a bc1q address split into groups of four characters, and a checkmark at top right." width={892} height={432} caption="The Nova shows the address in groups of four characters. Slide along the bottom sensor to check that the address matches the one in Liana." />
+
+</Step>
+
+</Steps>
+
+## Sign a transaction
+
+<Callout type="error" title="Read the payment on the Nova">
+  Malware on the computer can change the address or the amount that Liana
+  shows. Approve only what the Nova's screen shows. See
+  [Threat model](/learn/threat-model/).
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Build the transaction
+
+Build it in **Send**, as [Send bitcoin](/guides/send/) shows. Then select
+**Sign**.
+
+</Step>
+
+<Step>
+
+### Select the Nova
+
+Select the Nova in the **Select signing device to sign with:** window. Liana
+closes the window and shows `Processing...` and
+`Please check your device` at the top right.
+
+</Step>
+
+<Step>
+
+### Check the wallet
+
+The Nova shows **Spend from** with the policy, then the **Name**. Tap the
+arrow on each. On **Show policy details?**, tap the cross to skip the details.
+
+<Figure src="/images/devices/bitbox/spend-from-on-bitbox02-nova.webp" alt="BitBox02 Nova screen Spend from, with Bitcoin policy with 2 keys, a cross at top left and an arrow at top right." width={892} height={432} caption="Spend from names the kind of wallet. The next screen shows its name." />
+
+</Step>
+
+<Step>
+
+### Check each payment
+
+The Nova shows the amount above the address of each payment. Slide along the
+bottom sensor to read the whole address, then tap the arrow. The Nova skips the
+change that returns to your wallet, so a [refresh](/guides/refresh-coins/)
+shows no payment. A payment to a receive address of the same wallet starts
+with `This BitBox (same account):`.
+
+<Figure src="/images/devices/bitbox/payment-on-bitbox02-nova.webp" alt="BitBox02 Nova screen showing 0.25000000 BTC above the start of the address bc1q 7y0y cqsy ur, split into groups of four characters." width={892} height={432} caption="Slide along the bottom sensor to read the whole address." />
+
+</Step>
+
+<Step>
+
+### Read the locktime
+
+The Nova usually shows `Locktime on block:` with a height close to the current
+block. The
+[BitBox page](/devices/bitbox/#what-is-specific-to-bitbox) explains it. Tap
+the arrow.
+
+<Figure src="/images/devices/bitbox/locktime-on-bitbox02-nova.webp" alt="BitBox02 Nova screen showing Locktime on block: 967500." width={892} height={432} caption="The locktime is a block height close to the current block, not the timelock of a recovery path." />
+
+</Step>
+
+<Step>
+
+### Hold on the total and the fee
+
+The Nova shows **Total** and **Fee**. Check both, then hold both sensors until
+the arrows meet. The Nova shows `Transaction confirmed`. Liana adds the
+signature to the draft. Its **Signatures** count reaches the threshold, such as
+`2 of 2`, once the path has every signature it needs.
+
+If the fee is 10% or more of the amount you send, tap the arrow on **Total**
+and **Fee** instead. The Nova then shows **High fee**. Hold on that screen.
+For a refresh, firmware 9.27.0 and later compares the fee with the coins spent.
+
+<Video src="/videos/devices/bitbox/sign-on-bitbox02-nova.mp4" caption="Check the wallet name, the amount and address, the locktime and the fee, then hold to sign." />
+
+</Step>
+
+</Steps>
+
+If the path needs more signatures, sign with the next device. Then broadcast
+the transaction, as
+[Send bitcoin](/guides/send/#broadcast-the-transaction) describes.
+
+## Sign with a recovery path
+
+The Nova shows the same screens as for any transaction. Only the steps in Liana
+change:
+
+- **Build it in Recovery:** Once a timelock has expired, build the transaction
+  in **Recovery**, as [Recover in Liana](/guides/recovery/spend-with-recovery-path/)
+  shows.
+- **Select the recovery key:** Select the Nova that holds a key of that path.
+  Liana marks a device that holds another key of this wallet with
+  `This signing device is not part of this spending path.` A device that has
+  not registered the descriptor shows a warning icon instead.
+- **Register first:** The Nova that holds the recovery key signs only if it has
+  registered the descriptor. Register it when you set up the wallet.
+
+<Callout type="tip" title="Rehearse the recovery before you need it">
+  The Nova that holds a recovery key is often stored far away. Run the whole
+  procedure once on [signet](/guides/recovery/signet/), where the Nova shows
+  `BTC Testnet`.
+</Callout>
+
+<Cards>
+  <Card href="/devices/bitbox/" title="BitBox">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

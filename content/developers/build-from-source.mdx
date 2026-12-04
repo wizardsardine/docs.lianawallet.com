@@ -1,0 +1,285 @@
+---
+title: Build from source
+description: Compile lianad, liana-cli and liana-gui from a signed release tag, with the Rust version the repository pins.
+icon: Hammer
+---
+
+These commands build the same packages, with the same features, as the Liana
+release builds. On Windows, you build `liana-gui` alone.
+
+## Pick the Rust version
+
+Build with Rust 1.88.0, the version that `rust-toolchain.toml` pins in the
+repository.
+
+With `rustup`, you install no toolchain by hand. The first `cargo` command
+inside the repository downloads 1.88.0 and uses it.
+
+## Build the release binaries
+
+<Steps>
+
+<Step>
+
+### Install a C compiler and the system libraries
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+If you use Nix, [its development shell](#build-with-nix-instead) replaces this
+step and the next one.
+
+On Debian and Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install build-essential pkg-config libudev-dev libfontconfig1-dev
+```
+
+On another distribution, install the same pieces: a C compiler, `pkg-config`,
+and the development files of udev and fontconfig.
+
+</Tab>
+
+<Tab value="macOS">
+
+Install the Xcode Command Line Tools, which include a C compiler:
+
+```bash
+xcode-select --install
+```
+
+</Tab>
+
+<Tab value="Windows">
+
+Nothing to install yet. The Rust installer asks for the Visual Studio C++ Build
+Tools in the next step if they are missing.
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Install rustup
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+This pipes a script into your shell. To avoid that, install Rust 1.88.0 from
+the Rust project's
+[signed standalone installers](https://forge.rust-lang.org/infra/other-installation-methods.html#standalone-installers).
+
+</Tab>
+
+<Tab value="macOS">
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+This pipes a script into your shell. To avoid that, install Rust 1.88.0 from
+the Rust project's
+[signed standalone installers](https://forge.rust-lang.org/infra/other-installation-methods.html#standalone-installers).
+
+</Tab>
+
+<Tab value="Windows">
+
+Download `rustup-init.exe` from
+[rust-lang.org](https://rust-lang.org/tools/install/) and run it. Accept the
+Visual Studio C++ Build Tools when it asks for them.
+
+</Tab>
+
+</Tabs>
+
+<Accordions>
+<Accordion title="You install Rust from a standalone archive?">
+
+The Rust project signs each archive with the Rust signing key, whose
+fingerprint is `108F 6620 5EAE B0AA A8DD 5E1C 85AB 96E6 FA1B E5FE`. Import the
+key from static.rust-lang.org, then download the archive for your computer with
+its signature. On an Intel or AMD Linux computer:
+
+```bash
+curl -sSf https://static.rust-lang.org/rust-key.gpg.ascii | gpg --import
+curl -O https://static.rust-lang.org/dist/rust-1.88.0-x86_64-unknown-linux-gnu.tar.gz
+curl -O https://static.rust-lang.org/dist/rust-1.88.0-x86_64-unknown-linux-gnu.tar.gz.asc
+gpg --verify rust-1.88.0-x86_64-unknown-linux-gnu.tar.gz.asc
+```
+
+The output must contain
+`Good signature from "Rust Language (Tag and Release Signing Key) <rust-key@rust-lang.org>"`.
+Its `Primary key fingerprint` line must show the fingerprint above. On a Mac with
+Apple silicon, the archive is `rust-1.88.0-aarch64-apple-darwin.tar.gz`. Then
+extract the archive and install it:
+
+```bash
+tar -xzf rust-1.88.0-x86_64-unknown-linux-gnu.tar.gz
+cd rust-1.88.0-x86_64-unknown-linux-gnu
+sudo ./install.sh
+```
+
+</Accordion>
+</Accordions>
+
+</Step>
+
+<Step>
+
+### Get the source at a release tag
+
+You need Git and GnuPG, with Edouard Paris's key
+[imported into GnuPG](/get-started/verify-your-download/#import-the-signing-key).
+On macOS, install GnuPG. On Windows, install Git and GnuPG.
+
+```bash
+git clone https://github.com/wizardsardine/liana.git
+cd liana
+git checkout v{{LIANA_VERSION}}
+git verify-tag v{{LIANA_VERSION}}
+```
+
+The output must contain
+`Good signature from "Edouard Paris (reine des reines) <m@edouard.paris>"`.
+Its `Primary key fingerprint` line must read
+`5B63 F3B9 7699 C7EE F3B0 40B1 9B7F 629A 53E7 7B83`.
+Do not build a tag that fails this check.
+
+</Step>
+
+<Step>
+
+### Compile the binaries
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+```bash
+cargo build --release -p lianad
+cargo build --release -p liana-gui --no-default-features
+```
+
+The first command builds `lianad` and `liana-cli`. The second builds
+`liana-gui` without its developer debug overlay, as the release builds do.
+
+</Tab>
+
+<Tab value="macOS">
+
+```bash
+cargo build --release -p lianad
+cargo build --release -p liana-gui --no-default-features
+```
+
+The first command builds `lianad` and `liana-cli`. The second builds
+`liana-gui` without its developer debug overlay, as the release builds do.
+
+</Tab>
+
+<Tab value="Windows">
+
+```powershell
+cargo build --release -p liana-gui --no-default-features
+```
+
+Keep `-p liana-gui`, or the build fails on `liana-cli` (see
+[Run lianad](/developers/run-lianad/#you-will-need)).
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Check the binaries
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+```bash
+./target/release/lianad --version
+./target/release/liana-gui --version
+```
+
+Each prints `{{LIANA_VERSION}}`. `liana-cli` sits next to them in `target/release/`.
+
+</Tab>
+
+<Tab value="macOS">
+
+```bash
+./target/release/lianad --version
+./target/release/liana-gui --version
+```
+
+Each prints `{{LIANA_VERSION}}`. `liana-cli` sits next to them in `target/release/`.
+
+</Tab>
+
+<Tab value="Windows">
+
+Cargo writes `target\release\liana-gui.exe`. Open it to start Liana.
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+</Steps>
+
+## Build with Nix instead
+
+The repository's Nix development shell carries Rust 1.88.0 and the Linux
+libraries `liana-gui` needs, in place of steps 1 and 2. Get the source as in
+step 3. If flakes are not on in your Nix, turn them on:
+
+```txt title="~/.config/nix/nix.conf"
+experimental-features = nix-command flakes
+```
+
+Then, from the root of the repository:
+
+```bash
+nix develop
+cargo build --release -p lianad
+cargo build --release -p liana-gui --no-default-features
+```
+
+## Make a debug build
+
+Leave out `--release` to build without optimizations. Cargo writes the result
+to `target/debug/`:
+
+```bash
+cargo build -p lianad
+```
+
+The command builds `lianad` and `liana-cli`. The functional tests of
+[Run the tests](/developers/testing/) use this build.
+
+## Next steps
+
+<Cards>
+  <Card href="/developers/reproducible-builds/" title="Reproduce a release">
+    Rebuild a release and compare it with the signed hashes.
+  </Card>
+  <Card href="/developers/run-lianad/" title="Run lianad">
+    Start `lianad` with a backend and a descriptor.
+  </Card>
+</Cards>

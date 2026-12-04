@@ -1,0 +1,41 @@
+name: Documentation gap
+description: A page is missing, wrong, unclear, or out of date.
+labels: ['content']
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: URL or path of the page. Write "missing" if it does not exist yet.
+      placeholder: /guides/refresh-coins/ or "missing"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The page does not exist
+        - The information is wrong
+        - The information is out of date
+        - It is unclear or hard to follow
+        - A screenshot no longer matches the app
+        - A link is broken
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail
+      description: What did you expect to find, and what did you find instead?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Liana version
+      description: If the issue depends on a release, which one?
+      placeholder: '16.0'

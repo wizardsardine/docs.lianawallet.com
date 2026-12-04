@@ -1,0 +1,105 @@
+---
+title: Liana 13.0
+description: Adds encrypted descriptor backups, an optional fiat conversion of balances and amounts, and support for testnet4.
+version: '13.0'
+summary: 'Encrypted descriptor backups, fiat display'
+date: 2025-09-29
+release: https://github.com/wizardsardine/liana/releases/tag/v13.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/13.0/sardine-locked-scroll.webp"
+  alt="The sardine witch dives at a big parchment scroll covered in scrambled writing, bound shut by a strap and a giant padlock, and turns the lock with the star of her wand."
+  width={1920}
+  height={960}
+  caption="Liana 13.0 encrypts the descriptor backup to the wallet's own keys."
+  priority
+/>
+
+## Upgrading
+
+13.0 is an optional upgrade. It changes one default. When you create a wallet
+from now on, **Back Up Descriptor** saves an encrypted `.bed` file. It replaces
+**Back Up Wallet**, which saved an unencrypted JSON file. You can still copy
+the plain-text descriptor, but Liana marks it as less private.
+
+Fiat conversion is disabled by default. Liana sends nothing to a price source
+until you enable it in **Settings** > **General**.
+
+An existing testnet3 wallet still opens. Liana lists testnet4 for every new
+wallet. It lists testnet3 only when a testnet3 wallet already exists.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+- Added encrypted descriptor backup and import. Liana derives the encryption key
+  from the public keys inside the descriptor or policy, sorted
+  lexicographically. Anyone who already holds one of those keys can decrypt the
+  backup later without any extra secret and without a round-trip. The scheme
+  follows an early draft of
+  [BIP 138](https://github.com/bitcoin/bips/blob/master/bip-0138.md), whose
+  current format is not compatible with these files.
+
+<Callout title="If you can spend, you can decrypt">
+  Spending requires at least one private key. The backup is encrypted to the
+  public key of every key in the descriptor, so the same key decrypts it. The
+  only situation in which you cannot decrypt the file is the one in which you
+  have lost every key. The coins are unspendable anyway. That is why you can
+  keep copies of a `.bed` file in places you would not put a plain-text
+  [descriptor](/learn/descriptors/).
+</Callout>
+
+- Detected an encrypted descriptor when you import one while adding an existing
+  wallet. Liana asks you to connect one of the signing devices of that wallet,
+  fetches its xpub and decrypts the file. You can also upload or paste an xpub,
+  or enter a mnemonic, which Liana marks as unsafe.
+- Added an optional fiat display for the balance on the home page, the amount
+  and the fee on the send page, and the amount recovered in the recovery section.
+  You set the price source (CoinGecko or mempool.space) and the currency in
+  **Settings** > **General**.
+
+<Figure
+  src="/images/changelog/13.0/fiat_home.webp"
+  alt="Liana's home page showing a bitcoin balance with its approximate value in US dollars beside it"
+  width={1348}
+  height={878}
+/>
+
+<Figure
+  src="/images/changelog/13.0/fiat_send.webp"
+  alt="Liana's Send panel with an amount field in BTC next to an editable USD field, and the fee shown in both units"
+  width={1348}
+  height={878}
+  caption="The fiat field is editable: enter a fiat amount and Liana computes the bitcoin amount."
+/>
+
+<Figure
+  src="/images/changelog/13.0/fiat_recovery.webp"
+  alt="Liana's Recovery panel showing the recovered amount and the fee in both BTC and USD, above a list of expired coins"
+  width={1348}
+  height={878}
+/>
+
+- Refreshed the price information automatically.
+- Added support for the Bitcoin testnet4 network.
+- Refreshed the home page automatically every 10 seconds, and on scrolling back
+  to the top.
+- Reworked the key selection modal in the installer, to improve the flow for
+  importing an xpub in the descriptor editor.
+- Displayed an error in the installer for an xpub from the wrong network, or an
+  invalid xpub.
+- Showed a message to the members of a wallet that its creator deleted from
+  Liana Connect.
+- Fixed badge tooltips, improved modal layouts, updated the paste icon, and added
+  a toggle widget and a wrench icon.
+
+## Fixes
+
+- Fixed the bounds of the widget toast.
+- Fixed a tab that failed to close while a wallet was loading.
+- Fixed the wording of the loader button.
+- Displayed the amount left to select when drafting a spend with Liana Connect as
+  the backend.
+- Removed leftover log statements.

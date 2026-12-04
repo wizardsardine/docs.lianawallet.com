@@ -1,0 +1,29 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Guides",
+  "description": "Do one thing with Liana, start to finish.",
+  "icon": "BookOpen",
+  "root": true,
+  "pages": [
+    "index",
+    "---Everyday use---",
+    "send",
+    "coin-control",
+    "refresh-coins",
+    "labels",
+    "---Wallet policy---",
+    "choose-a-policy",
+    "add-recovery-path",
+    "inheritance",
+    "descriptor-backup",
+    "---Recovery---",
+    "...recovery",
+    "---Maintenance---",
+    "change-backend",
+    "rescan",
+    "multiple-wallets",
+    "air-gapped-signing",
+    "---Troubleshooting---",
+    "...troubleshooting"
+  ]
+}

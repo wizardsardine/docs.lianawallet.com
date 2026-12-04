@@ -1,0 +1,439 @@
+---
+title: Reproduce a release
+description: Rebuild a published Liana release from source and check that you get the same bytes.
+icon: PackageCheck
+---
+
+A good signature on the hash list proves who published a release file, not that
+the public source produced it. Rebuild the release on your own machine and
+compare the hashes. A match ties the file to the public source, so you no
+longer trust the release machine or the people who ran it. The
+[Reproducible builds page](/learn/reproducible-builds/#a-signature-proves-who-published-the-file-not-how-it-was-built)
+explains what each check proves.
+
+Every command below checks Liana {{LIANA_VERSION}}, the current release. An
+earlier release may need different commands.
+
+## You will need
+
+- **A Linux machine:** An x86_64 Linux computer or virtual machine. The release
+  script builds every platform on one such machine.
+- **Git, curl, wget and GnuPG:** With Edouard Paris's key imported into GnuPG, as in
+  [Verify your download](/get-started/verify-your-download/#import-the-signing-key).
+- **7-Zip:** The `7z` command, to open the macOS disk image.
+- **A working folder:** Run the first command in an empty folder. The commands
+  then create `liana/` for the source and `published/` for the release files.
+
+<Callout title="Two release files cannot be reproduced">
+  `liana-{{LIANA_VERSION}}-macos.dmg` and `liana-{{LIANA_VERSION}}.exe` carry code signatures that only
+  their signers can produce.
+  [The Reproducible builds page](/learn/reproducible-builds/#how-liana-builds-each-platform)
+  says who signs them. Rebuild and compare `liana-{{LIANA_VERSION}}-macos-noncodesigned.dmg`
+  and `liana-{{LIANA_VERSION}}-noncodesigned.exe` instead.
+</Callout>
+
+## Get the signed source and hash list
+
+<Steps>
+
+<Step>
+
+### Check out the release tag
+
+```bash
+git clone https://github.com/wizardsardine/liana.git
+cd liana
+git checkout v{{LIANA_VERSION}}
+git verify-tag v{{LIANA_VERSION}}
+```
+
+```txt title="End of the expected output"
+gpg: Good signature from "Edouard Paris (reine des reines) <m@edouard.paris>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 5B63 F3B9 7699 C7EE F3B0  40B1 9B7F 629A 53E7 7B83
+     Subkey fingerprint: 4730 DDCC 64DF AEC1 6CEF  EB5B E65F 7A08 9C20 DC8F
+```
+
+Do not build a tag that lacks `Good signature` and this primary key
+fingerprint. Ignore the `WARNING` lines.
+[Verify your download](/get-started/verify-your-download/#verify-the-signature-of-the-hash-list)
+explains why.
+
+</Step>
+
+<Step>
+
+### Download and verify the hash list
+
+From the working folder:
+
+```bash
+mkdir published
+cd published
+curl -LO https://github.com/wizardsardine/liana/releases/download/v{{LIANA_VERSION}}/liana-{{LIANA_VERSION}}-shasums.txt
+curl -LO https://github.com/wizardsardine/liana/releases/download/v{{LIANA_VERSION}}/liana-{{LIANA_VERSION}}-shasums.txt.asc
+gpg --verify liana-{{LIANA_VERSION}}-shasums.txt.asc liana-{{LIANA_VERSION}}-shasums.txt
+```
+
+GnuPG must print the same `Good signature` and primary key fingerprint as for
+the tag. Every comparison below trusts this list.
+
+</Step>
+
+</Steps>
+
+## Rebuild the Linux binaries with Guix
+
+The Guix build makes the x86_64 Linux binaries only. The macOS and Windows
+files come from the Nix builds below.
+
+<Steps>
+
+<Step>
+
+### Install Guix
+
+On a distribution that runs systemd, the installer needs the `newgidmap`
+command. On Debian or Ubuntu, install the `uidmap` package first. Then run the
+installer as root, as the
+[Guix manual](https://guix.gnu.org/manual/stable/en/html_node/Binary-Installation.html)
+instructs. Open a root shell:
+
+```bash
+sudo -i
+```
+
+In the root shell it opens, run:
+
+```bash
+cd /tmp
+wget https://guix.gnu.org/guix-install.sh
+chmod +x guix-install.sh
+./guix-install.sh
+exit
+```
+
+The installer asks whether Guix may download pre-built packages, called
+substitutes, from its build farms. Accept: this page trusts the farms for the
+compilers. To build the compilers yourself, refuse and follow
+[Bootstrap a release](/developers/bootstrappable-builds/).
+
+Check that this command prints a version:
+
+```bash
+guix --version
+```
+
+Then update Guix and restart its daemon. The daemon that the installer sets up
+predates the fix of
+[flaws that a substitute server can exploit](https://guix.gnu.org/en/blog/2026/guix-substitute-pull-vulnerabilities/).
+On a distribution that runs systemd:
+
+```bash
+sudo --login guix pull
+sudo systemctl restart guix-daemon.service
+```
+
+<Accordions>
+<Accordion title="Want to change your substitutes choice later?">
+
+To trust the two official farms, `bordeaux.guix.gnu.org` and
+`ci.guix.gnu.org`, after a refusal, authorize their keys as root, as the
+installer does:
+
+```bash
+guix archive --authorize < /var/guix/profiles/per-user/root/current-guix/share/guix/bordeaux.guix.gnu.org.pub
+guix archive --authorize < /var/guix/profiles/per-user/root/current-guix/share/guix/ci.guix.gnu.org.pub
+```
+
+If those files do not exist, take them from the
+`share/guix/` folder of your Guix installation: under `/usr` for a
+distribution package, under `/usr/local` for a Guix you compiled. To stop
+trusting a farm, delete its `(entry (public-key …))` block from
+`/etc/guix/acl`. The build script has no setting for substitutes. To refuse
+them by default, add `--no-substitutes` to the `guix-daemon` command in its
+service file.
+
+</Accordion>
+</Accordions>
+
+<Callout type="tip" title="Need more detail on installing Guix?">
+  Bitcoin Core's
+  [Guix installation guide](https://github.com/bitcoin/bitcoin/blob/master/contrib/guix/INSTALL.md)
+  goes into more detail. Almost all of it applies to Liana.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Install Rust
+
+The build script vendors the Rust dependencies with your own `cargo`, before the
+offline container starts.
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Restart your shell so that `cargo` is on your `PATH`.
+
+</Step>
+
+<Step>
+
+### Run the Guix build
+
+From `liana/`:
+
+```bash
+BUILD_ROOT=$PWD/../guix-build ./contrib/reproducible/guix/guix-build.sh
+```
+
+The script uses all your cores unless you set `JOBS`. `BUILD_ROOT` holds the
+vendored dependencies, the build cache and the binaries, in `$BUILD_ROOT/out`.
+Without it, the script uses a new temporary folder. When it finishes, it prints
+`Build successful. Output available at` and the output folder.
+
+</Step>
+
+<Step>
+
+### Compare with the published archive
+
+From `published/`:
+
+```bash
+curl -LO https://github.com/wizardsardine/liana/releases/download/v{{LIANA_VERSION}}/liana-{{LIANA_VERSION}}-x86_64-linux-gnu.tar.gz
+sha256sum --check --ignore-missing liana-{{LIANA_VERSION}}-shasums.txt
+tar -xzf liana-{{LIANA_VERSION}}-x86_64-linux-gnu.tar.gz
+sha256sum liana-{{LIANA_VERSION}}-x86_64-linux-gnu/{lianad,liana-cli,liana-gui} \
+  ../guix-build/out/x86_64-unknown-linux-gnu/release/{lianad,liana-cli,liana-gui}
+```
+
+The check prints `liana-{{LIANA_VERSION}}-x86_64-linux-gnu.tar.gz: OK`. The last command
+prints six lines. Each hash must appear twice: once for the published binary,
+once for yours.
+
+</Step>
+
+</Steps>
+
+## Set up Nix for macOS and Windows
+
+The repository's Nix flake cross-compiles both platforms on your Linux machine.
+
+<Steps>
+
+<Step>
+
+### Install Nix
+
+The [Nix download page](https://nixos.org/download/) recommends the multi-user
+installation on Linux with systemd and SELinux disabled:
+
+```bash
+curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh -s -- --daemon
+```
+
+</Step>
+
+<Step>
+
+### Turn on flakes
+
+If flakes are not on in your Nix, add this line:
+
+```txt title="~/.config/nix/nix.conf"
+experimental-features = nix-command flakes
+```
+
+</Step>
+
+</Steps>
+
+## Rebuild the macOS binaries
+
+<Steps>
+
+<Step>
+
+### Download Xcode 12.2
+
+The build needs Apple's macOS SDK from `Xcode_12.2.xip`. Nobody may
+redistribute that archive, so you download it from Apple. Sign in with an Apple
+ID, which is free, and find it on
+[Apple's downloads page](https://developer.apple.com/download/all/?q=Xcode%2012.2).
+Apple's site needs cookies. Once you are signed in, the
+[direct link](https://download.developer.apple.com/Developer_Tools/Xcode_12.2/Xcode_12.2.xip)
+also starts the download.
+
+Save it in the working folder, then check it:
+
+```bash
+sha256sum Xcode_12.2.xip
+```
+
+```txt title="Expected output"
+28d352f8c14a43d9b8a082ac6338dc173cb153f964c6e8fb6ba389e5be528bd0  Xcode_12.2.xip
+```
+
+</Step>
+
+<Step>
+
+### Add the SDK to the Nix store
+
+From the working folder:
+
+```bash
+nix run github:edouardparis/unxip#unxip -- Xcode_12.2.xip Xcode_12.2
+cd Xcode_12.2
+nix-store --add-fixed --recursive sha256 Xcode.app
+```
+
+This can take a long time. The archive, the `Xcode_12.2` folder and the copy in
+the Nix store take about 90 GB together. The last command prints
+`/nix/store/<hash>-Xcode.app`. The build reads only that copy, so delete the
+folder:
+
+```bash
+cd ..
+rm -rf Xcode_12.2
+```
+
+</Step>
+
+<Step>
+
+### Build the application binary
+
+From `liana/`:
+
+```bash
+nix build .#liana.universal2-apple-darwin
+```
+
+Nix writes `result/universal2-apple-darwin/liana-gui`, which joins the Apple
+silicon and Intel builds of `liana-gui`.
+
+</Step>
+
+<Step>
+
+### Compare with the published application
+
+The release script copies that file into `Liana.app` as
+`Contents/MacOS/Liana`, inside the `.dmg` disk image. Compare that binary, not
+the image. [7-Zip](https://www.7-zip.org/) extracts it in two steps: the image
+first, then the `Liana {{LIANA_VERSION}}` volume inside it. Do not mount or run
+anything from the image. From `published/`:
+
+```bash
+curl -LO https://github.com/wizardsardine/liana/releases/download/v{{LIANA_VERSION}}/liana-{{LIANA_VERSION}}-macos-noncodesigned.dmg
+sha256sum --check --ignore-missing liana-{{LIANA_VERSION}}-shasums.txt
+7z e -odmg liana-{{LIANA_VERSION}}-macos-noncodesigned.dmg 3.hfs
+7z e -odmg dmg/3.hfs "Liana {{LIANA_VERSION}}/Liana.app/Contents/MacOS/Liana"
+sha256sum dmg/Liana ../liana/result/universal2-apple-darwin/liana-gui
+```
+
+The check prints `liana-{{LIANA_VERSION}}-macos-noncodesigned.dmg: OK`. The last two hashes
+must be identical. 7-Zip may print a `Headers Error` warning for the image.
+Ignore it, because the hash comparison is the check.
+
+<Callout type="tip" title="Checking the signed application on a Mac?">
+  To check the code signature of the signed application on a Mac, run this
+  command:
+
+  ```bash
+  codesign --verify --verbose /Applications/Liana.app
+  ```
+
+</Callout>
+
+</Step>
+
+</Steps>
+
+To check the command-line archives too, build `.#liana.aarch64-apple-darwin` or
+`.#liana.x86_64-apple-darwin`. Compare the three binaries in
+`result/<target>/` with those in `liana-{{LIANA_VERSION}}-<target>.tar.gz`, as on Linux.
+
+## Rebuild the Windows binary
+
+<Steps>
+
+<Step>
+
+### Build `liana-gui` for Windows
+
+From `liana/`:
+
+```bash
+nix build .#liana.x86_64-pc-windows-gnu
+```
+
+Nix writes `result/x86_64-pc-windows-gnu/liana-gui.exe`.
+
+</Step>
+
+<Step>
+
+### Compare with the signed hash
+
+The release script publishes this file unchanged as
+`liana-{{LIANA_VERSION}}-noncodesigned.exe`. From `liana/`:
+
+```bash
+grep noncodesigned.exe ../published/liana-{{LIANA_VERSION}}-shasums.txt
+sha256sum result/x86_64-pc-windows-gnu/liana-gui.exe
+```
+
+Both lines must show the same hash. Here `<hash>` stands for the 64 characters
+of that hash:
+
+```txt title="Expected output"
+<hash>  liana-{{LIANA_VERSION}}-noncodesigned.exe
+<hash>  result/x86_64-pc-windows-gnu/liana-gui.exe
+```
+
+</Step>
+
+</Steps>
+
+## Investigate a hash that differs
+
+A mismatch does not prove tampering. Check these first, then build again:
+
+- **Source:** The first command prints `v{{LIANA_VERSION}}` and the second
+  shows no change:
+
+  ```bash
+  git describe --tags
+  git status
+  ```
+
+- **Machine:** You built on x86_64 Linux.
+- **File:** You compared a noncodesigned file, not `liana-{{LIANA_VERSION}}-macos.dmg` or
+  `liana-{{LIANA_VERSION}}.exe`.
+
+<Callout type="error" title="The hashes still differ?">
+  Do not install that release from the published files. Report the mismatch
+  as [Report a vulnerability](/developers/security/) describes.
+</Callout>
+
+## Next steps
+
+[The Reproducible builds page](/learn/reproducible-builds/) explains what a match proves.
+[Bootstrap a release](/developers/bootstrappable-builds/) also builds the
+compilers that Guix and Nix can build from a seed.
+
+<Cards>
+  <Card href="/developers/build-from-source/" title="Build from source">
+    Compile Liana without the release tooling.
+  </Card>
+  <Card href="/developers/run-lianad/" title="Run lianad">
+    Start `lianad` with a backend and a descriptor.
+  </Card>
+</Cards>

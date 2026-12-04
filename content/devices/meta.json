@@ -1,0 +1,8 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Devices",
+  "description": "Use a signing device with Liana.",
+  "icon": "Calculator",
+  "root": true,
+  "pages": ["index", "hot-key", "ledger", "coldcard", "bitbox", "jade", "specter-diy", "krux"]
+}

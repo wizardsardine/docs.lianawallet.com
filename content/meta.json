@@ -1,0 +1,4 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "pages": ["get-started", "guides", "devices", "services", "learn", "developers", "changelog"]
+}

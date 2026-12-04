@@ -1,0 +1,309 @@
+---
+title: Glossary
+description: "The terms Liana uses, each defined once and linked to the page that explains it."
+icon: BookA
+---
+
+Where other wallets use another name for a term, its entry often gives that
+name too.
+
+## Address reuse
+
+Receiving more than one payment on the same address. Anyone who reads the
+blockchain then knows that its coins share an owner. Liana derives a new address
+each time you select **Generate address**. See
+[Liana generates a new address for each payment and each change output](/learn/privacy/#liana-generates-a-new-address-for-each-payment-and-each-change-output).
+
+## Backend
+
+The service that tells Liana what happens on-chain and broadcasts your
+transactions: Bitcoin Core, an Electrum server, or Liana Connect. It learns
+your addresses but never receives a private key. See
+[Backends](/learn/backends/).
+
+## BIP
+
+A Bitcoin Improvement Proposal: a numbered public document that usually
+describes one concept, feature or standard, such as BIP 174 for PSBTs. See the
+[BIP repository](https://github.com/bitcoin/bips).
+
+## Chain analysis
+
+Reading the blockchain to group the coins that likely share an owner, then to
+tie them to a person. It relies on heuristics such as the
+[CIOH](#common-input-ownership-heuristic-cioh). See
+[An observer links your coins, then ties them to you](/learn/privacy/#an-observer-links-your-coins-then-ties-them-to-you).
+
+## Change
+
+The output that returns to your wallet what is left of the spent coins, after
+the payment and the fee. Liana sends it to a new change address, which a
+registered signing device recognizes as yours. See
+[Descriptor registration](/learn/descriptor-registration/).
+
+## Change detection
+
+Guessing which output of a transaction is the [change](#change), from hints
+such as its position, its script type or its uneven amount. See
+[An observer guesses which output is your change](/learn/privacy/#an-observer-guesses-which-output-is-your-change).
+
+## Checksum
+
+The eight characters after the `#` at the end of a descriptor, computed from
+everything before them. After one mistyped character, they no longer match the
+descriptor, so Liana refuses it. Liana registers the wallet on signing devices
+as `Liana-` plus the checksum. See
+[Descriptors](/learn/descriptors/#the-checksum-catches-a-typo).
+
+## Coin
+
+One output of a transaction that your wallet can spend, with its own amount
+and timelock countdown. Liana lists coins under **Coins/UTXOs**. Also called a
+UTXO. See [Timelocks](/learn/timelocks/#the-clock-is-per-coin).
+
+## Common input ownership heuristic (CIOH)
+
+The assumption that the coins one transaction spends all belong to one owner,
+unless the transaction has the known shape of a collaborative one, such as a
+coinjoin. Chain analysis uses it to link coins. See
+[A refresh links the coins it merges](/learn/privacy/#a-refresh-links-the-coins-it-merges).
+
+## Cosigner
+
+A person or a service that holds one key of a multisig path and signs your
+transactions with it. <MinVersion v="15.0" /> The installer takes the key of a
+professional cosigning service from a Cosigner token. See
+[Spending paths](/learn/spending-paths/#either-path-can-be-a-multisig).
+
+## Derivation path
+
+The position of a key in the tree of keys that one seed phrase produces, such as
+`m/48'/0'/0'/2'`, Liana's default on mainnet. A descriptor writes it after the
+fingerprint of each key. See
+[Descriptors](/learn/descriptors/#the-origin-names-the-seed-phrase-and-the-path).
+
+## Descriptor
+
+One line of text that records your whole wallet: every xpub, spending path
+and timelock. It cannot spend, but whoever reads it sees every address.
+Without it, your seed phrases cannot restore the wallet. See
+[Descriptors](/learn/descriptors/) and
+[Back up your wallet](/get-started/back-up/).
+
+## Encrypted descriptor backup
+
+<MinVersion v="13.0" /> A file, `liana.bip138` by default, that holds your
+descriptor encrypted. The xpub of any one of your keys decrypts it. Back up
+the descriptor in this form only. Wizardsardine does not recommend keeping the
+plain-text descriptor as a backup, for privacy, as
+[The descriptor is private, not secret](/learn/descriptors/#the-descriptor-is-private-not-secret)
+explains. See
+[Keep only the encrypted backup](/learn/descriptors/#keep-only-the-encrypted-backup).
+
+## Feerate
+
+The fee a transaction pays for each virtual byte of its size, in sats/vbyte.
+You set it when you build a transaction. See
+[Send bitcoin](/guides/send/#set-the-feerate).
+
+## Fingerprint
+
+Eight hexadecimal characters, such as `73c5da0a`, that identify the master key
+of a seed phrase without revealing it. Descriptors and Liana's screens show it
+next to each key. See
+[Descriptors](/learn/descriptors/#the-origin-names-the-seed-phrase-and-the-path).
+
+## Hot signer
+
+A key that Liana keeps on your computer and uses to sign, with no signing
+device. The installer calls it a hot key. See [Hot key](/devices/hot-key/).
+
+## Internal key
+
+The key a Taproot address is built on, next to its tree of scripts. Its holder
+spends with one signature and reveals no script. Liana uses a primary key that
+can spend alone, or else an [unspendable key](#unspendable-key). See
+[Script types](/learn/script-types/#liana-makes-the-primary-key-the-internal-key-when-it-can).
+
+## Liana Connect
+
+The backend Wizardsardine runs, on mainnet and signet. It tracks your coins,
+builds your PSBTs and stores your labels, but never receives a private key.
+See [Liana Connect](/services/liana-connect/).
+
+## `lianad`
+
+Liana's wallet engine, which keeps the descriptor and a database of your
+coins, builds PSBTs and talks to the backend. It runs inside `liana-gui`, or
+alone on Linux and macOS to answer JSON-RPC calls. See
+[Run lianad](/developers/run-lianad/).
+
+## Miniscript
+
+A structured subset of Bitcoin Script, specified in BIP 379, that software can
+analyze for keys, waits and spending costs. Liana writes each policy in
+Miniscript inside the descriptor, such as
+`or_d(pk(A),and_v(v:pkh(B),older(52596)))`. See
+[Miniscript](/learn/miniscript/).
+
+## Multi-vendor multisig (MVMS)
+
+A [multisig](#multisig) in which each key lives on a signing device from a
+different manufacturer. A flaw at one manufacturer then exposes a single key,
+which stays short of the threshold. See
+[A multi-vendor multisig (MVMS) contains the risk](/learn/threat-model/#a-multi-vendor-multisig-mvms-contains-the-risk)
+and
+[Wizardsardine's article on the multi-vendor multisig standard](https://wizardsardine.com/blog/the-multivendor-multisig-standard/).
+
+## Multisig
+
+Short for multisignature: a condition that needs signatures from several keys,
+such as 2-of-3. Each path of a Liana wallet can be a single key or a multisig.
+See [Spending paths](/learn/spending-paths/#either-path-can-be-a-multisig).
+
+## Outpoint
+
+The identifier of a coin: the ID of the transaction that created it and the
+output's index, written `txid:vout`. A transaction names the coins it spends by
+their outpoints. See [PSBTs](/learn/psbts/) and
+[Call the JSON-RPC API](/developers/json-rpc-api/).
+
+## P2WSH
+
+Pay to Witness Script Hash, the script type that the installer calls
+**Segwit**, written `wsh(...)`. Its addresses start with `bc1q` and hold a
+hash of one script with every spending path, which each spend publishes. See
+[Script types](/learn/script-types/#segwit-p2wsh-hashes-one-script-that-holds-every-path).
+
+## Policy
+
+The rules of a wallet: which keys can spend a coin, how many must sign, and
+after what wait. The installer builds it from a template. Also called a wallet
+policy. See [Wallet policies](/learn/wallet-policies/).
+
+## Primary spending path
+
+The keys that can spend any coin of the wallet at any moment, with no
+timelock. Every Liana wallet has exactly one, which Liana calls the primary
+path. See
+[Spending paths](/learn/spending-paths/#the-primary-path-can-always-spend).
+
+## Proof of registration
+
+The 32-byte value a Ledger returns when you register a descriptor, since the
+Ledger stores nothing. Liana keeps it and sends it back each time the Ledger
+signs or shows an address. See
+[Descriptor registration](/learn/descriptor-registration/#the-ledger-returns-a-proof-that-liana-keeps).
+
+## PSBT
+
+A Partially Signed Bitcoin Transaction: the BIP 174 format that carries an
+unsigned transaction and what each signing device needs to check it. Liana
+builds every spend as a PSBT. See [PSBTs](/learn/psbts/).
+
+## Recovery path
+
+A set of keys that can spend a coin only once that coin has stayed unspent for
+the path's timelock. Every Liana wallet has at least one. See
+[Spending paths](/learn/spending-paths/#a-recovery-path-adds-a-wait-to-a-set-of-keys).
+
+## Refresh
+
+To send a coin back to your own wallet through the primary path, so that the
+new coin starts a full timelock. Liana warns you once a coin has 10% of its
+wait left. See [Refresh coins](/guides/refresh-coins/).
+
+## Register
+
+To give the descriptor to a signing device. You approve it on the device's
+screen. The device can then show your addresses and recognize your change.
+Registration does not replace a descriptor backup. See
+[Descriptor registration](/learn/descriptor-registration/).
+
+## Replace-by-fee
+
+The rule that lets you replace an unconfirmed transaction with one that pays a
+higher feerate. Liana uses it for **Bump fee** and **Cancel transaction**. Also
+called RBF. See
+[Send bitcoin](/guides/send/#speed-up-or-cancel-an-unconfirmed-transaction).
+
+## Rescan
+
+A search of past blocks for the coins of a wallet you added. Bitcoin Core
+starts from a date you pick. A pruned one refuses dates before its oldest
+stored block. See [Rescan the blockchain](/guides/rescan/).
+
+## Sats
+
+Short for satoshis. One sat is 0.00000001 bitcoin, the smallest unit. Liana
+gives every [feerate](#feerate) in sats per virtual byte. See
+[Send bitcoin](/guides/send/#enter-the-amount).
+
+## Script type
+
+How a descriptor turns a policy into addresses:
+[SegWit (P2WSH)](#p2wsh) or [Taproot (P2TR)](#taproot) in Liana. You pick it once, when you create the wallet.
+See [Script types](/learn/script-types/).
+
+## Seed phrase
+
+The 12 to 24 words, from the BIP 39 list, that your keys derive from. They
+record nothing about your policy, so they cannot restore a Liana wallet
+without the descriptor. BIP 39 calls them a mnemonic. See
+[Back up your wallet](/get-started/back-up/).
+
+## Signing device
+
+A dedicated device that holds a private key and signs without exposing it to
+your computer, such as a Ledger or a Coldcard. Liana requires signing devices
+that support Miniscript. Also called a hardware wallet. See
+[Signing devices](/devices/).
+
+## Taproot
+
+Pay to Taproot (P2TR), the script type written `tr(...)`, whose addresses start
+with `bc1p`. An address commits to an internal key and a tree of scripts, so a spend reveals at
+most the path it uses. Every signing device of the wallet must support it. See
+[Script types](/learn/script-types/) and [Signing devices](/devices/).
+
+## Timelock
+
+A wait of up to 65,535 blocks (about 1 year and 3 months) that the Bitcoin
+network enforces before a recovery path can spend a coin. Each coin counts from
+the block that confirmed it. See [Timelocks](/learn/timelocks/).
+
+## Unspendable key
+
+A Taproot internal key that nobody can sign for, built from a point BIP 341
+gives. Liana uses it when no key of the primary path can spend alone. Signing
+devices may call it an unspendable, dummy or NUMS key. See
+[Script types](/learn/script-types/#the-unspendable-key-is-a-point-nobody-can-sign-for).
+
+## Wallet fingerprint
+
+The traits that wallet software leaves on the transactions it builds, such as
+where it places the change output. They help an observer group transactions
+built by the same software. It is not the [fingerprint](#fingerprint) of a
+key. See
+[An observer guesses which output is your change](/learn/privacy/#an-observer-guesses-which-output-is-your-change).
+
+## Wallet policy
+
+In Liana, a wallet's [policy](#policy). On a signing device, the BIP 388 form
+of the descriptor: a template with each key replaced by `@0`, `@1` and so on,
+plus the list of keys. See
+[Descriptor registration](/learn/descriptor-registration/#a-wallet-policy-cuts-the-descriptor-to-fit-a-screen).
+
+## Watch-only coordinator
+
+Software that generates addresses, tracks coins, and builds and broadcasts
+transactions without holding a private key. Liana is one, unless it holds a
+[hot signer](#hot-signer). See
+[Liana in brief](/learn/how-liana-works/#your-signing-devices-hold-the-keys-not-liana).
+
+## xpub
+
+An extended public key: a public key plus a chain code, from which software
+derives child public keys but no private key. It cannot spend, yet the xpub
+of any one of your keys decrypts your encrypted descriptor backup. See
+[Descriptors](/learn/descriptors/#the-xpub-derives-every-address-without-a-private-key).

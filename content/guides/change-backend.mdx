@@ -1,0 +1,419 @@
+---
+title: Change your backend
+description: "Edit the connection to your own node, or move a wallet to another backend without changing a key."
+icon: Server
+---
+
+## Pick the steps for your change
+
+Open **Settings** in the wallet. Liana shows **Node** for a wallet on your own
+node, and **Backend** for a wallet on Liana Connect.
+
+| You want to | Do this |
+| --- | --- |
+| Reach the same Bitcoin Core or Electrum server at a new address, port, cookie file or password | [Edit the connection](#edit-the-connection-to-your-own-node) |
+| Stop using the Bitcoin Core that Liana installed for you | [Add the wallet again](#move-the-wallet-to-another-backend) |
+| Switch between Bitcoin Core and an Electrum server | [Add the wallet again](#move-the-wallet-to-another-backend) |
+| Switch between your own node and Liana Connect | [Add the wallet again](#move-the-wallet-to-another-backend) |
+
+<Figure src="/images/guides/troubleshooting/wallet-not-syncing/node-settings-block-height.webp" alt="Liana's Settings > Node screen for a wallet on the Bitcoin Core that Liana runs, with the Running status and no pencil icon, the link I want to change node type or use Liana Connect, and the Blockchain rescan card." width={1920} height={1171} caption="For a Bitcoin Core that Liana runs itself, Liana shows no pencil icon." />
+
+## Edit the connection to your own node
+
+<Steps>
+
+<Step>
+
+### Open the node settings
+
+Go to **Settings** > **Node**. Liana shows the **Bitcoin Core** or the
+**Electrum** card of the wallet, with its current connection.
+
+</Step>
+
+<Step>
+
+### Select the pencil icon
+
+Select the pencil icon on the card. If it is missing or inactive, see the
+accordion under these steps.
+
+</Step>
+
+<Step>
+
+### Enter the new connection details
+
+<Tabs groupId="backend" persist items={['Bitcoin Core', 'Electrum server']}>
+
+<Tab value="Bitcoin Core">
+
+- **RPC authentication:** Select **Cookie file path** and enter the path of the
+  `.cookie` file of Bitcoin Core. Or select **User and password** and enter
+  both.
+- **Socket address:** Enter an IP address and the RPC port, for example
+  `127.0.0.1:8332` on mainnet or `127.0.0.1:38332` on signet.
+
+<Figure src="/images/guides/change-backend/edit-bitcoin-core-connection.webp" alt="Liana's Settings > Node screen with the Bitcoin Core card in edit mode: Cookie file path selected, a cookie file path in the field below, 127.0.0.1:8332 in Socket address, and the Cancel and Save buttons." width={1920} height={1171} caption="Enter the cookie file path and the RPC address of your Bitcoin Core, then select Save." />
+
+</Tab>
+
+<Tab value="Electrum server">
+
+- **Address:** Enter the host and the port, for example `127.0.0.1:50001`.
+  Add the prefix `ssl://` for an SSL connection.
+- For an `ssl://` address, Liana shows the checkbox
+  **Do not validate SSL Domain (check this only if you want to use a self-signed certificate)**.
+  Tick it only for a server that uses a self-signed certificate.
+
+</Tab>
+
+</Tabs>
+
+<Callout type="error" title="Only connect to a node you control">
+  Enter the address of a Bitcoin Core on this computer, or of an Electrum server
+  that you run, never a public server or someone else's node.
+  [Choose a backend](/get-started/choose-a-backend/#set-up-your-own-node)
+  explains the risk.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Save the connection
+
+Select **Save**. Liana reconnects to the node with the new details, saves
+them, and closes the form. If the form stays open, fix what Liana shows, then
+select **Save** again.
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="The connection does not save?">
+
+| Liana shows | Fix |
+| --- | --- |
+| No pencil icon on the **Bitcoin Core** card, or an inactive one on the **Electrum** card, while a rescan runs | Wait for the rescan to end. |
+| No pencil icon on the card of the Bitcoin Core that Liana installed and runs itself | Liana sets its connection. To use another node, [add the wallet again](#move-the-wallet-to-another-backend). |
+| No pencil icon, or an inactive one, for a wallet on a `lianad` you run yourself | Change the backend in the configuration file of `lianad`, as [Connect a Bitcoin backend](/developers/configuration/#connect-a-bitcoin-backend) shows. |
+| `Please enter a valid address` under the address | Enter the address and the port, for example `127.0.0.1:8332` for Bitcoin Core or `127.0.0.1:50001` for an Electrum server. For Bitcoin Core, Liana accepts an IP address such as `127.0.0.1`, not a name such as `localhost`. |
+| An error at the top of the screen, with the form still open | Check that the node runs and that the details match its settings, then select **Save** again. |
+
+</Accordion>
+</Accordions>
+
+## Move the wallet to another backend
+
+You add the same wallet a second time, on the new
+[backend](/learn/backends/), because Liana's interface has no setting that moves
+a wallet from one backend to another. The new copy uses the same descriptor, so
+the keys and the addresses stay the same, and no coin moves. The old copy stays
+on the launcher and keeps its backend until you delete it.
+
+Have these at hand before you start:
+
+- The seed phrase of the [hot key](/devices/hot-key/), if the wallet has one.
+  The new copy asks for it.
+- The Ledger, if the wallet uses one. A Ledger stores no registration. It
+  returns
+  [a proof](/learn/descriptor-registration/#the-ledger-returns-a-proof-that-liana-keeps)
+  that Liana keeps with each copy of the wallet, so you register the descriptor
+  on the Ledger again for the new copy. The other signing devices need no new
+  registration, because the descriptor does not change.
+- About 30 GB of free disk space on mainnet, if you let Liana install Bitcoin
+  Core for you.
+
+<Tabs items={['Your own node', 'Liana Connect']}>
+
+<Tab value="Your own node">
+
+<Steps>
+
+<Step>
+
+### Export the wallet backup file
+
+In the old copy, go to **Settings** > **Import/export** and select
+**Export wallet**. Your operating system asks where to save the file, and
+suggests a name that starts with `liana-backup-`.
+
+The file holds the descriptor, the labels, the aliases and the drafts. Liana
+does not encrypt it, so keep it private.
+
+<Callout type="tip" title="Drafts waiting in the old copy?">
+  Before the move, broadcast the drafts you still need and delete the others.
+  To keep a draft that still needs a signature,
+  [export its PSBT](/guides/air-gapped-signing/#export-the-psbt). Liana
+  restores a draft only if the new copy already knows the coins it spends, and
+  Bitcoin Core knows none of them before the rescan.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Open a launcher tab
+
+Select the plus icon at the end of the tab bar. Liana opens a **Launcher** tab.
+If it shows another network, select the network of the wallet in the list at
+the top right.
+
+</Step>
+
+<Step>
+
+### Start adding the wallet
+
+Select **Add wallet**, then click **Select** under
+**Add an existing Liana wallet**.
+
+<Video src="/videos/guides/change-backend/add-existing-wallet.mp4" caption="Open a launcher tab, select Add wallet, then Select under Add an existing Liana wallet. On mainnet and signet, Choose backend comes before Import the wallet." />
+
+</Step>
+
+<Step>
+
+### Select your own node
+
+On the **Choose backend** screen, click **Select** under
+**Use your own node**.
+
+<Figure src="/images/guides/change-backend/choose-backend.webp" alt="Liana's Choose backend screen on signet, with the Use your own node and Use Liana Connect options side by side, each with its Select button." width={1920} height={1171} caption="Click Select under Use your own node to keep the wallet on Bitcoin Core or an Electrum server." />
+
+</Step>
+
+<Step>
+
+### Import the backup file
+
+On the **Import the wallet** screen, select **Import a backup** and open the
+file you exported. Liana confirms that it imported the backup. Select
+**Next**.
+
+<Figure src="/images/guides/change-backend/import-the-wallet.webp" alt="Liana's Import the wallet screen after the import of a backup file, with the line Backup successfully imported!, the note about the rescan that Bitcoin Core needs, and the Next button." width={1920} height={1171} caption="Liana confirms the import of the backup file, and reminds you that Bitcoin Core needs a rescan." />
+
+</Step>
+
+<Step>
+
+### Enter the seed phrase of the hot key
+
+On the **Import seed phrase** screen, select the **Import seed phrase** entry,
+enter the 12 words, then select **Next**. If the wallet has no hot key, select
+**Skip**.
+
+If Liana shows `The descriptor does not use a key derived from this seed phrase`,
+check that you entered the seed phrase of this wallet's hot key.
+
+</Step>
+
+<Step>
+
+### Register the descriptor on the Ledger
+
+On the **Register descriptor** screen, connect and unlock the Ledger, select it
+in the list, and approve on the Ledger. Then select **Next**. Without a Ledger,
+select **Next** at once.
+
+</Step>
+
+<Step>
+
+### Set up the node connection
+
+On the **Bitcoin node management** screen, click **Select** under
+**I already have a node** or under
+**I want Liana to automatically install a Bitcoin node on my device**.
+[Choose a backend](/get-started/choose-a-backend/#set-up-your-own-node) shows
+both options.
+
+<Figure src="/images/guides/change-backend/bitcoin-node-management.webp" alt="Liana's Bitcoin node management screen with two options, I already have a node and I want Liana to automatically install a Bitcoin node on my device, each with its Select button." width={1920} height={1171} caption="Pick the node the new copy uses." />
+
+</Step>
+
+<Step>
+
+### Name the new copy
+
+On **Give your wallet an alias**, Liana fills in the alias from the backup file.
+Change it so that the launcher tells the two copies apart, for example
+`Family savings (own node)`. Select **Next**.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="Liana Connect">
+
+<Steps>
+
+<Step>
+
+### Copy the descriptor
+
+In the old copy, go to **Settings** > **Wallet** and select the copy icon next
+to the descriptor.
+
+<Figure src="/images/guides/change-backend/copy-descriptor.webp" alt="Liana's Settings > Wallet screen of Family savings, with the Wallet descriptor card, the copy icon at the end of the descriptor, and the wallet policy below." width={1920} height={830} caption="Select the copy icon at the end of the descriptor." />
+
+</Step>
+
+<Step>
+
+### Open a launcher tab
+
+Select the plus icon at the end of the tab bar. Liana opens a **Launcher** tab.
+If it shows another network, select the network of the wallet in the list at
+the top right.
+
+</Step>
+
+<Step>
+
+### Start adding the wallet
+
+Select **Add wallet**, then click **Select** under
+**Add an existing Liana wallet**.
+
+</Step>
+
+<Step>
+
+### Select Liana Connect
+
+On the **Choose backend** screen, click **Select** under
+**Use Liana Connect**. Liana offers Liana Connect on mainnet and signet only.
+
+<Figure src="/images/guides/change-backend/choose-backend.webp" alt="Liana's Choose backend screen on signet, with the Use your own node and Use Liana Connect options side by side, each with its Select button." width={1920} height={1171} caption="Click Select under Use Liana Connect to move the wallet to Liana Connect." />
+
+</Step>
+
+<Step>
+
+### Sign in to Liana Connect
+
+Sign in with your email address and the token that Liana Connect emails you,
+as [Request a sign-in token](/services/liana-connect/#request-a-sign-in-token)
+and [Enter the token](/services/liana-connect/#enter-the-token) show. Liana
+then moves to **Add wallet**.
+
+</Step>
+
+<Step>
+
+### Paste the descriptor
+
+On the **Add wallet** screen, select **Other options**, then
+**Paste a descriptor**. Paste the descriptor and select **Next**.
+
+If the wallet is already listed under **Load a previously used wallet**, select
+it there instead.
+
+<Figure src="/images/guides/change-backend/liana-connect-add-wallet.webp" alt="Liana Connect's Add wallet screen, with the signed-in email address at the top right, Load a previously used wallet, the line You have no current wallets, and Other options open on three entries: Load a shared wallet, Import a descriptor and Paste a descriptor." width={1920} height={1000} caption="Select Other options, then Paste a descriptor." />
+
+</Step>
+
+<Step>
+
+### Enter the seed phrase of the hot key
+
+On the **Import seed phrase** screen, select the **Import seed phrase** entry,
+enter the 12 words, then select **Next**. If the wallet has no hot key, select
+**Skip**.
+
+If Liana shows `The descriptor does not use a key derived from this seed phrase`,
+check that you entered the seed phrase of this wallet's hot key.
+
+</Step>
+
+<Step>
+
+### Register the descriptor on the Ledger
+
+On the **Register descriptor** screen, connect and unlock the Ledger, select it
+in the list, and approve on the Ledger. Then select **Next**. Without a Ledger,
+select **Next** at once.
+
+</Step>
+
+<Step>
+
+### Name the new copy
+
+On **Give your wallet an alias**, enter a name that tells the two copies apart,
+then select **Next**.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+Liana finishes the installation and opens the new copy. The launcher now lists
+both copies, each with its alias.
+
+<Figure src="/images/guides/change-backend/launcher-two-copies.webp" alt="Liana's launcher listing six wallets. The first, Family savings, and the last, Family savings (own node), are two copies of one wallet and show the same checksum, Liana-c6vgfwx0." width={1920} height={860} caption="Both copies share one checksum. The alias tells them apart." />
+
+## Find past transactions on Bitcoin Core
+
+<Tabs groupId="backend" persist items={['Bitcoin Core', 'Electrum server']}>
+
+<Tab value="Bitcoin Core">
+
+On Bitcoin Core, the new copy shows no older transaction until you rescan.
+
+- **After a backup file:** The **Dashboard** shows a card that starts with
+  `As this wallet was restored from a backup`. Select **Go to rescan**.
+- **After a pasted descriptor:** The card starts with
+  `As this wallet was imported from a descriptor`. Select **Go to rescan**.
+
+[Rescan the blockchain](/guides/rescan/) gives the date to enter and the limits
+of a pruned node.
+
+<Figure src="/images/guides/change-backend/rescan-warning-card.webp" alt="The Dashboard of a copy newly added from a wallet backup file, with a balance of 0 and the warning card As this wallet was restored from a backup, you may need to rescan the blockchain to see past transactions, above the Go to rescan and Dismiss buttons." width={1520} height={750} caption="After a restore from a backup file on Bitcoin Core, the Dashboard offers Go to rescan." />
+
+</Tab>
+
+<Tab value="Electrum server">
+
+Skip this section, because Liana scans the whole history of the wallet at the
+first sync.
+
+</Tab>
+
+</Tabs>
+
+## Delete the old copy
+
+Check the balance in the new copy first. After a move to Liana Connect, the
+labels, drafts and aliases exist only in the old copy. Deleting it loses them.
+To keep them, leave the old copy on the launcher.
+
+<Callout type="error" title="The old copy has a hot key?">
+  Delete the old copy only once the new copy has the seed phrase, and while you
+  still hold the written words.
+  [Remove the hot key from this computer](/devices/hot-key/#remove-the-hot-key-from-this-computer)
+  explains why.
+</Callout>
+
+Follow [Delete a wallet](/guides/multiple-wallets/#delete-a-wallet). For an old
+copy on Liana Connect, leave the Liana Connect checkbox unticked, so that the
+wallet stays on Liana Connect.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/rescan/" title="Rescan the blockchain">
+    Find the past transactions of a wallet you added to Bitcoin Core.
+  </Card>
+  <Card href="/guides/multiple-wallets/" title="Manage several wallets">
+    Tell the two copies apart, and delete the old one.
+  </Card>
+</Cards>

@@ -1,0 +1,2711 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIANA DOCS: CHROME
+   ───────────────────────────────────────────────────────────────────────────
+   The styling of the chrome and of every MDX component. It implements the
+   parts of DESIGN.md that the Fumadocs bridge (liana.fumadocs.css) does not
+   already cover. Every section below cites the rule it comes from, and almost
+   every value resolves to a --liana-* or --l-* token.
+
+   THREE HARD RULES
+   1. Never redefine a --color-fd-* variable. The bridge is the single point of
+      translation between Liana tokens and Fumadocs. Style selectors only.
+
+   2. Layering is deliberate. Tailwind's layer order is theme, base,
+      components, utilities, so anything in `@layer components` LOSES to a
+      utility class. Rules that must beat a fumadocs-ui utility are therefore
+      written UNLAYERED, which outranks every layer. Everything else stays in
+      `@layer components` so a `petal-*` utility can still override it at a
+      call site.
+
+      This is not theoretical. fumadocs-ui 16 ships its own fork of the Tailwind
+      typography plugin (`@plugin '../dist/tailwind/typography.js'` inside
+      `css/preset.css`), and that plugin emits `.prose :where(h2)…` into the
+      UTILITIES layer. The bridge writes the Liana type scale into
+      `@layer components`, so it loses every time: headings render at
+      1.5em instead of 32 px and inline code gets a 5 px radius instead of 4.
+      Specificity does not save it: `.prose h2` is (0,1,1) against the plugin's
+      (0,1,0), and layer order is decided before specificity is even consulted.
+      Section 0 below therefore re-asserts the bridge's typography, unlayered,
+      so that it wins. The bridge could move to a late layer in a future
+      revision.
+
+   3. Never write a declaration whose value equals the property's initial value
+      as the only way of neutralising something. Lightning CSS (Turbopack's
+      minifier) treats it as dead weight and removes it. `backdrop-filter: none`
+      disappeared from the build exactly this way, leaving the header blurred.
+      Where a reset is needed, order the standard property LAST so the prefixed
+      one is the one that gets collapsed away.
+
+   DOM HOOKS
+   Only ids and data-attributes are used as selectors. fumadocs-ui documents
+   those as version-stable, and nothing else about its markup is. Verified
+   against fumadocs-ui 16.13.0: #nd-subnav, [data-header-body],
+   [data-header-tabs], #nd-notebook-layout, #nd-sidebar, #nd-sidebar-mobile,
+   #nd-page, #nd-toc, #toc-title, [data-search], [data-search-full],
+   [data-active], [data-card], [data-theme-toggle].
+
+   Sidebar rules are written `[id^='nd-sidebar']` so they reach the mobile
+   drawer, which fumadocs renders as a separate `#nd-sidebar-mobile` element.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   00. DOCUMENTATION SURFACES
+   ───────────────────────────────────────────────────────────────────────────
+   The tokens give one card colour, `--l-surface` (#1C1C1C), and
+   the bridge hands it to Fumadocs as `--color-fd-card`, `--color-fd-muted` AND
+   `--color-fd-secondary`. Fumadocs then paints ten different things with it:
+   cards, callouts, code frames, table bodies, table headers, inline code, the
+   search trigger, popovers, sidebar hover, the empty table of contents. One
+   value, ten jobs, which is why the page reads as "black with grey boxes".
+
+   #1C1C1C on #000 is 1.23:1. Too weak to read as a separate plane, too heavy to
+   disappear. So this section splits that one value into a small set of roles.
+
+   THE RULES IT FOLLOWS
+   · A card does not get a fill at all. It is the page, fenced by a 1 px veil,
+     the same treatment as the previous and next links at the foot of a page.
+   · A surface that must read as a distinct plane (a code frame) gets a lift,
+     and the lift carries a few percent of the brand hue. A pure-neutral ramp on
+     black looks like a terminal; every dark theme worth copying tints its
+     neutrals. Kept under 5% so it stays a temperature, not an accent.
+   · A tint that carries meaning (a callout's state) is applied ON TOP of a white
+     veil, never directly on the page. #E24E1B at 10% over #000 is 1.07:1,
+     invisible. Over a white-8% veil it is 1.25:1, which is a visible orange box.
+   · Alphas rather than hex, so a surface nested inside another composites
+     correctly instead of needing a second hand-picked grey.
+
+   These are documentation roles built from the token primitives. They do not
+   redefine any `--l-*` or `--color-fd-*`. See the hard rules above.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+.dark,
+[data-theme='dark'] {
+  /* Lift. 6% white over black lands on #0F0F0F: felt rather than seen. */
+  --l-doc-veil: var(--liana-veil-white-06);
+  --l-doc-veil-strong: var(--liana-veil-white-12);
+
+  /* Fences. 10% is Mintlify's card border. 18% is the tokens' own
+     raised-border value, kept for anything that has to separate two surfaces. */
+  --l-doc-edge: rgb(255 255 255 / 0.1);
+  --l-doc-edge-strong: var(--liana-veil-white-18);
+
+  /* A plane the reader should perceive as separate: the code frame. Neutral,
+     4% white over black. It used to carry a green cast, which made every code
+     block look tinted by mistake next to the grey of everything else. */
+  --l-doc-plane: rgb(255 255 255 / 0.04);
+  /* The same plane, composited on the page: for an opaque element that sits
+     on a frame and has to hide what scrolls under it, such as the copy button
+     of a code block. On screen it is the frame's own colour. */
+  --l-doc-plane-solid: color-mix(in srgb, var(--liana-white) 4%, var(--l-bg));
+
+  /* Inline code. A neutral chip: 12% white behind mono text. The accent wash it
+     replaces put a green highlight on every file name and command in a
+     paragraph, and the accent has to stay rare to mean anything. */
+  --l-doc-code-inline: var(--liana-veil-white-12);
+
+  /* Callouts. Four states, each a trio: a fill, an edge, and an ink for the
+     text and the icon. The product's signal colours (`--l-warning`, `--l-info`)
+     are not used: at their saturation a paragraph of advice reads as an alarm.
+     Error and info are the dark shades of a standard state palette (the
+     950 fill, the 900 edge, the 300 ink). Warn is amber, softened from the
+     product's warning orange (#ffa700, hue 39): a dark fill and edge in that
+     hue and a desaturated light ink, because a yellow 300 ink (#fde047) is too
+     bright to read over several paragraphs. Tip is derived from the Liana green:
+     the fill and edge are the accent washed over the page at 16% and 33%, the
+     ink is the accent lifted 45% towards white. Each trio has its rows in
+     scripts/contrast-check.mjs.
+     The error, tip and info fills are lifted from those shades by the smallest
+     step that keeps them at 1.2:1 against the #141414 page (#341212 -> #451818,
+     #002910 -> #002e13, #242424 -> #262626). */
+  --l-doc-callout-error-fill: #451818;
+  --l-doc-callout-error-edge: #7f1d1d;
+  --l-doc-callout-error-ink: #fca5a5;
+  --l-doc-callout-warn-fill: #33240c;
+  --l-doc-callout-warn-edge: #6e480c;
+  --l-doc-callout-warn-ink: #f2c27a;
+  --l-doc-callout-tip-fill: #002e13;
+  --l-doc-callout-tip-edge: #005422;
+  --l-doc-callout-tip-ink: #73ffb9;
+  --l-doc-callout-info-fill: #262626;
+  --l-doc-callout-info-edge: #404040;
+  --l-doc-callout-info-ink: #d4d4d4;
+
+  /* The documentation type scale. lianawallet.com's article scale (17 / 26 /
+     40) is built for a marketing column. Documentation is read for longer and
+     scanned more, and the sites this one sits next to (Mintlify, Stripe,
+     Vercel, Tailwind) set 16 px body copy under a 30 to 36 px title. */
+  /* The titles sit one step under the site scale, and the body stays at
+     16 px: at 15 px the reading text is a little small. A callout and a step
+     title read at this body size. */
+  --l-doc-text-body: 1rem; /* 16px */
+  --l-doc-text-h1: 2.125rem; /* 34px */
+  --l-doc-text-h1-sm: 1.75rem; /* 28px */
+  --l-doc-text-h2: 1.375rem; /* 22px */
+  --l-doc-text-h2-sm: 1.25rem; /* 20px */
+
+  /* Frames and callouts take a plain radius. The petal is for brand surfaces
+     (cards, buttons). On a screenshot it clips a corner of
+     someone else's interface, and on a callout it reads as a rendering fault. */
+  --l-doc-radius: 16px;
+  --l-doc-radius-inner: 10px;
+
+  /* The frame behind a screenshot or a clip: the same plane as a code block,
+     so figures, clips and code frames share one grey. Against the #141414
+     page a pure black frame reads as a hole in the page, not as a frame. */
+  --l-doc-figure-fill: var(--l-doc-plane);
+
+  /* The veil behind the search dialog and the mobile drawer. fumadocs blurs
+     the page there; with no blur (DESIGN.md, principle 4) the veil alone has
+     to quiet the page: black at 80%, a step over the 72% of `--l-overlay`,
+     which was set for a blurred page. */
+  --l-doc-scrim: rgb(0 0 0 / 0.8);
+
+  /* The track of a clip's progress bar in the full-screen view, on the
+     dialog's dark backdrop. */
+  --l-doc-zoom-track: var(--liana-veil-white-12);
+  /* The play button on that same backdrop, at rest and under the pointer. */
+  --l-doc-zoom-control: var(--liana-white-75);
+  --l-doc-zoom-control-hover: var(--liana-white);
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   0. PROSE SCALE: unlayered, so the type scale actually reaches the page
+   ───────────────────────────────────────────────────────────────────────────
+   The rules here repeat the ones liana.fumadocs.css declares, with the
+   documentation sizes of section 00. See hard rule 2 at the top of this file
+   for why the duplication exists. If the bridge moves to a late layer, most of
+   this section can go.
+
+   Origin of the rhythm: the `.guide__*` block of lianawallet.com, the article
+   stylesheet of the site. h1 56 / h2 32 (mt 56, mb 16) / h3 22 (mt 32, mb 12),
+   all at weight 600, body 17 px / 1.7.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#nd-page .prose {
+  font-size: var(--l-doc-text-body);
+  line-height: var(--liana-leading-body);
+  color: var(--l-text);
+}
+
+#nd-page .prose :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--liana-weight-semibold);
+  color: var(--l-text-heading);
+  line-height: var(--liana-leading-tight);
+  text-wrap: balance;
+}
+
+/* Smaller than the site's scale, everywhere.
+
+   The site's scale comes from `.guide__*` on lianawallet.com, a full-width
+   marketing article. In a documentation column, 56 / 32 / 22 reads as shouting,
+   and a page of six h2s becomes a stack of banners. The documentation scale is
+   34 / 22 / 18 on desktop and 28 / 20 / 17 below 768 px, with 16 px body copy.
+   DESIGN.md has the reasoning. */
+#nd-page .prose h1 {
+  font-size: var(--l-doc-text-h1);
+  letter-spacing: var(--liana-tracking-tight);
+}
+#nd-page .prose h2 {
+  font-size: var(--l-doc-text-h2);
+  letter-spacing: var(--liana-tracking-tight);
+  margin-top: var(--liana-heading-mt-2);
+  margin-bottom: var(--liana-heading-mb-2);
+}
+#nd-page .prose h3 {
+  font-size: var(--liana-text-xl);
+  margin-top: var(--liana-heading-mt-3);
+  margin-bottom: var(--liana-heading-mb-3);
+}
+#nd-page .prose h4 {
+  font-size: var(--liana-text-lg);
+  line-height: var(--liana-leading-ui);
+}
+#nd-page .prose :is(h5, h6) {
+  font-size: var(--liana-text-base);
+  line-height: var(--liana-leading-ui);
+}
+
+@media (max-width: 767px) {
+  #nd-page .prose h1 {
+    font-size: var(--l-doc-text-h1-sm);
+  }
+  #nd-page .prose h2 {
+    font-size: var(--l-doc-text-h2-sm);
+  }
+  #nd-page .prose h3 {
+    font-size: var(--liana-text-lg);
+  }
+}
+
+#nd-page .prose :is(p, ul, ol) {
+  margin-bottom: var(--liana-block-mb);
+  text-wrap: pretty;
+}
+#nd-page .prose li {
+  margin-bottom: var(--liana-list-item-mb);
+}
+#nd-page .prose strong {
+  color: var(--l-text-strong);
+  font-weight: var(--liana-weight-semibold);
+}
+
+/* Body links: the reading colour, bold, with a 1 px underline of the same
+   colour at a 3 px offset. The hover changes neither the colour nor the
+   weight: the underline alone thickens to 2 px, with the offset kept so the
+   text does not move. A page of running text then has one colour in every
+   state, and the green is reserved for the active navigation entry, the
+   primary button and the focus ring.
+
+   The exclusion list is load-bearing. fumadocs-ui wraps every heading in an
+   anchor carrying `data-card`, and it marks `<Card>` links the same way. Without
+   `[data-card]` in the list (as itself, not only as an ancestor) every h2 on
+   the site renders bold and underlined, which is what happened the first time.
+   Headings then take their colour back explicitly below. */
+#nd-page .prose a:not(:where(.not-prose a, [data-card], [data-card] a)) {
+  color: inherit;
+  font-weight: var(--liana-weight-semibold);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-thickness var(--liana-duration-base) var(--liana-ease);
+}
+#nd-page .prose a:not(:where(.not-prose a, [data-card], [data-card] a)):is(:hover, :focus-visible) {
+  color: inherit;
+  text-decoration-thickness: 2px;
+}
+
+/* A heading that happens to be a link is still a heading. */
+#nd-page .prose :is(h1, h2, h3, h4, h5, h6) a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: inherit;
+}
+
+/* A card is a surface, not a link in a sentence. Excluding it from the rule
+   above is not enough: the typography plugin underlines every anchor in the
+   prose on its own, so a grid of cards came out fully underlined, title and
+   description both. */
+#nd-page .prose a[data-card] {
+  text-decoration: none;
+}
+
+/* Inline code. A symmetric radius, never a petal: over five characters an
+   asymmetric radius reads as a rendering fault. Neutral fill, no border. */
+#nd-page .prose :not(pre) > code {
+  font-family: var(--liana-font-mono);
+  font-size: 0.875em;
+  font-weight: var(--liana-weight-regular);
+  background: var(--l-doc-code-inline);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.15em 0.4em;
+  color: var(--l-text-strong);
+  /* A chip that wraps keeps its radius and padding on each line. Without it
+     a long path in a narrow table cell is cut square where the line breaks. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A `<TypeTable>` key is a `<code>` sized as a column (`w-1/4`), so the chip
+   stretched into a grey bar across a quarter of the row. There it is a label. */
+#nd-page .prose button > code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Quote: an accent hairline, and no italics, because the product uses none. */
+#nd-page .prose blockquote {
+  font-style: normal;
+  font-weight: var(--liana-weight-regular);
+  border-inline-start: 2px solid var(--l-accent);
+  color: var(--l-text-muted);
+}
+
+/* No quote marks: the hairline marks the quote, and typography's marks would
+   also wrap an attribution line. Its rule sits in a later layer than
+   liana.fumadocs.css, so the override lives here. */
+#nd-page .prose blockquote p::before,
+#nd-page .prose blockquote p::after {
+  content: none;
+}
+
+/* Tables (DESIGN.md). No radius: a petal breaks the grid alignment.
+   Denser than the site's comparison table, which is padded for marketing. */
+#nd-page table {
+  border-radius: 0;
+  font-size: var(--liana-text-md);
+  /* No fill: the borders do the work, as on the cards. fumadocs gives the table
+     `bg-fd-card`, which is the same grey slab again. */
+  background: transparent;
+  border-color: var(--l-doc-edge);
+}
+#nd-page th {
+  padding: var(--liana-space-3) var(--liana-space-4);
+  background: var(--l-doc-veil);
+  border-bottom: 1px solid var(--l-doc-edge-strong);
+  font-size: var(--liana-text-sm);
+  font-weight: var(--liana-weight-semibold);
+  color: var(--l-text-strong);
+  text-align: start;
+}
+#nd-page td {
+  padding: var(--liana-space-3) var(--liana-space-4);
+  border-color: var(--l-doc-edge);
+  color: var(--l-text);
+}
+/* Amounts, block heights, timelocks: digits must line up column-wise. */
+#nd-page :is(th, td) code,
+#nd-page td[align='right'] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The caution in a firmware cell of the device matrix (`<DeviceMatrix />`).
+   It is the red callout in small: the same trio, for the same thing, a place
+   where bitcoin can be lost, at the tag's radius. Its words say the risk, so
+   the red is not the only signal.
+
+   A firmware cell is about 80 px wide, so the caution is two short lines that
+   never break. At the legal bar's size with 4 px of padding it is 79 px wide:
+   the table stays inside its 640 px column and the Models column keeps its
+   lines. At 83 px that column lost 17 px and wrapped a word a line. It is a
+   link, a badge and not a word in a sentence: no underline, and the hover
+   moves its border to the ink, as a card's hover moves its border. */
+#nd-page .prose a.liana-device-caution,
+#nd-page .prose a.liana-device-caution:is(:hover, :focus-visible) {
+  color: var(--l-doc-callout-error-ink);
+  text-decoration-line: none;
+}
+#nd-page .prose a.liana-device-caution {
+  display: block;
+  width: fit-content;
+  margin-top: var(--liana-space-2);
+  padding: var(--liana-space-1);
+  border: 1px solid var(--l-doc-callout-error-edge);
+  border-radius: var(--liana-radius-sm);
+  background: var(--l-doc-callout-error-fill);
+  font-size: var(--liana-text-xs);
+  line-height: var(--liana-leading-ui);
+  white-space: nowrap;
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+#nd-page .prose a.liana-device-caution:is(:hover, :focus-visible) {
+  border-color: var(--l-doc-callout-error-ink);
+}
+#nd-page .prose a.liana-device-caution > span {
+  display: block;
+}
+
+/* ── Landing on a page, at the top of it ──────────────────────────────────
+   After a client-side navigation Next focuses the page container so a screen
+   reader starts reading in the right place. Focusing an element scrolls it into
+   view, and the article's top edge sits exactly under the sticky header, so the
+   browser scrolled down by the header's height and the reader arrived with the
+   breadcrumb already off screen, on every single navigation.
+
+   `scroll-margin-top` is what tells the browser to leave that space. It has to
+   match the header, one 48 px row since the section tabs share it. */
+#nd-page {
+  scroll-margin-top: var(--fd-header-height, 48px);
+}
+
+/* ── Page title ───────────────────────────────────────────────────────────
+   `DocsTitle` renders outside `.prose` at 1.75em (28 px), too small to read as
+   the page's title at all.
+
+   DELIBERATE DEVIATION from the site. `.guide__header h1` on lianawallet.com is
+   56 px dropping to 40, and that is the right size for an article that opens
+   with a full-bleed header and nothing else above it. A documentation page
+   opens with a breadcrumb, two page actions and a one-line description, and at
+   56 px the title swallows all three. The title takes the documentation scale:
+   34 px, and 28 px below 768. */
+#nd-page h1 {
+  font-size: var(--l-doc-text-h1);
+  font-weight: var(--liana-weight-semibold);
+  line-height: var(--liana-leading-tight);
+  letter-spacing: var(--liana-tracking-tight);
+  color: var(--l-text-heading);
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  #nd-page h1 {
+    font-size: var(--l-doc-text-h1-sm);
+  }
+}
+
+/* ── Page status ──────────────────────────────────────────────────────────
+   A page with `status` in its frontmatter carries it as a tag right above its
+   title, at every width. The tag sits in the 40 px that part the breadcrumb
+   row from the title on every page, and it is out of the flow: the title and
+   everything under it stand at the same height with and without a status.
+   8 px part the tag from the title, so it reads with the title and not with
+   the breadcrumb. */
+#nd-page .liana-page-title {
+  position: relative;
+}
+#nd-page .liana-page-status {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  display: flex;
+  margin: 0 0 var(--liana-space-2);
+  white-space: nowrap;
+}
+
+/* ── Code blocks ──────────────────────────────────────────────────────────
+   A plain frame: neutral fill, hairline border, the same 16 px radius as the
+   callouts and the screenshot frames, and the copy button fumadocs provides.
+   No petal and no green: a code block is not a brand surface, and it has to
+   look the same whether it stands alone, in a tab, in a step or in a drawer.
+
+   fumadocs-ui wraps the `<pre>` in a `<figure>` with `overflow-hidden`, so the
+   figure is what the reader sees and the pre inside it goes flat.
+   `shadow-sm` goes too: a drop shadow on black is a smudge. */
+#nd-page figure:has(pre) {
+  border-radius: var(--l-doc-radius);
+  border: 1px solid var(--l-doc-edge);
+  background: var(--l-doc-plane);
+  box-shadow: none;
+}
+#nd-page figure:has(pre) pre {
+  border-radius: 0;
+  background: transparent;
+}
+#nd-page figure:has(pre) > [role='region'] {
+  font-size: var(--liana-text-sm);
+  padding-block: var(--liana-space-4);
+}
+#nd-page figure:has(pre) pre .line {
+  padding-inline: var(--liana-space-5);
+}
+/* The copy button: no blurred plate behind it, the frame's own fill instead,
+   opaque. In a block with no title the button floats over the code, and a
+   long line, or a short one on a phone, ran under a see-through button. */
+#nd-page figure:has(pre) > div:first-child:has(button) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--l-doc-plane-solid);
+}
+/* The floating button, the one with no title bar: 4 px of the frame's colour
+   around it, so the code stops short of the icon instead of touching it. */
+#nd-page figure:has(pre) > div:first-child:has(> button) {
+  top: var(--liana-space-2);
+  right: var(--liana-space-2);
+  padding: var(--liana-space-1);
+}
+/* The plate is always there, so a line that ran to the frame's edge would
+   end under it for good. Each line of such a block ends 48 px short, and its
+   last character scrolls clear of the button. */
+#nd-page figure:has(pre):has(> div:first-child > button) pre .line {
+  padding-inline-end: var(--liana-space-12);
+}
+/* A finger needs more than 24 px: the icon keeps its size on a 36 px button,
+   and the button's target reaches 44 px. */
+@media (pointer: coarse) {
+  #nd-page figure:has(pre) > div:first-child button {
+    position: relative;
+    padding: 10px;
+  }
+  #nd-page figure:has(pre) > div:first-child button::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  #nd-page figure:has(pre) > div:first-child:has(> button) {
+    top: var(--liana-space-1);
+    right: var(--liana-space-1);
+    padding: 2px;
+  }
+}
+/* The title bar above the code, when a fence carries `title=`. */
+#nd-page figure:has(pre) figcaption {
+  border-color: var(--l-doc-edge);
+  color: var(--l-text-muted);
+  font-family: var(--liana-font-sans);
+  font-size: var(--liana-text-sm);
+}
+
+/* ── Callouts (DESIGN.md) ─────────────────────────────────────────────
+   `<Callout>` is our own component (src/components/mdx/callout.tsx). It marks
+   its root with `data-callout="<type>"`, and that attribute is the only hook
+   used here. Four states, each painted from its trio in section 00: the fill
+   for the surface, the edge for the border, the ink for every word and the
+   icon. The STATE carries the whole box, so a warning reads as a warning at a
+   glance rather than as a grey card with a coloured stripe.
+
+   The accent is not used inside a callout, not even on a link: green on a red
+   or gold surface is two signals arguing. A link is the ink, bold and
+   underlined like a body link, and its hover only thickens the underline.
+   ─────────────────────────────────────────────────────────────────────────── */
+#nd-page [data-callout] {
+  display: flex;
+  gap: var(--liana-space-3);
+  align-items: flex-start;
+  margin-block: var(--liana-space-6);
+  padding: var(--liana-space-5) var(--liana-space-6);
+  border: 1px solid var(--l-callout-edge);
+  border-radius: var(--l-doc-radius);
+  background: var(--l-callout-fill);
+  box-shadow: none;
+  color: var(--l-callout-ink);
+  font-size: var(--l-doc-text-body);
+  line-height: var(--liana-leading-body);
+}
+/* On a phone 24 px of padding and the icon leave the text 278 px of a 390 px
+   screen. 16 px gives it back a line's worth every few lines. */
+@media (max-width: 767px) {
+  #nd-page [data-callout] {
+    padding: var(--liana-space-4);
+  }
+}
+#nd-page [data-callout='error'] {
+  --l-callout-fill: var(--l-doc-callout-error-fill);
+  --l-callout-edge: var(--l-doc-callout-error-edge);
+  --l-callout-ink: var(--l-doc-callout-error-ink);
+}
+#nd-page [data-callout='warn'] {
+  --l-callout-fill: var(--l-doc-callout-warn-fill);
+  --l-callout-edge: var(--l-doc-callout-warn-edge);
+  --l-callout-ink: var(--l-doc-callout-warn-ink);
+}
+#nd-page [data-callout='tip'] {
+  --l-callout-fill: var(--l-doc-callout-tip-fill);
+  --l-callout-edge: var(--l-doc-callout-tip-edge);
+  --l-callout-ink: var(--l-doc-callout-tip-ink);
+}
+#nd-page [data-callout='info'] {
+  --l-callout-fill: var(--l-doc-callout-info-fill);
+  --l-callout-edge: var(--l-doc-callout-info-edge);
+  --l-callout-ink: var(--l-doc-callout-info-ink);
+}
+/* A code block inside a callout sits on the callout's fill. The opaque plate
+   under its copy button is then the plane composited on that fill, not on the
+   page: on the page's own plate the button showed as a dark square. */
+#nd-page [data-callout] {
+  --l-doc-plane-solid: color-mix(in srgb, var(--liana-white) 4%, var(--l-callout-fill));
+}
+
+/* A stroked Lucide glyph, centred on the first line: (16 px × 1.7 − 20 px) / 2. */
+#nd-page [data-callout] > svg {
+  margin-top: 4px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+#nd-page [data-callout] > .liana-callout-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--liana-space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+/* Title, body and emphasis are all set at the paragraph size, in the ink. The
+   title is a plain first line at the regular weight: the box, its colour and
+   its icon already say "pause here", so the title does not have to shout. A
+   `<strong>` in the body keeps its own weight from the prose rule. */
+#nd-page [data-callout] :is(div, p, li, strong) {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+#nd-page [data-callout] .liana-callout-title {
+  margin: 0;
+  font-weight: var(--liana-weight-semibold);
+}
+
+/* Equal air above and below. The prose rule gives every paragraph and list a
+   bottom margin, and the last one inside a callout stacked on top of the
+   padding, so the text sat high in its own box. */
+#nd-page [data-callout] .liana-callout-body > :first-child {
+  margin-top: 0;
+}
+#nd-page [data-callout] .liana-callout-body > :last-child {
+  margin-bottom: 0;
+}
+#nd-page [data-callout] .liana-callout-body:empty {
+  display: none;
+}
+
+/* A link in a callout: the ink, bold, underlined in the ink, like a body link.
+   Never the accent, and the hover changes neither the colour nor the weight:
+   the underline alone thickens to 2 px, so the link stays in the family of its
+   box and nothing reflows. */
+#nd-page .prose [data-callout] a:not(:where([data-card], [data-card] a)) {
+  color: inherit;
+  font-weight: var(--liana-weight-semibold);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-thickness var(--liana-duration-base) var(--liana-ease);
+}
+#nd-page .prose [data-callout] a:not(:where([data-card], [data-card] a)):is(:hover, :focus-visible) {
+  color: inherit;
+  font-weight: var(--liana-weight-semibold);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+/* Images and captions. A frame, the image inset in it with its own rounded
+   corners, and the caption inside the frame underneath: the shape Mintlify's
+   `<Frame>` made familiar. No petal here, because it would cut a corner off a
+   screenshot of someone else's interface.
+
+   `<Figure>` renders `.liana-figure`. A bare Markdown image gets the inner
+   radius and a border so a light screenshot on a black page does not glare. */
+#nd-page .prose :is(img, video) {
+  border-radius: var(--l-doc-radius-inner);
+  border: 1px solid var(--l-doc-edge);
+}
+#nd-page .prose .liana-figure {
+  margin-block: var(--liana-space-8);
+  padding: var(--liana-space-2);
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--l-doc-radius);
+  background: var(--l-doc-figure-fill);
+}
+#nd-page .prose .liana-figure :is(img, video) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+}
+/* A signing device's screen is tall and narrow. At the full column width it
+   would fill two screens of scrolling, so a portrait capture keeps its ratio
+   under a height cap and sits centered. A landscape capture of Liana never
+   reaches the cap. */
+#nd-page .prose .liana-figure :is(img, video)[data-portrait] {
+  width: auto;
+  max-height: 36rem;
+  margin-inline: auto;
+}
+/* Select an image to look closer. The trigger is a button with no chrome of
+   its own; the dialog is the browser's, so Escape, the focus trap and the inert
+   page behind it come with it. No entrance animation, like everything else. */
+.liana-zoom__trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--l-doc-radius-inner);
+  cursor: zoom-in;
+}
+dialog.liana-zoom {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--liana-space-8);
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+dialog.liana-zoom[open] {
+  display: grid;
+  place-items: center;
+}
+/* Black at 94%: at 88% the text of the page still read through, right
+   under a full-screen clip's controls. */
+dialog.liana-zoom::backdrop {
+  background: rgb(0 0 0 / 0.94);
+}
+#nd-page .prose dialog.liana-zoom :is(img, video) {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 2 * var(--liana-space-8));
+  margin: 0;
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--l-doc-radius-inner);
+  cursor: default;
+}
+.liana-zoom__close {
+  position: fixed;
+  top: var(--liana-space-4);
+  right: var(--liana-space-4);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--l-doc-edge-strong);
+  border-radius: var(--liana-radius-full);
+  background: var(--l-bg);
+  color: var(--l-text-strong);
+  cursor: pointer;
+}
+.liana-zoom__close:hover {
+  border-color: var(--l-text-strong);
+}
+.liana-zoom__close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* On a phone held upright, a landscape capture fitted to the screen is
+   smaller in the dialog than on the page. There it opens at up to 70% of the
+   screen's height instead, wider than the screen, and the reader moves it
+   with a finger. The auto margins centre a picture that fits and keep the
+   left edge reachable for one that does not. A portrait capture, a signing
+   device's screen, already fits the height and stays as it is. */
+@media (max-width: 767px) and (orientation: portrait) {
+  dialog.liana-zoom {
+    padding: var(--liana-space-2);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #nd-page .prose .liana-zoom__trigger:has(img:not([data-portrait])) + dialog.liana-zoom > img {
+    max-width: none;
+    max-height: 70dvh;
+    margin: auto;
+  }
+}
+
+/* Clips (`<Video>`): the picture, then a play button and a progress bar
+   under it, in one column. The bar has the shape of the progress bar in the Liana application
+   (`liana-ui`, theme/progress_bar.rs): a pill, the played part in the accent
+   on a neutral track. The track is the outline's own neutral line and the
+   range its marker's accent (section 3), so a clip and the outline read as
+   the same kind of thing, in green. The bar is under the picture, never over it: drawn on the
+   capture, it would hide the bottom of Liana's window and take whatever
+   contrast the clip happened to give it. The button pauses the loop
+   (WCAG 2.2.2) and starts it again.
+
+   The bar's row is 24 px high, the WCAG 2.2 floor for a pointer target, and
+   32 px on a touch screen; the track is 4 px of it. The thumb shows under the
+   pointer, while it has the focus, and while it is dragged, as on the
+   shadcn/ui slider; the track itself does not change. Nothing here animates:
+   the range is redrawn on each frame by the clip itself (clip-progress.tsx). */
+.liana-clip {
+  --liana-clip-bar: 24px;
+  display: grid;
+}
+/* A portrait clip keeps its ratio under the 36rem cap that a portrait figure
+   has, and its bar takes the clip's width, not the frame's. */
+#nd-page .prose .liana-clip[data-portrait] {
+  width: min(100%, calc(36rem * var(--liana-clip-ratio)));
+  margin-inline: auto;
+}
+/* The play button, then the bar, on one row. The icon's edge lines up with
+   the clip's, and 12 px part it from the track, whatever the target's size:
+   the inset is the room the 14 px icon leaves on each side of its target. */
+.liana-clip__controls {
+  --liana-clip-play-inset: calc((var(--liana-clip-bar) - 14px) / 2);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--liana-space-3) - var(--liana-clip-play-inset));
+  margin-top: var(--liana-space-1);
+}
+/* The button reads like the bar it sits beside: a bare icon in the muted
+   grey, the heading colour under the pointer, no plate. Square at the bar's
+   height, so it is a 24 px target, 32 px on a touch screen. Its focus ring
+   sits inside the target, so it stays clear of the frame's edge. */
+.liana-clip__play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--liana-clip-bar);
+  height: var(--liana-clip-bar);
+  margin-inline-start: calc(-1 * var(--liana-clip-play-inset));
+  padding: 0;
+  border: 0;
+  border-radius: var(--liana-radius-full);
+  background: none;
+  color: var(--l-text-muted);
+  transition: color var(--liana-duration-base) var(--liana-ease);
+}
+.liana-clip__play:focus-visible {
+  outline-offset: calc(-1 * var(--liana-focus-offset));
+}
+.liana-clip__play:hover {
+  color: var(--l-text-strong);
+}
+/* Filled, not stroked like the other icons: a media control reads by its
+   solid shape at 14 px. The stroke goes, or a see-through grey would paint
+   the edge twice and draw a lighter rim around each shape. */
+.liana-clip__play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: none;
+}
+.liana-clip__progress {
+  --liana-clip-progress: 0;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--liana-clip-bar);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+.liana-clip__track {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 4px;
+  translate: 0 -50%;
+  overflow: hidden;
+  border-radius: var(--liana-radius-full);
+  background: var(--l-doc-edge-strong);
+}
+.liana-clip__range {
+  width: calc(var(--liana-clip-progress) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--l-accent);
+}
+.liana-clip__thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--liana-clip-progress) * 100%);
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border-radius: var(--liana-radius-full);
+  background: var(--l-accent);
+  opacity: 0;
+}
+.liana-clip__progress:is(:hover, [data-scrubbing]) .liana-clip__thumb,
+.liana-clip__thumb:focus {
+  opacity: 1;
+}
+/* A finger has no hover to reveal the thumb, and it is wider than a pointer:
+   on a touch screen the thumb stays on and the row grows to 32 px. */
+@media (pointer: coarse) {
+  .liana-clip {
+    --liana-clip-bar: 32px;
+  }
+  .liana-clip__controls {
+    margin-top: 0;
+  }
+  .liana-clip__thumb {
+    opacity: 1;
+  }
+}
+/* On the page the bar is the frame's: the caption under it steps closer, the
+   bar's own height already parts them. */
+#nd-page .prose .liana-figure:has(.liana-clip__progress) > figcaption {
+  padding-top: var(--liana-space-1);
+}
+/* Full-screen, the clip and its bar share the dialog's height: the column is
+   as wide as the clip can be once the bar has its row, and once the band of
+   the close button (16 px from the top, 44 px high, then 8 px of air) is kept
+   clear above and, to stay centred, below. */
+.liana-clip--zoom {
+  width: min(
+    100%,
+    calc(
+      (100dvh - 2 * (var(--liana-space-4) + 44px + var(--liana-space-2)) - var(--liana-clip-bar) -
+          var(--liana-space-1)) *
+        var(--liana-clip-ratio)
+    )
+  );
+  cursor: default;
+}
+#nd-page .prose dialog.liana-zoom .liana-clip--zoom video {
+  width: 100%;
+  max-height: none;
+}
+/* The dialog's backdrop is darker than the page, so the track there takes a
+   line drawn for it. */
+.liana-clip--zoom .liana-clip__track {
+  background: var(--l-doc-zoom-track);
+}
+.liana-clip--zoom .liana-clip__play {
+  color: var(--l-doc-zoom-control);
+}
+.liana-clip--zoom .liana-clip__play:hover {
+  color: var(--l-doc-zoom-control-hover);
+}
+/* Under reduced motion the full-screen clip gets the browser's controls
+   (video.tsx), which bring their own button and bar. One set is enough. */
+@media (prefers-reduced-motion: reduce) {
+  .liana-clip--zoom .liana-clip__controls {
+    display: none;
+  }
+}
+
+#nd-page .prose .liana-figure > figcaption {
+  margin: 0;
+  padding: var(--liana-space-3) var(--liana-space-4) var(--liana-space-2);
+  font-size: var(--liana-text-sm);
+  line-height: var(--liana-leading-snug);
+  color: var(--l-text-muted);
+  text-align: center;
+  /* `pretty`, not `balance`: balance splits a caption a little longer than
+     one line into two half lines, which reads as a line break nobody wrote. */
+  text-wrap: pretty;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   0b. THE POINTER
+   Tailwind v4's preflight leaves buttons on the default arrow. Everything that
+   reacts to a click says so: the copy button, the page actions, the search
+   trigger, the tabs, the sidebar groups.
+   ─────────────────────────────────────────────────────────────────────────── */
+:where(button, [role='button'], [role='tab'], [role='menuitem'], summary, label[for]):not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  cursor: pointer;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   1. HEADER (DESIGN.md)
+   The site puts its header at `position: absolute; top: 55px`, transparent.
+   That works for a landing page, not for documentation. Ours is sticky, opaque
+   and one row of 48 px (`--liana-space-12`), with a 1 px rule underneath. The
+   row is rendered by src/components/layout/docs-header.tsx, which also sets
+   `--fd-header-height` to the same 48 px through fumadocs' `layout:` variant:
+   the sidebar, the outline and every `scroll-margin-top` read that variable.
+
+   Unlayered on purpose: fumadocs-ui applies `backdrop-blur-sm` and
+   `bg-fd-background/80` as utilities. A translucent, blurred bar is an effect
+   that exists nowhere in the Liana product (see DESIGN.md), so
+   both have to be beaten, not merely re-declared.
+   ─────────────────────────────────────────────────────────────────────────── */
+#nd-subnav {
+  background: var(--l-bg);
+  z-index: var(--liana-z-header);
+  /* Order matters: see hard rule 3. Written standard-last, because the
+     minifier collapses the pair and keeps whichever it sees second. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#nd-subnav[data-transparent='true'],
+#nd-subnav[data-transparent='false'] {
+  background: var(--l-bg);
+}
+
+/* The mobile table-of-contents bar, and the panel it expands into. fumadocs
+   gives it `backdrop-blur-sm`, `bg-fd-background/80` and `shadow-lg`, the same
+   translucent, blurred, shadowed treatment the header above rejects, and here it
+   is worse, because the expanded panel overlays running text: at 80% the
+   paragraph underneath reads straight through the outline. */
+[data-toc-popover] > header {
+  background: var(--l-bg);
+  border-color: var(--l-border);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@layer components {
+  #nd-subnav [data-header-body] {
+    height: var(--liana-space-12);
+    border-color: var(--l-border);
+  }
+}
+
+/* Section tabs: the growing underline the site animates on its own navigation
+   (300 ms). DESIGN.md keeps this one flourish: it is the cheapest identity
+   detail on the page, and the pseudo-element is scaled rather than resized, so
+   the animation only ever touches transform.
+
+   Scoped to the tab strip. An earlier version selected any a[data-active] in the
+   header, which in fumadocs 16 is not the tabs at all, but the Download link
+   and the icon-only GitHub button, so the GitHub icon grew an accent underline
+   on hover while the tabs got nothing.
+
+   Unlayered, because text-sm and hover:text-fd-accent-foreground are utilities. */
+#nd-subnav [data-header-tabs] a {
+  position: relative;
+  font-size: var(--liana-text-base);
+  transition: color var(--liana-duration-base) var(--liana-ease);
+}
+
+#nd-subnav [data-header-tabs] a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--l-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--liana-duration-slower) var(--liana-ease-out);
+}
+
+#nd-subnav [data-header-tabs] a:hover {
+  color: var(--l-text-strong);
+}
+
+#nd-subnav [data-header-tabs] a:hover::after {
+  transform: scaleX(1);
+}
+
+/* The active section: the accent on the text, and the underline already drawn.
+   Same signal as the active sidebar entry (DESIGN.md, Navigation). The anchors
+   stretch to the row's height, so the underline sits on the header's rule. */
+#nd-subnav [data-header-tabs] a[data-active='true'] {
+  color: var(--l-accent-text);
+}
+
+#nd-subnav [data-header-tabs] a[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* The bar spans the window. The header sits in the layout grid's middle
+   columns, so from 1440 px it would stop short of both edges and leave the
+   page colour beside it. Its fill and its rule run on to either edge behind it;
+   the layout clips its own overflow (`overflow-x-clip`), so nothing scrolls,
+   and the row's content stays aligned with the sidebar and the article. */
+#nd-subnav::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -100vmax;
+  z-index: -1;
+  background: inherit;
+  border-bottom: 1px solid var(--l-border);
+  pointer-events: none;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   1a. THEME TOGGLE
+   Not rendered today: the site is dark only and the layout disables the theme
+   switch. These rules only apply if it is ever turned back on.
+   Two halves in one pill, the current one filled. fumadocs ships it unstyled
+   apart from `rounded-full border p-1`, which on a black page reads as a small
+   white lozenge, the "grey everywhere" problem in its smallest form.
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-theme-toggle] {
+  flex-shrink: 0;
+  border-color: var(--l-doc-edge);
+  color: var(--l-text-subtle);
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+
+[data-theme-toggle]:hover {
+  border-color: var(--l-doc-edge-strong);
+}
+
+/* The two halves are the lucide Sun and Moon rendered directly into the button,
+   at 26 px each, so the control already clears the WCAG 2.2 minimum. */
+[data-theme-toggle] > svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--l-text-subtle);
+  /* fumadocs passes `fill="currentColor"`, which turns a line icon into a solid
+     lozenge. Lucide is a stroked set and DESIGN.md keeps it that way. */
+  fill: none;
+}
+
+/* fumadocs marks the current half with `bg-fd-accent`; the other stays
+   transparent. */
+[data-theme-toggle] > svg.bg-fd-accent {
+  background: var(--l-doc-veil-strong);
+  color: var(--l-text-strong);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   2. SIDEBAR (DESIGN.md)
+   Same background as the page: no grey slab. A 1 px rule on the trailing edge
+   does the separating.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Unlayered throughout this section: fumadocs-ui styles the sidebar entries with
+   utilities (rounded-lg, text-sm, px-2), so a `@layer components` rule loses the
+   petal, the type size and the padding without any sign that it did. */
+[id^='nd-sidebar'] {
+  background: var(--l-bg);
+  /* `border-color` alone paints nothing: the width has to be declared too. */
+  border-inline-end: 1px solid var(--l-border);
+}
+
+/* Group heading: the trigger of a collapsible group.
+   src/lib/page-tree.ts turns every `---Name---` into a folder, so a group is now
+   a Radix collapsible trigger rather than the `<p>` above. It keeps the same
+   typography, so the sidebar's rhythm is unchanged and only the affordance is
+   added: a chevron, and a row you can click.
+
+   `[data-state]` is Radix's own contract on a trigger. The mobile drawer's
+   section switcher is a Radix POPOVER trigger and carries it too, so the
+   `:not([aria-haspopup])` is load-bearing: without it the section card becomes
+   a 12 px uppercase label. Collapsible triggers never set aria-haspopup. */
+[id^='nd-sidebar'] button[data-state]:not([aria-haspopup]) {
+  min-height: 0;
+  margin-block-start: var(--liana-space-6);
+  padding-block: var(--liana-space-1);
+  font-size: var(--liana-text-xs);
+  font-weight: var(--liana-weight-semibold);
+  letter-spacing: var(--liana-tracking-wide);
+  text-transform: uppercase;
+  color: var(--l-text-subtle);
+  background: transparent;
+}
+
+/* A heading is not an item: hovering brightens the label and nothing else.
+   Filling it would put a slab behind the one thing on the page that is meant to
+   read as a label. */
+[id^='nd-sidebar'] button[data-state]:not([aria-haspopup]):hover {
+  background: transparent;
+  color: var(--l-text-muted);
+}
+
+[id^='nd-sidebar'] button[data-state]:not([aria-haspopup]) svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+/* The Liana Business group says whose it is on every page: its heading and
+   symbol take the business accent (liana.tokens.css, LAYER 2b), at full
+   strength, and its active entry follows through the scope. The other groups
+   keep their grey heading and their green. It stays blue under the pointer:
+   this rule comes after the hover one, with the same weight. */
+[id^='nd-sidebar'] button[data-state]:not([aria-haspopup]):has(> [data-accent='business']) {
+  color: var(--l-accent-text);
+}
+[id^='nd-sidebar'] button[data-state]:not([aria-haspopup]) > [data-accent='business'] {
+  opacity: 1;
+}
+
+/* First group in a section sits directly under the section link, so it does not
+   need the 24 px that separates one group from the next. */
+[id^='nd-sidebar'] > div > div > button[data-state]:not([aria-haspopup]):first-child {
+  margin-block-start: var(--liana-space-2);
+}
+
+/* Section switcher: the mobile drawer's equivalent of the navbar tabs.
+   fumadocs gives it `bg-fd-secondary/50`, which is the same grey slab the rest
+   of this file removes. Border-only, petal, like a card. */
+[id^='nd-sidebar'] button[aria-haspopup] {
+  background: transparent;
+  border-color: var(--l-doc-edge);
+  border-radius: var(--liana-petal-md);
+  padding: var(--liana-space-3);
+  color: var(--l-text);
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+
+/* The header shows the section tabs from 68rem (1088 px) only (docs-header.tsx).
+   Below that the desktop sidebar keeps this switcher, which fumadocs hides from
+   1024 px (`lg:hidden`). The same rem as the tabs, so the two never show
+   together and never both go. */
+@media (min-width: 1024px) and (width < 68rem) {
+  #nd-sidebar button[aria-haspopup] {
+    display: flex;
+  }
+}
+
+/* fumadocs repeats the header's link items at the top of the sidebar below
+   1024 px. Download is in the header at every width, so the copy is only a
+   second green button above the pages. */
+[id^='nd-sidebar'] div:has(> .liana-cta) {
+  display: none;
+}
+
+[id^='nd-sidebar'] button[aria-haspopup]:hover,
+[id^='nd-sidebar'] button[aria-haspopup][data-state='open'] {
+  background: transparent;
+  border-color: var(--l-doc-edge-strong);
+}
+
+/* Entries. 15 px, on a 44 px touch target in the mobile drawer, where the
+   sidebar is the whole navigation and a thumb has to reach it. On a desktop the
+   pointer is a mouse, and 44 px rows spread a section of eight pages over half
+   the screen: there the rows tighten to 32 px, above the 24 px WCAG 2.2 floor.
+
+   `padding-inline-start` is left alone: fumadocs sets it as an inline style to
+   indent nested items, and overriding it would flatten the tree. */
+[id^='nd-sidebar'] a[data-active],
+[id^='nd-sidebar'] button[data-active] {
+  min-height: 44px;
+  padding-block: var(--liana-space-2);
+  padding-inline-end: var(--liana-space-3);
+  font-size: var(--liana-text-md);
+  border-radius: var(--liana-radius-md);
+  transition: var(--liana-transition-colors);
+}
+@media (min-width: 768px) {
+  #nd-sidebar a[data-active],
+  #nd-sidebar button[data-active] {
+    min-height: 32px;
+    padding-block: var(--liana-space-1);
+  }
+}
+
+/* Hover is the colour alone, as in the header tabs: grey to the heading colour,
+   and the accent once the entry is the current page. No plate behind the text. */
+[id^='nd-sidebar'] a[data-active='false']:hover,
+[id^='nd-sidebar'] button[data-active]:hover {
+  background: transparent;
+  color: var(--l-text-strong);
+}
+
+/* Active entry: the accent on the text and the icon, and nothing behind them.
+   The tinted petal it used to sit on was the heaviest thing in the column. In a
+   group, fumadocs' own accent rule down the inline-start edge says where you
+   are; at the top level the colour does. */
+[id^='nd-sidebar'] a[data-active='true'] {
+  background: transparent;
+  color: var(--l-accent-text);
+  font-weight: var(--liana-weight-medium);
+}
+
+/* The marker fumadocs draws on the rail of a group, beside the active entry.
+   It keeps 10 px above and below, which on a 32 px row leaves a 12 px tick
+   that reads as a stray character. With a mouse it takes the row's height
+   less 6 px on each side. */
+@media (min-width: 768px) {
+  #nd-sidebar a[data-active='true']::before {
+    inset-block: 6px;
+  }
+}
+
+/* The drawer (below 768 px). fumadocs dims nothing behind it: its overlay is
+   a blur and no colour, and the panel carries `shadow-lg`. DESIGN.md has no
+   blur and no soft shadow, so the overlay takes the veil of section 00 and the
+   panel keeps its hairline. */
+[data-state]:has(+ #nd-sidebar-mobile) {
+  background: var(--l-doc-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#nd-sidebar-mobile {
+  box-shadow: none;
+}
+/* Its close button: 30 px as shipped, under a thumb. */
+#nd-sidebar-mobile button[aria-controls='nd-sidebar-mobile'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* A group heading is a 25 px row with a mouse. In the drawer it is a 44 px
+   target like the entries, and gives up the air above it in exchange, so the
+   label sits where it did. */
+#nd-sidebar-mobile button[data-state]:not([aria-haspopup]) {
+  min-height: 44px;
+  margin-block-start: var(--liana-space-2);
+}
+
+/* Scrolling. fumadocs hides the browser's scrollbar here and draws its own
+   (Radix ScrollArea), a thumb that a script moves on each frame. The
+   production build drops that script's loop: the minifier reads the pure
+   annotation in `@radix-ui/react-scroll-area` as covering the whole loop, so
+   the thumb was placed once per gesture and then stood still while the list
+   moved, under the wheel and under the pointer that dragged it. `next dev`
+   does not minify, so it only showed in the export.
+
+   The sidebar takes the browser's own scrollbar back: nothing to keep in
+   step, and the wheel, a drag of the thumb, a click on the track, a trackpad
+   and the keyboard are the browser's. It is the scrollbar of the design
+   system (`.liana-scroll`, liana.tokens.css): 6 px, on a clear track, the
+   thumb a pill in the control border, which holds 3:1 on the sidebar. */
+[id^='nd-sidebar'] [data-radix-scroll-area-viewport] ~ [data-orientation='vertical'] {
+  display: none;
+}
+/* A touch screen draws its scrollbar over the list, only while it moves:
+   the standard properties give it its colour. */
+@media not ((hover: hover) and (pointer: fine)) {
+  [id^='nd-sidebar'] [data-radix-scroll-area-viewport] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--l-border-control) transparent;
+  }
+}
+/* With a mouse the thumb shows while the pointer or the focus is in the
+   list, as fumadocs' own showed only during a scroll: at rest the sidebar
+   is the bare list. The scrollbar's 6 px come out of the padding, so the
+   entries keep their width. */
+@media (hover: hover) and (pointer: fine) {
+  [id^='nd-sidebar'] [data-radix-scroll-area-viewport] {
+    padding-inline-end: calc(var(--liana-space-4) - 6px);
+  }
+
+  /* Chromium and Safari: the pseudo-elements, which draw the pill and leave
+     out the arrows a thin scrollbar keeps on Linux and Windows. Radix hides
+     the scrollbar with `scrollbar-width: none` and `display: none` on the
+     pseudo-element; both are taken back, and Chromium reads the
+     pseudo-elements only while the two standard properties are `auto`. */
+  @supports selector(::-webkit-scrollbar) {
+    [id^='nd-sidebar'] [data-radix-scroll-area-viewport] {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    [id^='nd-sidebar'] [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+      display: block;
+      width: 6px;
+    }
+    [id^='nd-sidebar'] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb {
+      border-radius: var(--liana-radius-full);
+      background: transparent;
+    }
+    [id^='nd-sidebar']
+      [data-radix-scroll-area-viewport]:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+      background: var(--l-border-control);
+    }
+  }
+
+  /* Firefox has no such pseudo-elements, and its thin scrollbar has no
+     arrows. */
+  @supports not selector(::-webkit-scrollbar) {
+    [id^='nd-sidebar'] [data-radix-scroll-area-viewport] {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    [id^='nd-sidebar'] [data-radix-scroll-area-viewport]:is(:hover, :focus-within) {
+      scrollbar-color: var(--l-border-control) transparent;
+    }
+  }
+}
+
+/* Outside a section (the home page, the 404) fumadocs falls back to the whole
+   tree, which shows the seven sections as collapsed group headings. The layout
+   renders them as ordinary entries instead (src/components/layout/home-nav.tsx),
+   and the tree steps aside while that list is on screen. */
+/* Level with the first entry of a section's sidebar. */
+.liana-home-nav {
+  margin-block-start: var(--liana-space-6);
+}
+
+[id^='nd-sidebar']:has(.liana-home-nav) [data-radix-scroll-area-viewport] > div > * {
+  display: none;
+}
+
+/* fumadocs-ui draws a vertical rule to the inline-start of nested items with
+   `before:bg-fd-border`, and a primary-coloured one when active. Both resolve
+   through the bridge, so nothing to do. Noted so nobody "fixes" it. */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   3. TABLE OF CONTENTS (DESIGN.md)
+   h2 and h3 only. A four-level outline stops helping anyone.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Unlayered: `text-sm` is a utility, so a layered rule loses the type size.
+   Note also that fumadocs puts `class="prose"` on every table-of-contents
+   anchor, which is why section 0 is scoped to `#nd-page`. Unscoped, it
+   reformatted the whole outline to 17 px and flattened the active state. */
+#toc-title {
+  font-size: var(--liana-text-xs);
+  font-weight: var(--liana-weight-regular);
+  letter-spacing: var(--liana-tracking-wide);
+  text-transform: uppercase;
+  color: var(--l-text-subtle);
+}
+
+#nd-toc a {
+  /* The sidebar's size: the outline is navigation, not prose. */
+  font-size: var(--liana-text-md);
+  line-height: var(--liana-leading-snug);
+  color: var(--l-text-muted);
+  /* 44 px would make a ten-entry outline taller than the viewport, so the
+     table of contents sits at 28 px, just above the WCAG 2.2 floor of 24 px.
+     It is a secondary path to content that is already linked from the page
+     body: a deliberate exception. */
+  min-height: 28px;
+  padding-block: var(--liana-space-1);
+  transition: color var(--liana-duration-base) var(--liana-ease);
+}
+
+#nd-toc a:hover {
+  color: var(--l-text-strong);
+}
+
+/* The active entry is told apart by colour alone. It used to gain apparent
+   weight from a hairline text-shadow, which smeared the letters on hover and
+   made the entry harder to read, not easier. The green marker on the track
+   already says where you are. */
+#nd-toc a[data-active='true'] {
+  color: var(--l-text-strong);
+}
+
+/* A heading that is a command (`getinfo`) is a bordered chip in the outline as
+   shipped. On the JSON-RPC page that is thirty boxes down the rail. In the
+   outline the mono face alone says "code". */
+:is(#nd-toc, [data-toc-popover-content]) a code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--liana-font-mono);
+  font-size: 0.9286em; /* 13 px in a 14 px entry */
+}
+
+/* The outline below 1280 px, in its bar under the header: the same entries,
+   the same rule. fumadocs paints the active one in the primary colour there. */
+[data-toc-popover-content] a {
+  color: var(--l-text-muted);
+}
+[data-toc-popover-content] a[data-active='true'] {
+  color: var(--l-text-strong);
+}
+/* The list scrolls and clips what passes its edges, the ring of a focused
+   entry included: there the ring is drawn inside the entry. */
+[data-toc-popover-content] a:focus-visible {
+  outline-offset: calc(-1 * var(--liana-focus-width));
+}
+
+/* fumadocs measures the outline and draws an SVG track threading through it,
+   stroked in `--color-fd-primary`, which on this palette is a permanent neon
+   line down the right rail, on every page. The line goes neutral; the 4 px
+   marker that travels along it stays green. One small accent per page is the
+   right budget. */
+#nd-toc svg path,
+#nd-toc svg line {
+  stroke: var(--l-doc-edge-strong);
+}
+#nd-toc [style*='offset-path'] {
+  background: var(--l-accent);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   4. SEARCH TRIGGER (DESIGN.md)
+   The desktop trigger is src/components/layout/search-trigger.tsx: a
+   `.liana-btn-secondary.liana-btn-sm`, so it is the exact height of Download
+   next to it (34 px), with the petal. Only what differs from a secondary
+   button is written here.
+
+   The border uses --l-border-control (3:1), not --l-border-strong. It is a
+   control, not a decoration, and controls have a contrast floor.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Unlayered: the button classes live in @layer components, and this has to
+   win over them. */
+[data-search-full] {
+  border-color: var(--l-border-control);
+  color: var(--l-text);
+}
+
+[data-search-full]:hover {
+  border-color: var(--l-accent);
+  color: var(--l-text-strong);
+}
+
+/* The key hint: mono, one step smaller, in the subtle grey. Two spans (the
+   modifier, then K) so "⌘ K" and "Ctrl K" both read as one chord. */
+.liana-search-trigger__key {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: var(--liana-space-1);
+  color: var(--l-text-subtle);
+  font-family: var(--liana-font-mono);
+  font-size: var(--liana-text-xs);
+  line-height: 1;
+}
+
+/* Compact trigger (mobile): icon-only, and it has to be a real target. What
+   fumadocs renders lands at roughly 34 px, under the 44 px floor, on the one
+   layout where a finger is the pointer. */
+[data-search]:not([data-search-full]) {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--l-text-muted);
+}
+
+/* The sidebar drawer trigger, same problem, same fix. */
+#nd-subnav button[aria-controls='nd-sidebar-mobile'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   5. PAGINATION (DESIGN.md)
+   Two links, and the "previous" one wears the MIRRORED petal (2px 16px). The
+   site's carousel arrows do exactly this, so each button visually points the
+   way it goes.
+
+   `:not(.text-end)` identifies "previous": fumadocs-ui puts `text-end` on the
+   next-page link only. If that ever changes, both links simply get the same
+   radius and the layout does not break.
+
+   Unlayered for the hover rule: fumadocs-ui fills the card with
+   `hover:bg-fd-accent/80`. DESIGN.md wants the border to change, not the fill.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-pagination {
+  margin-top: var(--liana-heading-mt-2);
+  padding-top: var(--liana-space-6);
+  border-top: 1px solid var(--l-border);
+}
+
+.liana-pagination > a {
+  border-color: var(--l-border-solid);
+  border-radius: var(--liana-petal-md);
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+
+.liana-pagination > a:not(.text-end) {
+  border-radius: var(--liana-petal-md-alt);
+}
+
+.liana-pagination > a:hover {
+  background: transparent;
+  border-color: var(--l-accent);
+  color: inherit;
+}
+
+/* The link's title, next to the chevron. */
+.liana-pagination > a > div p {
+  font-size: var(--liana-text-base);
+  color: var(--l-text-strong);
+}
+
+/* The second paragraph is the destination's own description, a full sentence.
+   It was styled as an eyebrow (12 px, uppercase, letter-spaced), which turned
+   every one of them into a shouted, truncated fragment. fumadocs only falls back
+   to the literal words "Previous Page" / "Next Page" when a page has no
+   description, and every page here has one. */
+.liana-pagination > a > p {
+  font-size: var(--liana-text-md);
+  color: var(--l-text-muted);
+  /* Two lines, not one: fumadocs truncates on a single line, which cut most
+     descriptions in the middle of a sentence. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  line-height: var(--liana-leading-snug);
+}
+
+/* The description of "next" starts at the start edge, like the one of
+   "previous"; its title and chevron stay at the end edge. Chromium lays the
+   ellipsis of a clamped, end-aligned paragraph out past the end of its box,
+   where `overflow: hidden` cuts it to two dots or to nothing. Aligned to the
+   start, the clamped line ends inside the box and the ellipsis shows whole. */
+.liana-pagination > a.text-end > p {
+  text-align: start;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   6. BREADCRUMB (DESIGN.md)
+   Values taken from `.guide__breadcrumb` on the site.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-breadcrumb {
+  font-size: var(--liana-text-sm);
+  color: var(--l-text-muted);
+  margin-bottom: var(--liana-space-2);
+}
+
+.liana-breadcrumb a {
+  color: var(--l-text-muted);
+  text-decoration: none;
+  transition: color var(--liana-duration-base) var(--liana-ease);
+}
+.liana-breadcrumb a:hover {
+  color: var(--l-text-strong);
+}
+
+/* The current page is the last segment, and it is not a link. fumadocs-ui gives
+   it `text-fd-primary`, which resolves to the accent, and a whole breadcrumb
+   ending in neon green reads as a call to action rather than a location.
+   DESIGN.md asks for the heading colour instead, which keeps the accent
+   rare. */
+.liana-breadcrumb span {
+  color: var(--l-text-strong);
+}
+
+.liana-breadcrumb svg {
+  color: var(--l-text-subtle);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   7. SKIP LINK (DESIGN.md)
+   The first focusable element on the page. Without it a keyboard reader crosses
+   268 px of navigation again on every single page.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-skip-link {
+  position: fixed;
+  top: var(--liana-space-2);
+  left: var(--liana-space-2);
+  z-index: var(--liana-z-toast);
+  padding: var(--liana-space-3) var(--liana-space-4);
+  background: var(--l-surface);
+  color: var(--l-text-strong);
+  border: 1px solid var(--l-accent);
+  border-radius: var(--liana-petal-sm);
+  font-size: var(--liana-text-base);
+  font-weight: var(--liana-weight-medium);
+  /* Off-screen until focused, but never `display: none`: a hidden element is
+     not focusable, which defeats the entire point. */
+  transform: translateY(calc(-100% - var(--liana-space-4)));
+  transition: transform var(--liana-duration-fast) var(--liana-ease-out);
+}
+
+.liana-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   9. STEPS (DESIGN.md)
+   One step = one action.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Unlayered: the step title is an h2 or an h3, and the prose scale above is
+   unlayered too, so a layered rule here would lose to it. */
+#nd-page .fd-steps {
+  border-color: var(--l-doc-edge);
+  padding-inline-start: var(--liana-space-6);
+}
+
+/* The number: 24 px, centred on the rule and on the title's first line. */
+#nd-page .fd-step::before {
+  width: 24px;
+  height: 24px;
+  inset-inline-start: -12px;
+  margin-top: 2px;
+  background: var(--l-surface-strong);
+  color: var(--l-text-strong);
+  font-family: var(--liana-font-sans);
+  font-size: var(--liana-text-xs);
+  font-weight: var(--liana-weight-semibold);
+  line-height: 1;
+}
+
+/* A step reads at the paragraph size, title included. The title is an anchor
+   and a heading for the search index; on the page it is a bold line. */
+#nd-page .fd-step {
+  font-size: var(--l-doc-text-body);
+}
+#nd-page .prose .fd-step > :is(h2, h3, h4, h5, h6) {
+  font-size: var(--l-doc-text-body);
+  line-height: var(--liana-leading-body);
+  letter-spacing: normal;
+  margin-top: 0;
+  margin-bottom: var(--liana-space-2);
+}
+#nd-page .fd-step + .fd-step {
+  margin-top: var(--liana-space-6);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   10. TABS AND DRAWERS
+   Tabs are a strip with a rule under it, not a box: the active tab is the
+   heading colour with a line beneath, and the panel below is ordinary page.
+   A drawer (accordion) is the one bordered container, at the shared radius.
+   Whatever sits inside either, a code block above all, looks exactly as it
+   does anywhere else on the page.
+   ─────────────────────────────────────────────────────────────────────────── */
+#nd-page [data-orientation='horizontal']:has(> [role='tablist']) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  margin-block: var(--liana-space-6);
+}
+/* The rule under the strip is an inset shadow, not a border, so the active
+   tab's own border lands exactly on it with no negative margin. A negative
+   margin inside this `overflow-x: auto` strip made it scroll vertically by one
+   pixel, which hid the active line until the reader scrolled the strip. */
+#nd-page [role='tablist'] {
+  gap: var(--liana-space-6);
+  padding-inline: 0;
+  overflow-y: hidden;
+  box-shadow: inset 0 -1px 0 var(--l-doc-edge);
+}
+#nd-page [role='tablist'] > [role='tab'] {
+  padding-block: var(--liana-space-3);
+  font-size: var(--liana-text-md);
+  font-weight: var(--liana-weight-medium);
+  color: var(--l-text-muted);
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+}
+#nd-page [role='tablist'] > [role='tab']:hover {
+  color: var(--l-text-strong);
+  border-bottom-color: var(--l-text-subtle);
+}
+#nd-page [role='tablist'] > [role='tab'][data-state='active'] {
+  color: var(--l-text-strong);
+  border-bottom-color: var(--l-text-strong);
+}
+#nd-page [role='tabpanel'] {
+  padding: var(--liana-space-5) 0 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: var(--l-doc-text-body);
+}
+/* fumadocs pulls a lone code block out to the edges of its boxed panel and
+   strips its border. There is no box any more, so it stays a code block. */
+#nd-page [role='tabpanel'] > figure:only-child {
+  margin: 0;
+  border: 1px solid var(--l-doc-edge);
+}
+
+#nd-page [data-orientation='vertical']:has(> [data-state] > h3) {
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--l-doc-radius);
+  background: transparent;
+  margin-block: var(--liana-space-6);
+}
+#nd-page [data-orientation='vertical'] > [data-state] {
+  border-color: var(--l-doc-edge);
+}
+#nd-page .prose [data-orientation='vertical'] > [data-state] > h3 {
+  margin: 0;
+  font-size: var(--l-doc-text-body);
+  line-height: var(--liana-leading-body);
+  font-weight: var(--liana-weight-medium);
+  letter-spacing: normal;
+}
+#nd-page [data-orientation='vertical'] > [data-state] > h3 button {
+  padding: var(--liana-space-4) var(--liana-space-5);
+  color: var(--l-text-strong);
+}
+#nd-page [data-orientation='vertical'] [role='region'] > div {
+  padding-inline: var(--liana-space-5);
+  font-size: var(--l-doc-text-body);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   11. BUTTONS (DESIGN.md)
+   The site's `.btn` is 70 px tall with 20 px type. That is marketing. Halved,
+   keeping the weight (500), the line-height (1) and the petal.
+
+   The medium size has 13 px of vertical padding, not 12: that is what lands the
+   rendered height on exactly 44 px, the touch-target minimum.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .liana-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--liana-space-2);
+    padding: 13px var(--liana-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--liana-petal-md);
+    font-family: var(--liana-font-sans);
+    font-size: var(--liana-text-base);
+    font-weight: var(--liana-weight-medium);
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--liana-transition-colors);
+    text-decoration: none;
+  }
+
+  /* The small size: 32 px rendered. DESIGN.md restricts it to dense pointer
+     toolbars: it is below the 44 px touch target, so it never carries the main
+     action of a screen and never appears in a mobile layout. The header is
+     exactly that context. */
+  .liana-btn-sm {
+    padding: 8px var(--liana-space-3);
+    font-size: var(--liana-text-sm);
+    border-radius: var(--liana-petal-sm);
+  }
+
+  .liana-btn-primary {
+    background: var(--l-accent-fill);
+    color: var(--l-accent-on);
+  }
+
+  .liana-btn-primary:hover {
+    background: var(--l-accent-hover);
+  }
+
+  .liana-btn-secondary {
+    background: transparent;
+    color: var(--l-text-strong);
+    border-color: var(--l-border-strong);
+  }
+
+  .liana-btn-secondary:hover {
+    border-color: var(--l-accent);
+  }
+
+  /* The header is the one mobile layout that keeps the small size: a 44 px
+     button would fill its 48 px row. The target grows to 44 px around it. */
+  @media (max-width: 767px) {
+    #nd-subnav .liana-btn-sm {
+      position: relative;
+    }
+    #nd-subnav .liana-btn-sm::after {
+      content: '';
+      position: absolute;
+      inset: -5px 0;
+    }
+  }
+
+  /* No `opacity` on a disabled button: a faded green is a washed-out green with
+     text below the contrast floor. The app switches to a neutral fill instead
+     (`--btn-disabled-bg: #242426`) and so do we. DESIGN.md. */
+  .liana-btn:disabled,
+  .liana-btn[aria-disabled='true'] {
+    background: var(--l-surface-strong);
+    color: var(--l-text-disabled);
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   12. CARDS (DESIGN.md)
+   Two kinds: navigation (petal-md, solid border) and featured (petal-2xl,
+   gradient border). At most ONE gradient border per visible screen. Past that,
+   nothing is featured any more.
+
+   The whole card is the target, not just the title. Hover changes the border
+   colour; never `scale()`, which would shift the layout under the pointer.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Unlayered: the MDX cards have to beat fumadocs' `bg-fd-card`, `p-4`,
+   `rounded-xl` and `hover:bg-fd-accent/80`, all of which are utilities.
+
+   The card surface IS the page. A 1 px veil fences it, and hover moves that
+   border to the accent and changes nothing else, so nothing shifts under the
+   pointer and the accent stays rare, because only one card is ever hovered.
+   It is the same treatment as the previous and next links at the foot of
+   every page. */
+/* Intrinsic, not breakpoint-driven. An element cannot query itself, so
+   `container-type` here with an `@container` rule targeting the same class
+   silently never matches and every grid stays one column wide. `auto-fit` also
+   responds to the sidebar and the table of contents opening or closing, which a
+   viewport media query cannot see. `min()` keeps the track from overflowing
+   below 260 px. */
+.liana-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--liana-space-4);
+  margin-block: var(--liana-space-8);
+}
+
+.liana-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  /* 24 px, not 16. Cramped padding is the loudest tell of a default card. */
+  padding: var(--liana-space-6);
+  background: transparent;
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--liana-petal-md);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: none;
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+
+a.liana-card:hover {
+  background: transparent;
+  border-color: var(--l-accent);
+}
+
+/* The icon: 24 px and bare. fumadocs puts a 16 px glyph in a bordered chip
+   carrying `shadow-md`, which is both fussy and a drop shadow. */
+.liana-card__icon {
+  display: block;
+  color: var(--l-accent);
+  margin-bottom: var(--liana-space-4);
+}
+.liana-card__icon > svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.5;
+}
+
+/* Title and description are the same size. The hierarchy is weight and colour:
+   shrinking the title to 14 px is what makes a card read as a caption. */
+.liana-card__title {
+  display: block;
+  margin: 0;
+  font-size: var(--liana-text-base);
+  font-weight: var(--liana-weight-semibold);
+  line-height: var(--liana-leading-snug);
+  color: var(--l-text-heading);
+}
+
+.liana-card__desc,
+.liana-card__body {
+  display: block;
+  margin: var(--liana-space-1) 0 0;
+  font-size: var(--liana-text-base);
+  line-height: var(--liana-leading-snug);
+  color: var(--l-text-muted);
+}
+
+/* A description written as the card's children is a paragraph, and the prose
+   rule gives every paragraph a bottom margin: the card ended on 45 px of air
+   against 24 px above its icon. */
+#nd-page .liana-card__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The accented card: the way in for a new reader, on the home page. The accent
+   on the border and a faint wash of it inside. One per screen. */
+.liana-card--accent {
+  border-color: var(--l-accent);
+  background: var(--l-accent-tint);
+}
+
+a.liana-card--accent:hover {
+  background: var(--l-accent-veil);
+}
+
+/* Seven sections, two to a line in the 640 px column, would leave the last
+   card alone on its line. Get started takes the whole first line instead, as
+   the newest release does on the changelog index, and the six others pair up
+   below it. On a phone the grid is one column and nothing changes. */
+#browse-by-section + .liana-cards > .liana-card--accent {
+  grid-column: 1 / -1;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   12b. MODEL PHOTOS (src/components/mdx/devices.tsx, DESIGN.md "Model photos")
+   `<DeviceModels>`: the models of a device, a row of small cards. A card is a
+   link, so it takes the card's own signals: no fill, the hairline, the petal,
+   and a border that moves to the accent under the pointer.
+
+   Every photo stands in a box of one height, whatever the shape of the device:
+   a Nano S Plus is a thin stick, a BitBox02 lies flat, and `object-fit` fits
+   each one in the box without stretching it. The photos have no backdrop of
+   their own, so nothing is drawn behind them.
+
+   `auto-fit` again, for the reason given above `.liana-cards`: the models
+   share the row, and a device with one model gets one card. The track is
+   narrower than a card's, since a name and three words are all it holds.
+
+   The least width of a track steps with the width of the row, so five models
+   never leave one alone on a second line. `(36rem - 100%) * 999` is hugely
+   negative in a row wider than 36rem and hugely positive in a narrower one,
+   and `clamp()` turns that into one of two values:
+   · 36rem and more (the 640 px column): 6.5rem, so five models share the row;
+   · under 36rem (a tablet beside its sidebar, a phone): 30%, three to a line,
+     so five make three and two, never four and one;
+   · under 20.5rem (a screen narrower than 360 px): 45%, two to a line, where
+     a third of the row is too narrow for "Jade Classic" on one line.
+   The first bound is `min(6.5rem, 30%)` so it never exceeds the other two.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Written from `#nd-page .prose`, like the list rules of the body they
+   replace: without it the page gives each item the bottom margin of a bullet. */
+#nd-page .prose .liana-models {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      clamp(
+        min(6.5rem, 30%),
+        (36rem - 100%) * 999,
+        max(30%, min(45%, (20.5rem - 100%) * 999))
+      ),
+      1fr
+    )
+  );
+  gap: var(--liana-space-3);
+  margin: var(--liana-space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+#nd-page .prose .liana-models > li {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.liana-model {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  /* Less at the sides than above: on a 360 px phone a card is 101 px wide,
+     and "Jade Classic" needs 87 of them to stay on one line. The words are
+     centred, so they keep their distance from the border all the same. */
+  padding: var(--liana-space-4) var(--liana-space-1);
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--liana-petal-md);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+@media (hover: hover) {
+  a.liana-model:hover {
+    border-color: var(--l-accent);
+  }
+}
+
+/* The page gives every image in the prose a border and a radius, for
+   screenshots. A photo with no backdrop takes neither. */
+#nd-page .prose :is(.liana-model, .liana-model-photo) img {
+  display: block;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+#nd-page .prose .liana-model img {
+  width: 100%;
+  height: 7rem;
+  margin-bottom: var(--liana-space-3);
+}
+
+.liana-model__name {
+  display: block;
+  font-size: var(--liana-text-md);
+  font-weight: var(--liana-weight-semibold);
+  line-height: var(--liana-leading-ui);
+  color: var(--l-text-heading);
+}
+.liana-model__note {
+  display: block;
+  margin-top: var(--liana-space-1);
+  font-size: var(--liana-text-sm);
+  line-height: var(--liana-leading-ui);
+  color: var(--l-text-muted);
+}
+
+/* `<DevicePhoto>`: the same photo, alone, under the title of the model's page.
+   No frame: the device stands on the page like the title above it. The box is
+   as high as an upright device and no wider than one that lies flat needs, so
+   a BitBox02 on its side does not come out twice the size of a Nano X, and
+   its 336 px file is not stretched. The box has its size before the file
+   arrives: nothing under it moves. */
+.liana-model-photo {
+  display: flex;
+  justify-content: center;
+  margin: var(--liana-space-8) 0;
+}
+#nd-page .prose .liana-model-photo img {
+  width: min(100%, 12rem);
+  height: 11rem;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   12b-bis. RELEASE CARDS (src/components/mdx/releases.tsx, DESIGN.md
+   "Release cards")
+   The changelog index: the newest release in one large card, every other one
+   in a small card. A card is a link and takes the card's signals: no fill,
+   the hairline, the petal, a border that moves to the accent under the
+   pointer, and nothing else that moves.
+
+   The picture is the illustration that opens the release page, at its own
+   2:1 shape, so it is never cropped. It sits inside the card with the inner
+   radius of a figure: the petal belongs to the card's edge.
+
+   The small cards are a row: the thumbnail first, then the version, the date
+   and the summary, one under the other. Two to a line in the 640 px column,
+   one on a phone, from the width of the column rather than of the screen.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-release {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--liana-space-3);
+  min-width: 0;
+  padding: var(--liana-space-3);
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--liana-petal-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--liana-duration-base) var(--liana-ease);
+}
+@media (hover: hover) {
+  a.liana-release:hover {
+    border-color: var(--l-accent);
+  }
+}
+
+.liana-release--latest {
+  flex-direction: column;
+  gap: var(--liana-space-4);
+  margin-block: var(--liana-space-6) var(--liana-space-8);
+  padding: var(--liana-space-2) var(--liana-space-2) var(--liana-space-6);
+}
+
+/* Written from `#nd-page .prose`, like the model photos, so it outranks the
+   border and the radius the page gives every image of the prose. */
+#nd-page .prose .liana-release__picture {
+  display: block;
+  flex: none;
+  width: 7rem;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  margin: 0;
+  border: 0;
+  border-radius: var(--liana-radius-md);
+  object-fit: cover;
+}
+#nd-page .prose .liana-release--latest .liana-release__picture {
+  width: 100%;
+  border-radius: var(--l-doc-radius-inner);
+}
+
+.liana-release__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--liana-space-1);
+  min-width: 0;
+}
+.liana-release--latest .liana-release__text {
+  padding-inline: var(--liana-space-4);
+}
+
+.liana-release__title {
+  font-size: var(--liana-text-base);
+  font-weight: var(--liana-weight-semibold);
+  line-height: var(--liana-leading-ui);
+  color: var(--l-text-heading);
+}
+.liana-release--latest .liana-release__title {
+  font-size: var(--liana-text-xl);
+}
+
+.liana-release__date,
+.liana-release__desc {
+  font-size: var(--liana-text-sm);
+  line-height: var(--liana-leading-ui);
+  color: var(--l-text-muted);
+}
+.liana-release__desc {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.liana-release--latest .liana-release__desc {
+  margin-top: var(--liana-space-1);
+  font-size: var(--liana-text-base);
+  line-height: var(--liana-leading-snug);
+}
+
+#nd-page .prose .liana-releases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--liana-space-3);
+  margin: var(--liana-space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+#nd-page .prose .liana-releases > li {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.liana-releases .liana-release {
+  flex: 1;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   12c. DECISION (src/components/mdx/decision.tsx)
+   A path of questions. An answer is a radio button, its label and its panel,
+   in that order in the source, and this section does the rest with no script:
+   the labels of a question line up on one row (`order`), and the panel of the
+   checked radio shows under them. A panel holds either the next question or an
+   outcome, the frame that says where to go.
+
+   The label is the control the reader sees: the small button of the design
+   system at its 44 px touch height, with the round mark of a radio button so
+   the checked answer is told by a shape as well as by the accent.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-decision {
+  margin-block: var(--liana-space-8);
+  padding: var(--liana-space-6);
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--l-doc-radius);
+}
+@media (max-width: 767px) {
+  .liana-decision {
+    padding: var(--liana-space-5) var(--liana-space-4);
+  }
+}
+
+.liana-decision__question {
+  /* A `<fieldset>`: its UA margin, padding, border and min-width go. */
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.liana-decision__title {
+  /* A `<legend>`: `float` puts it back in the flow, so the gap under it is an
+     ordinary margin in every browser. */
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--liana-space-3);
+  padding: 0;
+  font-size: var(--l-doc-text-body);
+  font-weight: var(--liana-weight-semibold);
+  line-height: var(--liana-leading-snug);
+  color: var(--l-text-heading);
+  text-wrap: balance;
+}
+.liana-decision__answers {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--liana-space-3);
+}
+
+/* The radio button itself: out of sight, still in the tab order and still
+   read by a screen reader. Its label carries the focus ring. */
+.liana-decision__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.liana-decision__choice {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--liana-space-2);
+  min-width: 6.5rem;
+  min-height: 44px;
+  padding-inline: var(--liana-space-4) var(--liana-space-5);
+  border: 1px solid var(--l-border-control);
+  border-radius: var(--liana-petal-md);
+  font-size: var(--liana-text-base);
+  font-weight: var(--liana-weight-medium);
+  line-height: 1;
+  color: var(--l-text-strong);
+  cursor: pointer;
+  transition: var(--liana-transition-colors);
+}
+.liana-decision__choice::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  padding: 3px;
+  border: 1.5px solid var(--l-border-control);
+  border-radius: var(--liana-radius-full);
+  background-clip: content-box;
+  transition: var(--liana-transition-colors);
+}
+/* Under the pointer the edge takes the heading colour, not the accent: the
+   accent says "checked", and only the checked answer wears it. */
+.liana-decision__choice:hover {
+  border-color: var(--l-text-strong);
+}
+.liana-decision__input:checked + .liana-decision__choice {
+  border-color: var(--l-accent);
+}
+.liana-decision__input:checked + .liana-decision__choice::before {
+  border-color: var(--l-accent);
+  background-color: var(--l-accent);
+}
+.liana-decision__input:focus-visible + .liana-decision__choice {
+  outline: var(--liana-focus-width) solid var(--l-focus-ring);
+  outline-offset: var(--liana-focus-offset);
+}
+
+.liana-decision__panel {
+  order: 2;
+  flex: 0 0 100%;
+  min-width: 0;
+  display: none;
+}
+.liana-decision__input:checked + .liana-decision__choice + .liana-decision__panel {
+  display: block;
+}
+
+/* The next question: a hairline, then the question, with no indent, so a
+   long path stays one column. */
+.liana-decision__panel[data-kind='question'] {
+  margin-top: var(--liana-space-3);
+  padding-top: var(--liana-space-6);
+  border-top: 1px solid var(--l-doc-edge);
+}
+
+/* An outcome: the plane of a code frame, a plain radius, and the accent on
+   the arrow alone. */
+.liana-decision__input:checked
+  + .liana-decision__choice
+  + .liana-decision__panel[data-kind='outcome'] {
+  display: flex;
+}
+.liana-decision__panel[data-kind='outcome'] {
+  gap: var(--liana-space-3);
+  padding: var(--liana-space-4);
+  border: 1px solid var(--l-doc-edge);
+  border-radius: var(--l-doc-radius-inner);
+  background: var(--l-doc-plane);
+}
+@media (max-width: 767px) {
+  /* A phone column is narrow: the frame gives its text 12 px more. */
+  .liana-decision__panel[data-kind='outcome'] {
+    gap: var(--liana-space-2);
+    padding: var(--liana-space-3);
+  }
+}
+.liana-decision__panel[data-kind='outcome'] > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--l-accent);
+  stroke-width: 1.75;
+}
+.liana-decision__outcome {
+  min-width: 0;
+}
+#nd-page .liana-decision__outcome > :first-child {
+  margin-top: 0;
+}
+#nd-page .liana-decision__outcome > :last-child {
+  margin-bottom: 0;
+}
+
+/* On paper nobody can answer: every question and every outcome prints. */
+@media print {
+  .liana-decision__panel {
+    display: block;
+  }
+  .liana-decision__panel[data-kind='outcome'] {
+    display: flex;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   13. LEGAL BAR (DESIGN.md)
+   The site ends on a solid green 75 px band with a green rectangle bleeding
+   over it. Unmanageable in a column layout, so only its legal bar survives.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .liana-legalbar {
+    padding-block: var(--liana-space-4);
+    border-top: 1px solid var(--l-border);
+    font-size: var(--liana-text-xs);
+    color: var(--l-text-subtle);
+  }
+
+  .liana-legalbar a {
+    color: var(--l-text-subtle);
+    text-decoration: none;
+    transition: color var(--liana-duration-base) var(--liana-ease);
+    /* 24 px is the WCAG 2.2 floor and the right call here: these are tertiary
+       links in a dense row, and every one of them is reachable elsewhere. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
+  .liana-legalbar a:hover {
+    color: var(--l-text-muted);
+  }
+
+  /* Telegram, Discord, GitHub: icons on 32 px targets, the first one level
+     with the text below it. */
+  .liana-community {
+    display: flex;
+    gap: var(--liana-space-1);
+    margin-inline-start: calc(-1 * var(--liana-space-2));
+    margin-block-end: var(--liana-space-2);
+  }
+
+  .liana-community a {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--liana-radius-md);
+  }
+
+  /* In the drawer the pointer is a thumb: 44 px targets, the first icon still
+     level with the text below it. */
+  @media (max-width: 767px) {
+    .liana-community {
+      gap: 0;
+      margin-inline-start: calc(-1 * var(--liana-space-3) - 2px);
+    }
+    .liana-community a {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
+
+/* fumadocs renders the sidebar footer only below 1024 px, and only when the
+   header carries icon links (`max-lg:flex`). The header carries none now, and
+   the legal bar belongs on every page at every width. */
+[id^='nd-sidebar'] div:has(> .liana-legalbar) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   12b. PAGE ACTIONS: "Copy page" and its chevron, one split button
+   One bordered petal (the small button of the design system: 32 px at 14 px
+   type) holding two segments. The group carries the border and the radius;
+   the segments are borderless, and a 1 px control-coloured rule between them
+   is the split. fumadocs ships two pills at `text-xs` on `bg-fd-secondary`,
+   floating apart; `src/components/layout/page-actions.tsx` composes them.
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-page-action-group {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  /* A `<fieldset>`: its UA margin, padding and min-width go. */
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 1px solid var(--l-border-control);
+  border-radius: var(--liana-petal-sm);
+  /* No `overflow: hidden`: the focus ring sits 2 px outside a segment and a
+     clip would cut it off. The segments carry their own inner radius below. */
+}
+
+.liana-page-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--liana-space-2);
+  padding-inline: var(--liana-space-3);
+  font-size: var(--liana-text-sm);
+  font-weight: var(--liana-weight-medium);
+  line-height: 1;
+  color: var(--l-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transition: var(--liana-transition-colors);
+}
+
+/* 16 px stroked icons, in the text colour. fumadocs sizes its chevron at
+   `size-3.5` and paints it muted; this file is unlayered, so it wins. */
+.liana-page-action svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: inherit;
+}
+
+/* Inner radii. `--liana-petal-sm` is `12px 2px` and cannot be split by
+   `calc()`, so each segment takes its two corners of the petal, less the 1 px
+   group border, and a square edge on the split side. */
+.liana-page-action-copy {
+  border-radius: 11px 0 0 1px;
+}
+
+.liana-page-action-menu {
+  padding-inline: var(--liana-space-2);
+  border-left: 1px solid var(--l-border-control);
+  border-radius: 0 1px 11px 0;
+}
+
+.liana-page-action:hover,
+.liana-page-action[data-state='open'] {
+  background: var(--l-doc-veil-strong);
+  color: var(--l-text-strong);
+}
+
+/* While the Markdown is being fetched. Not `pointer-events: none`: the reader
+   keeps a hand on the control, it just is not done yet. */
+.liana-page-action:disabled {
+  cursor: progress;
+  color: var(--l-text-muted);
+}
+
+/* The ring of the focused segment draws over its neighbour's edge. */
+.liana-page-action:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* Below 768 px the pointer is a thumb: the group grows to the 44 px touch
+   target the design system gives every button on mobile, rather than keeping
+   32 px with invisible padding, so the tappable area is the visible pill. */
+@media (max-width: 767px) {
+  .liana-page-action-group {
+    height: 44px;
+  }
+  .liana-page-action-menu {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+/* Below 640 px the group shares the breadcrumb's row, so the title starts a
+   row higher: the copy segment keeps its icon and its name stays for a
+   screen reader, clipped out of sight. */
+@media (max-width: 639px) {
+  .liana-page-action-copy {
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .liana-page-action-copy > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The popover surface: fumadocs gives it `bg-fd-popover/60`, `backdrop-blur-lg`
+   and `shadow-lg`: a translucent, blurred, shadowed panel, three effects that
+   DESIGN.md rules out, in one element. */
+[data-radix-popper-content-wrapper] > * {
+  background: var(--l-surface);
+  /* Prefixed first, standard last: hard rule 3 at the top of this file. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1px solid var(--l-doc-edge-strong);
+  border-radius: var(--liana-petal-sm);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   13a. KEY CAP: for naming a shortcut in body copy
+   Same treatment as the one inside the search trigger, available on its own.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .liana-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    background: var(--l-surface-raised);
+    border: 1px solid var(--l-border-control);
+    border-radius: var(--liana-radius-sm);
+    color: var(--l-text-muted);
+    font-family: var(--liana-font-mono);
+    font-size: var(--liana-text-xs);
+    line-height: 1.4;
+  }
+}
+
+/* Unlayered: inside `.prose` the typography preset rings every `kbd` with a
+   shadow in the link colour, and gives it its own size and weight. */
+#nd-page .prose .liana-kbd {
+  box-shadow: none;
+  color: var(--l-text-muted);
+  font-size: var(--liana-text-xs);
+  font-weight: var(--liana-weight-regular);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   13b. RELEASE LINK (src/components/mdx/release-meta.tsx)
+   The link to a release's assets, beside its date. A body link: the reading
+   colour, bold, underlined, and a thicker underline under the pointer. It was
+   the accent, which a link never is (DESIGN.md, principle 1).
+   ─────────────────────────────────────────────────────────────────────────── */
+.liana-release-link {
+  color: var(--l-text);
+  font-weight: var(--liana-weight-semibold);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-thickness var(--liana-duration-base) var(--liana-ease);
+}
+.liana-release-link:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   14. SEARCH DIALOG (src/components/search.tsx)
+   fumadocs' dialog as shipped: a blurred overlay, a `shadow-2xl` panel, every
+   match painted in the primary colour and underlined, and each result a whole
+   paragraph. Blur and soft shadows are out (DESIGN.md, principle 4), a green
+   underlined word inside a result reads as a link inside a link, and four
+   paragraphs fill the list before a second page shows.
+
+   The dialog carries no id and no data attribute of its own. It is the one
+   `[role='dialog']` whose list is a direct child marked `data-empty`, and its
+   overlay is the element right before it.
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-state]:has(+ [role='dialog'] > [data-empty]) {
+  background: var(--l-doc-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[role='dialog']:has(> [data-empty]) {
+  border-color: var(--l-doc-edge-strong);
+  border-radius: var(--l-doc-radius);
+  box-shadow: none;
+}
+/* The field is the dialog's header: the ring around it drew a second box
+   inside the first. The dialog itself takes the ring while the field has the
+   focus, at the ring's own 2 px, drawn over its border. The field's outline
+   stays, transparent, for forced-colours modes. */
+[role='dialog']:has(> [data-empty]) input:focus-visible {
+  outline-color: transparent;
+}
+[role='dialog']:has(> [data-empty]):has(input:focus-visible) {
+  border-color: var(--l-focus-ring);
+  outline: var(--liana-focus-width) solid var(--l-focus-ring);
+  outline-offset: -1px;
+}
+/* The list never outgrows a short screen. */
+[role='dialog'] > [data-empty] > div {
+  max-height: min(460px, calc(100dvh - 9rem));
+}
+/* A result under a page title: three lines of its paragraph at most, four on
+   a phone, where a line holds half as many words. */
+[role='dialog'] > [data-empty] button[aria-selected] p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  [role='dialog'] > [data-empty] button[aria-selected] p {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+}
+/* The matched word: the heading colour on a neutral veil, like text marked
+   with a highlighter. No accent, no underline. */
+[role='dialog'] > [data-empty] button[aria-selected] p span {
+  border-radius: 3px;
+  background: var(--l-doc-veil-strong);
+  color: var(--l-text-strong);
+  font-weight: var(--liana-weight-medium);
+  text-decoration: none;
+}
+/* Inline code in a result: the chip of the page, without fumadocs' border. */
+[role='dialog'] > [data-empty] button[aria-selected] code {
+  padding: 0.1em 0.35em;
+  border: 0;
+  border-radius: 4px;
+  background: var(--l-doc-code-inline);
+  font-family: var(--liana-font-mono);
+  font-size: 0.9286em;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   15. THE COLUMN
+   One width for everything in the article: 640 px, centred between the sidebar
+   and the outline. That is the line length of the documentation sites this one
+   is read next to, and it leaves real air on both sides at 1440 px.
+
+   It replaces a rule that capped paragraphs and lists at 72ch while callouts,
+   cards, tables and figures ran the full 840 px column: text broke a third of
+   the way before everything around it, and the page looked misaligned.
+   A page can still opt out with `full: true`. None does today.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --l-doc-column: 640px;
+}
+/* fumadocs sets the sidebar width on the layout element itself, from a utility
+   on the sidebar (`md:layout:[--fd-sidebar-width:268px]`), so `:root` is never
+   read. Same selector, same breakpoint, one class more specific. */
+@media (min-width: 768px) {
+  #nd-notebook-layout:has(#nd-sidebar),
+  #nd-docs-layout:has(#nd-sidebar) {
+    --fd-sidebar-width: 252px;
+  }
+}
+/* `#nd-page` IS the <article>, a flex column whose children fumadocs caps at
+   900 px with a utility. */
+#nd-page:not([data-full='true']) > * {
+  width: 100%;
+  max-width: var(--l-doc-column);
+  margin-inline: auto;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   16. FOCUS RING TIMING
+   Tailwind's `.transition-colors` includes `outline-color`, and most of the
+   fumadocs chrome carries it. The consequence is that the accent ring fades in
+   from the element's text colour over about 250 ms, so a fast keyboard user
+   never sees a green ring at all, only a grey one that arrives late.
+
+   The `--liana-transition-colors` token deliberately lists three
+   properties and not `outline-color`. This restores that intent everywhere.
+   ─────────────────────────────────────────────────────────────────────────── */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  transition-property: color, background-color, border-color, opacity, transform;
+}

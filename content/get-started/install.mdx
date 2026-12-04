@@ -1,0 +1,203 @@
+---
+title: Install Liana
+description: Download Liana for Linux, macOS, or Windows, and install it.
+icon: Download
+---
+
+## Download Liana
+
+<Steps>
+
+<Step>
+
+### Open the download window
+
+Go to [lianawallet.com/community](https://lianawallet.com/community/) and
+select **Download Liana**.
+
+<Video src="/videos/get-started/open-download-window.mp4" caption="Enter lianawallet.com/community in the address bar, then select Download Liana. The site shows one card per operating system." />
+
+</Step>
+
+<Step>
+
+### Select your operating system
+
+Select the card for your computer.
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+The Linux card opens a second window, with one card per kind of distribution.
+Select **Debian-based** to save `liana-{{LIANA_VERSION}}-1_amd64.deb`, for Ubuntu and
+the distributions built on Debian. **Other distributions** saves an archive for
+any 64-bit Intel or AMD Linux. **Arch-based** opens the `liana-bin` package on
+the AUR.
+
+</Tab>
+
+<Tab value="macOS">
+
+Your browser saves `liana-{{LIANA_VERSION}}-macos.dmg`.
+
+</Tab>
+
+<Tab value="Windows">
+
+Your browser saves `liana-{{LIANA_VERSION}}.exe`.
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+</Steps>
+
+<Callout type="error" title="Verify the file before you open it">
+  A fake copy of Liana can steal your bitcoin. Follow
+  [Verify your download](/get-started/verify-your-download/) first, then come
+  back to install.
+</Callout>
+
+## Install the verified file
+
+<Tabs groupId="os" persist items={['Linux', 'macOS', 'Windows']}>
+
+<Tab value="Linux">
+
+The Debian package needs Ubuntu 22.04, Debian 12, or a later version. On an
+older system, [build Liana from source](/developers/build-from-source/).
+
+<Steps>
+
+<Step>
+
+### Install the package
+
+Open a terminal in the folder that holds the file, then run:
+
+```bash
+sudo dpkg -i liana-{{LIANA_VERSION}}-1_amd64.deb
+```
+
+With the **Other distributions** archive, extract it instead, and run
+`liana-gui` from the extracted folder. It needs `libudev.so.1`, the udev
+library, to talk to signing devices over USB.
+
+With **Arch-based**, build and install the `liana-bin` package from the AUR
+instead:
+
+```bash
+git clone https://aur.archlinux.org/liana-bin.git
+cd liana-bin
+makepkg -si
+```
+
+`makepkg` downloads the Debian package and checks it against the hash on the
+`sha256sums` line of `PKGBUILD`. Before you run it, compare that hash with the
+line of `liana-{{LIANA_VERSION}}-1_amd64.deb` in the hash list whose signature you
+checked in
+[Verify your download](/get-started/verify-your-download/#verify-the-signature-of-the-hash-list).
+An AUR helper runs the same steps, with `paru`:
+
+```bash
+paru -S liana-bin
+```
+
+Or with `yay`:
+
+```bash
+yay -S liana-bin
+```
+
+Before the helper builds, check the `PKGBUILD` it downloads in the same way.
+
+</Step>
+
+<Step>
+
+### Open Liana
+
+Select **Liana** in your application menu, or run this command in a terminal:
+
+```bash
+liana-gui
+```
+
+Liana opens on its **Welcome** screen.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="macOS">
+
+<Steps>
+
+<Step>
+
+### Open the disk image
+
+Open `liana-{{LIANA_VERSION}}-macos.dmg`. macOS opens a Finder window that holds
+`Liana.app` and a shortcut to your **Applications** folder.
+
+</Step>
+
+<Step>
+
+### Move Liana to Applications
+
+Drag `Liana.app` onto the **Applications** shortcut in that window.
+
+</Step>
+
+<Step>
+
+### Open Liana
+
+Open `Liana.app` from your **Applications** folder. Liana opens on its **Welcome** screen.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="Windows">
+
+<Steps>
+
+<Step>
+
+### Move the file to a permanent folder
+
+Move `liana-{{LIANA_VERSION}}.exe` out of your downloads, for example to your desktop.
+Liana for Windows has no installer and runs from that file.
+
+</Step>
+
+<Step>
+
+### Open Liana
+
+Open `liana-{{LIANA_VERSION}}.exe`. Liana opens on its **Welcome** screen.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/first-wallet/" title="Create your first wallet">
+    Select a template, add your keys, and set the timelock.
+  </Card>
+</Cards>

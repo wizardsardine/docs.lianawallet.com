@@ -1,0 +1,61 @@
+# Licensing, file by file. REUSE specification 3.3, https://reuse.software/spec/
+#
+# Two licences, one per kind of file: the documentation is CC BY-SA 4.0, the site
+# that renders it is BSD-3-Clause. Fonts, logos and the photos of the signing
+# devices belong to their owners and are excluded from both. When several tables
+# match a file, the last one wins.
+#
+# Check with `pipx run reuse lint` (CI does).
+
+version = 1
+SPDX-PackageName = "docs.lianawallet.com"
+SPDX-PackageSupplier = "Wizardsardine"
+SPDX-PackageDownloadLocation = "https://github.com/wizardsardine/docs.lianawallet.com"
+
+# The site: code, configuration, tests, tooling, and the repository's own docs.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Wizardsardine"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# The documentation: every page, its navigation, every illustration and clip.
+[[annotations]]
+path = ["content/**", "public/images/**", "public/videos/**"]
+SPDX-FileCopyrightText = "2026 Wizardsardine"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The changelog takes text and screenshots from the CHANGELOG.md and the release
+# notes of Liana, https://github.com/wizardsardine/liana, which are BSD-3-Clause.
+[[annotations]]
+path = ["content/changelog/**", "public/images/changelog/**"]
+SPDX-FileCopyrightText = ["2026 Wizardsardine", "2022 The Liana developers"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND BSD-3-Clause"
+
+# Helvetica Neue: proprietary, served under Wizardsardine's licence for
+# lianawallet.com. See LICENSES/LicenseRef-Helvetica-Neue.txt.
+[[annotations]]
+path = "src/app/fonts/*.woff2"
+SPDX-FileCopyrightText = "Monotype Imaging Inc."
+SPDX-License-Identifier = "LicenseRef-Helvetica-Neue"
+
+# Logos and the favicon: trademarks of Wizardsardine, not licensed.
+# See LICENSES/LicenseRef-Liana-Brand.txt.
+[[annotations]]
+path = ["public/logos/**", "src/app/icon.png"]
+SPDX-FileCopyrightText = "Wizardsardine"
+SPDX-License-Identifier = "LicenseRef-Liana-Brand"
+
+# Photos of the signing devices: each manufacturer's own product photos, in a
+# folder named after the device. Not licensed by this repository.
+# See LICENSES/LicenseRef-Device-Photos.txt.
+[[annotations]]
+path = "public/images/devices/models/**"
+SPDX-FileCopyrightText = "The manufacturer of the signing device shown"
+SPDX-License-Identifier = "LicenseRef-Device-Photos"
+
+# The brand marks of the page actions menu, copied from fumadocs-ui 16.13.
+# The marks themselves belong to GitHub, OpenAI, Anthropic and Anysphere.
+[[annotations]]
+path = "src/components/layout/page-action-marks.tsx"
+SPDX-FileCopyrightText = "2023 Fuma"
+SPDX-License-Identifier = "MIT"

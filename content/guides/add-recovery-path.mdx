@@ -1,0 +1,271 @@
+---
+title: Change a policy
+description: "Create a wallet with the new policy, then send your coins to it from the old wallet."
+icon: GitBranch
+---
+
+Liana cannot edit the policy of an existing wallet, because every key,
+threshold, and timelock is part of its [descriptor](/learn/glossary/#descriptor).
+
+<Figure src="/images/guides/add-recovery-path/old-and-new-wallet.webp" alt="Three coins of the old wallet leave through one move transaction and arrive as one coin in the new wallet, a coin that arrives late at an old address moves the same way, and the old descriptor and the seed phrases of the old keys are both kept as the archive of the old wallet. After the move, the old descriptor leads to an empty wallet and only the new descriptor finds your coins." width={1920} height={980} caption="You create a new wallet and send your coins to it. A copy of the old descriptor then shows an empty wallet." />
+
+## You will need
+
+- **Enough keys for the primary spending path of the old wallet:** You sign the
+  move like any payment, for example with both signing devices of an Expanding
+  multisig.
+- **A source for each key of the new policy:** You can reuse the signing devices
+  of the old wallet. [Choose a policy](/guides/choose-a-policy/) lists every key
+  source.
+
+<Callout type="tip" title="You can no longer sign with the primary path?">
+  Create the new wallet anyway. Then move the coins through a recovery path of
+  the old wallet once its timelock has passed, as
+  [Recover in Liana](/guides/recovery/spend-with-recovery-path/) explains. Use an
+  address of the new wallet as the destination.
+</Callout>
+
+## Create the wallet with the new policy
+
+<Callout type="tip" title="You only want to rename the wallet or a key?">
+  Go to **Settings** > **Wallet**, enter a new name under **Wallet alias:** or
+  under **Fingerprint aliases:**, then select **Update**. The descriptor stays
+  the same, so you need no new wallet.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Open the launcher in a new tab
+
+Select the plus icon at the end of the tab bar. Liana opens a **Launcher** tab
+next to the tab of the old wallet.
+
+<Video src="/videos/guides/add-recovery-path/open-launcher-new-tab.mp4" caption="Open a Launcher tab next to the old wallet, then select Add wallet." />
+
+</Step>
+
+<Step>
+
+### Start the installer
+
+Select **Add wallet**, then click **Select** under
+**Create a new Liana wallet**.
+
+</Step>
+
+<Step>
+
+### Build the new policy
+
+Select a template, add each key, and set each timelock, as
+[Choose a policy](/guides/choose-a-policy/) explains. To give the new wallet a
+key that the old one does not use, add a signing device and select another
+account under **Key path account:**.
+
+<Figure src="/images/guides/add-recovery-path/set-keys-recovery-paths.webp" alt="Set keys of a Build your own wallet, scrolled to its recovery paths: Recovery path #1 with Spare key after 6m and Recovery path #2 with Heir key after 1y, each key with a check mark." width={1920} height={1171} caption="Each recovery path takes its own key and its own timelock." />
+
+</Step>
+
+<Step>
+
+### Save the new descriptor under its own file name
+
+On **Back up your wallet configuration (descriptor)**, select
+**Back up descriptor**. Liana suggests the file name `liana.bip138` for every
+wallet, so enter a name that does not replace the old file, for example
+`liana-family-savings-2026.bip138`. Then complete the backup screens as in
+[Back up your wallet](/get-started/back-up/).
+
+</Step>
+
+<Step>
+
+### Name the new wallet
+
+After the backend screens of [Choose a backend](/get-started/choose-a-backend/),
+Liana asks you to **Give your wallet an alias**. Under **Wallet alias:**,
+replace the name Liana suggests with one that sets it apart from the old
+wallet, for example `Family savings 2026`.
+[Finish the setup](/get-started/finish-setup/) covers the last screens.
+
+<Figure src="/images/guides/add-recovery-path/name-new-wallet.webp" alt="The Give your wallet an alias screen with Family savings 2026 entered under Wallet alias: and the Next button below it." width={1920} height={580} caption="Give the new wallet a name that sets it apart from the old one." />
+
+</Step>
+
+<Step>
+
+### Check the new policy
+
+In the new wallet, go to **Settings** > **Wallet**. Under
+**The wallet policy:**, check the keys, the signatures, and the timelock of
+each path.
+
+<Figure src="/images/guides/add-recovery-path/check-new-policy.webp" alt="Settings, Wallet: the wallet descriptor, then the wallet policy with the primary path of My Ledger and two recovery paths, Spare key after 26298 blocks and Heir key after 52596 blocks." width={1436} height={850} caption="Check each path of the new wallet: its keys, its signatures, and its timelock." />
+
+</Step>
+
+</Steps>
+
+## Move your coins to the new wallet
+
+<Callout type="error" title="After the move, only the new descriptor finds your coins">
+  Store a copy of the new encrypted descriptor backup in each of your backup
+  places before you send. Anyone who restores from a copy of the old
+  descriptor finds an empty wallet.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Generate an address in the new wallet
+
+In the new wallet's tab, open **Receive** and select **Generate address**.
+Enter a label such as `From Family savings`, select **Generate**, then copy the
+address.
+
+<Video src="/videos/guides/add-recovery-path/generate-address-new-wallet.mp4" caption="Generate an address in the new wallet, label it From Family savings, and copy it." />
+
+</Step>
+
+<Step>
+
+### Verify the address on a signing device
+
+Select **Verify on signing device**, then check that the signing device shows
+the same address as Liana.
+
+</Step>
+
+<Step>
+
+### Fill in the payment in the old wallet
+
+Select the old wallet's tab, then open **Send**. Paste the address into
+**Address**, and enter a **Payment label**, for example
+`Move to Family savings 2026`.
+
+</Step>
+
+<Step>
+
+### Send every coin
+
+Tick **MAX**. Once you enter the feerate, Liana ticks your coins under
+**Coins selection** and fills in **Amount (BTC)** with their total minus the
+fee.
+
+<Callout type="warn" title="Moving every coin in one transaction?">
+  One transaction with **MAX** links all these coins to one owner on-chain.
+  Moving one coin or one group at a time links fewer of them. Each transaction
+  pays its own fee. For each transaction, generate a new address in the new
+  wallet. Tick the coins under **Coins selection**, then tick **MAX**. Liana
+  sends their total, minus the fee.
+  [Use coin control](/guides/coin-control/) covers the selection.
+  [The Privacy page](/learn/privacy/) covers what a transaction links.
+</Callout>
+
+<Callout type="tip" title="A payment to the old wallet is not confirmed yet?">
+  Liana does not tick a coin that someone else sent you and that is not
+  confirmed yet. Move that coin the same way once it confirms, or
+  [tick it yourself](/guides/coin-control/#spend-an-unconfirmed-coin) after
+  Liana ticks the others.
+</Callout>
+
+<Video src="/videos/guides/add-recovery-path/send-max-to-new-wallet.mp4" caption="Paste the new address, describe the payment, tick MAX, then enter a feerate. Liana fills Amount (BTC) with every coin minus the fee." />
+
+</Step>
+
+<Step>
+
+### Set the feerate
+
+Enter a feerate in **Feerate:**, in sats/vbyte, as
+[Send bitcoin](/guides/send/#set-the-feerate) explains.
+
+</Step>
+
+<Step>
+
+### Review the transaction
+
+Select **Next**. Check that the transaction pays its whole amount to the
+address you copied from the new wallet.
+
+<Figure src="/images/guides/add-recovery-path/review-move-draft.webp" alt="The unsigned draft in Family savings with a miner fee of 682 sats at about 2 sats/vbyte, the Signatures 0 of 1 card that requires 1 more signature from My Ledger, and 1 payment expanded: Move to Family savings 2026, for 2.05498191 BTC, to one address." width={1920} height={1171} caption="Check that the whole amount goes to the address of the new wallet before you sign." />
+
+</Step>
+
+<Step>
+
+### Sign the transaction
+
+Select **Sign**. In the **Select signing device to sign with:** window, select
+a key of the old wallet. Repeat with another key until the **Signatures** count
+reaches its threshold. [Send bitcoin](/guides/send/) covers each way to
+sign.
+
+</Step>
+
+<Step>
+
+### Broadcast the transaction
+
+Select **Broadcast**, then select **Broadcast** again to confirm.
+
+</Step>
+
+</Steps>
+
+The coin appears under **Coins/UTXOs** in the new wallet, marked `Unconfirmed`
+until a block includes the transaction.
+
+## Give the new descriptor to each key holder
+
+Give your heir and every other key holder the new encrypted descriptor backup.
+A signing device registered for the old wallet is not registered for the new
+one, so each holder registers the new descriptor on their device.
+[Set up inheritance](/guides/inheritance/#update-the-package-after-a-policy-change)
+covers the new package for your heir.
+
+## Keep an archive of the old wallet
+
+The old wallet can still receive a payment from someone you forgot to tell
+about the move, or hold a coin that you left behind. To move that coin, you
+need both the old descriptor, which finds it, and enough keys of the old
+wallet to sign the transaction. Wizardsardine recommends keeping both:
+
+- **The old descriptor:** Leave each copy of the old encrypted descriptor
+  backup where it is. Rename each copy so that nobody takes it for the backup
+  of the new wallet, for example `old-wallet-moved-2026-11.bip138`.
+- **The old keys:** Keep the seed phrase of each key you hold in the old
+  wallet, even a key that the new wallet no longer uses. Ask every other key
+  holder of the old wallet to keep theirs.
+
+## Keep the old wallet in Liana for late payments
+
+Give anyone who pays you an address of the new wallet, such as the withdrawal
+address saved on an exchange. A coin that reaches an old address stays under
+the old policy. Keep the old wallet in Liana while a payment can still arrive
+there. Move any late coin with the steps above.
+
+Before you [delete the old wallet](/guides/multiple-wallets/#delete-a-wallet)
+from the launcher, check that
+[its archive](#keep-an-archive-of-the-old-wallet) is complete. If a coin
+arrives after that,
+[add the old wallet back](/guides/multiple-wallets/#add-a-wallet) from the
+archive, then move the coin with the steps above. With Bitcoin Core as your
+backend, [rescan the blockchain](/guides/rescan/) first to see that coin.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/refresh-coins/" title="Refresh coins">
+    Restart each coin's timelock before a recovery path opens.
+  </Card>
+  <Card href="/guides/inheritance/" title="Set up inheritance">
+    Prepare what your heir needs to use the recovery path.
+  </Card>
+</Cards>

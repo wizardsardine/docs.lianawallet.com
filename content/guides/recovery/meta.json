@@ -1,0 +1,15 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Recovery",
+  "description": "Spend through a recovery path, with Liana or without it.",
+  "icon": "LifeBuoy",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "spend-with-recovery-path",
+    "recover-with-bitcoin-core",
+    "inherited-a-wallet",
+    "lost-descriptor",
+    "signet"
+  ]
+}

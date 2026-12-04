@@ -1,0 +1,56 @@
+---
+title: Liana 0.3
+description: A small release adding hot keys, so Liana can generate a key, keep it on the computer and sign with it.
+version: '0.3'
+summary: 'Hot keys'
+date: 2023-02-28
+release: https://github.com/wizardsardine/liana/releases/tag/0.3
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/0.3/sardine-hot-key.webp"
+  alt="The sardine witch leans away with a worried look as she hooks, with her wand, a white-hot key rising in purple and aqua flames from an open laptop."
+  width={1920}
+  height={960}
+  caption="Liana 0.3 adds hot keys, which Liana generates, keeps on the computer and signs with."
+  priority
+/>
+
+## Upgrading
+
+Wizardsardine cut this small release for the Advancing Bitcoin conference. The
+upstream release notes record no breaking change for it.
+
+<Callout type="error" title="0.3.1 supersedes 0.3">
+  In one case, the 0.3 installer did not store the mnemonic of a hot key, nor
+  present it for backup. GitHub marks 0.3 as a pre-release with no binaries.
+  Install [0.3.1](/changelog/0.3.1/) rather than 0.3.
+</Callout>
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana
+
+- Added [hot keys](/devices/hot-key/). Liana can generate a key, store it on
+  the computer and sign with it. The release notes recommend it for testing
+  only.
+
+### Liana GUI
+
+- Allowed using several signing devices of the same type without connecting one
+  and then the other.
+
+## Fixes
+
+### Liana
+
+- Fixed `lianad` mixing up its PID and log files when run as a daemon.
+- Fixed the transaction creation sanity check, which was overestimating the
+  transaction fee.
+
+### Liana GUI
+
+- Shared extended keys without the `/<0;1>/*` suffix in the installer flow.

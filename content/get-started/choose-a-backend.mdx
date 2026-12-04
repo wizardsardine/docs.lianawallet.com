@@ -1,0 +1,139 @@
+---
+title: Choose a backend
+description: Connect the wallet to the Bitcoin network, with your own node or with Liana Connect.
+icon: Network
+---
+
+A [backend](/learn/glossary/#backend) is the node or the service that reports
+your coins to Liana.
+
+## Select a backend
+
+On the **Choose backend** screen, click **Select** under one of the two
+options:
+
+- **Use your own node:** Liana talks only to a Bitcoin Core node or an Electrum
+  server that you select next. It is the most private option. You keep every
+  backup yourself.
+- **Use Liana Connect:** Your wallet is ready at once, with no node to sync.
+  Liana asks for your email address, then for the token it emails you.
+  Wizardsardine keeps a backup of your descriptor and sees your wallet's
+  information, tied to that email address.
+
+To use your own node, click **Select** under **Use your own node**, then follow
+[Set up your own node](#set-up-your-own-node).
+
+<Cards>
+  <Card href="/learn/backends/" title="Backends">
+    Compare what each backend sees and what it depends on.
+  </Card>
+  <Card href="/guides/change-backend/" title="Change your backend">
+    Move the wallet to another backend later, without changing a key.
+  </Card>
+</Cards>
+
+## Set up your own node
+
+<Callout type="error" title="Only connect to a node you control">
+  A public Electrum server, or any node that someone else runs, can show Liana
+  incorrect balances and transactions. Use Bitcoin Core on this computer,
+  whether you or Liana runs it.
+  An Electrum server you run works too, on this computer or another of yours.
+</Callout>
+
+On the **Bitcoin node management** screen, follow the tab of the option you
+want.
+
+<Tabs items={['I already have a node', 'Automatic install']} defaultIndex={1}>
+
+<Tab value="I already have a node">
+
+<Steps>
+
+<Step>
+
+### Open the connection screen
+
+Click **Select** under **I already have a node**. Liana opens
+**Set up connection to the Bitcoin node**.
+
+</Step>
+
+<Step>
+
+### Select the node type
+
+Under **Node type:**, select **Bitcoin Core** for a Bitcoin Core on this
+computer, or **Electrum** for an Electrum server. To use a node on
+[another computer](/learn/backends/#bitcoin-core-keeps-every-lookup-on-your-computer),
+run an Electrum server next to it and select **Electrum**.
+
+</Step>
+
+<Step>
+
+### Enter the node's address
+
+For Bitcoin Core, Liana prefills **Address:** and **Cookie path** with Bitcoin
+Core's defaults. Change them only if you run Bitcoin Core with other settings.
+If Bitcoin Core uses a user and a password instead of its cookie file, select
+**User and password** under **RPC authentication:**, then enter them.
+For an Electrum server, enter its address and port in **Address:**, with
+`ssl://` in front for an SSL connection.
+
+</Step>
+
+<Step>
+
+### Check the connection
+
+Select **Check connection**. When Liana shows **Connection checked**, select
+**Next**.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="Automatic install">
+
+Before you start, check that about 30 GB of disk space is free. Bitcoin Core's
+first sync then takes a few days.
+
+<Steps>
+
+<Step>
+
+### Start the installation
+
+Click **Select** under
+**I want Liana to automatically install a Bitcoin node on my device**. Liana
+opens **Start Bitcoin full node**.
+
+</Step>
+
+<Step>
+
+### Wait for Bitcoin Core to start
+
+Liana downloads Bitcoin Core, installs it, and starts it. When Liana shows
+**Started**, select **Next**.
+
+<Video src="/videos/get-started/install-bitcoin-core.mp4" caption="Liana downloads, installs, and starts Bitcoin Core, then shows Started." />
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## Next steps
+
+<Cards>
+  <Card href="/get-started/finish-setup/" title="Finish the setup">
+    Name the wallet, and wait for the first sync.
+  </Card>
+</Cards>

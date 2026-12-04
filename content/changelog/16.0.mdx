@@ -1,0 +1,165 @@
+---
+title: Liana 16.0
+description: Adds four interface languages, makes Taproot the default for new wallets, shows default labels inherited from related items, and moves the encrypted descriptor backup to a BIP 138 file.
+version: '16.0'
+summary: 'Four new languages, Taproot by default, BIP 138 backups'
+date: 2026-11-03
+release: https://github.com/wizardsardine/liana/releases/tag/v16.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/16.0/sardine-languages.webp"
+  alt="The sardine witch flies around a hand-drawn globe, trailing speech bubbles that read Hello, Bonjour, Ciao and Olá."
+  width={1920}
+  height={960}
+  caption="Liana 16.0 speaks French, Italian and Portuguese as well as English."
+  priority
+/>
+
+## Upgrading
+
+16.0 migrates the wallet database, and the migration is one-way. It also saves
+the encrypted descriptor backup in a new format. Liana 15.0 and earlier can open
+neither. Copy your Liana data directory somewhere safe before you install 16.0.
+[Breaking changes](#breaking-changes) has the details.
+
+With Bitcoin Core or an Electrum server, Liana no longer bumps or cancels a
+transaction that does not verifiably spend your coins, as [Fixes](#fixes)
+explains. Liana Connect does not run this check.
+
+New wallets use Taproot by default. An existing wallet keeps its descriptor.
+
+If you build Liana from source, 16.0 needs Rust 1.88, as 15.0 did.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+### The wallet database migrates, and the migration is one-way
+
+- **What changed:** Running 16.0 on an existing installation migrates its
+  database. Once migrated, the database is no longer compatible with previous
+  versions of Liana. Liana 15.0 and earlier cannot open a wallet that 16.0
+  opened or created.
+- **What you need to do:** Copy your Liana data directory somewhere safe before
+  you run 16.0 for the first time. To go back to 15.0, restore that copy.
+
+### The encrypted descriptor backup is a `.bip138` file
+
+- **What changed:** Liana now writes the encrypted descriptor backup as a BIP 138
+  version 1 `.bip138` file instead of a `.bed` file. Liana 15.0 and earlier
+  cannot read it. Reading is unaffected: Liana 16.0 still decrypts the `.bed`
+  files and the base64 text backups that previous versions wrote.
+- **What you need to do:** Nothing for your existing backups, which Liana 16.0
+  still opens. Whoever restores from a new `.bip138` file, an heir for instance,
+  needs Liana 16.0 or later.
+  [Find the descriptor](/guides/recovery/lost-descriptor/) shows how.
+
+## Features
+
+### Liana GUI
+
+- Translated the interface into French, Italian, Brazilian Portuguese and
+  European Portuguese, and added a **Language** picker to **Settings** >
+  **General** and to the launcher. See [Translate Liana](/developers/translate/).
+- Reworked the **Drafts & approvals**, **Transactions**, **Coins/UTXOs**,
+  **Recovery** and **Settings** pages, the **Self-transfer** panel, and the
+  payment and transaction detail panels. The rework adds foldable cards, list
+  entries and label components. It also covers the installer template diagrams,
+  and the coin selection header and divider of the **Send** screen.
+- Added default labels. A coin, transaction or payment with no label of its own
+  now shows the label of a related item. An info tooltip says where it comes
+  from. See [Read a default label](/guides/labels/#read-a-default-label).
+- Added the **Include derivation paths** option to the encrypted descriptor
+  backup. See
+  [What the file still shows](/learn/descriptors/#what-the-file-still-shows).
+- Offered other common derivation paths when a signing device cannot decrypt a
+  backup with the ones Liana uses.
+- Enabled Taproot by default in the installer. **Descriptor type** now offers
+  **Taproot (recommended)** and **Segwit**, where 15.0 offered **P2WSH** and
+  **Taproot** under **Advanced settings**. For a signing device that cannot do
+  Taproot, Liana now says what to do: **This device doesn't support Taproot.
+  Switch to Segwit or use another device.** See
+  [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type).
+- Offered a managed Bitcoin Core upgrade when you open a wallet, and bumped the
+  managed Bitcoin Core to 31.1.
+- Displayed the spend status of PSBTs, with a toggle to hide the confirmed ones.
+- Paged the Liana Connect payment history with a `(block_time, txid)` cursor.
+- Displayed the recovery warnings, including a new one when a recovery
+  transaction sends to an address of the same wallet.
+- Checked the network when you import a descriptor or a backup.
+- Warned against a node you do not control, in the installer and in the node
+  settings: **Only connect to a node you control.**
+
+### Lianad
+
+- Stored and served a default label for transactions.
+- Warned when `createrecovery` recovers to an address of the same wallet.
+- Added the [`checkrbf`](/developers/json-rpc-api/#checkrbf) command, which
+  tells whether `rbfpsbt` can replace a transaction.
+
+### Dependencies
+
+- Bumped async-hwi to 0.0.35.
+- Bumped reqwest to 0.13.
+- Bumped electrum-client to 0.24.2.
+- Bumped rustls-webpki to 0.103.16 and webpki-roots to 1.0.10.
+- Required bip39 2.1, and used a vendored bip329.
+
+### Packaging
+
+- Distributed the macOS application as a `.dmg` instead of a `.zip`. See
+  [Install Liana](/get-started/install/).
+
+## Fixes
+
+### Liana GUI
+
+- Disabled **Bump fee** and **Cancel transaction** for a transaction whose
+  signatures do not match your coins. An Electrum server run by an attacker
+  could report a conflicting transaction as yours. Its replacement would pay the
+  attacker. Liana now shows **This transaction can't be bumped or cancelled.**
+  and asks you to connect to another node. With Liana Connect, both buttons
+  stay available, because its backend does not run the check.
+- Fixed the import of test network backups.
+- Checked the receive addresses that `lianad` returns against the wallet
+  descriptor.
+- Set the descriptor when you import it from a file in the Liana Connect
+  installer, and detected encrypted files.
+- Closed Liana Connect sessions when Liana drops cached credentials and before
+  it prunes the cache, and refreshed cached tokens based on their expiry time.
+- Made a download fail when it stops receiving data.
+- Corrected the Electrum address placeholder in the settings.
+- Hid the edit button in the node settings of a managed Bitcoin Core, and made
+  the node configuration read-only while Liana waits for the ping.
+- Sliced tab titles by characters instead of bytes.
+- Limited the label length in the coin details view.
+- Showed a rescan warning when you import a pasted descriptor.
+- Hid the payment section of a PSBT that has none.
+- Improved navigation without a mouse in the key import flow, and made the select
+  key modal scrollable.
+- Fixed the node selection view, the colors of the imported key tile and badge,
+  the key color in the Expanding multisig template, and the icon of the dismiss
+  button.
+
+### Lianad
+
+- Made [`rbfpsbt`](/developers/json-rpc-api/#rbfpsbt) refuse a transaction that
+  does not verifiably spend coins of the wallet. A stored PSBT must now be fully
+  signed.
+- Encoded the Bitcoin Core wallet RPC path, which fixes wallet paths that
+  contain spaces.
+
+### Liana
+
+- Recomputed the receive and change descriptors on deserialization.
+- Rejected a descriptor where a key can spend alone next to a k-of-N primary
+  path with k greater than 1. Liana 15.0 counted that key as one more key of the
+  multisig.
+
+### Documentation
+
+- Added an AI contribution policy.
+- Added Krux to the list of supported signing devices. See [Krux](/devices/krux/).
+- Replaced the IRC channel references with Discord.

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Krux",
+  "description": "Use Krux with Liana over an SD card.",
+  "pages": ["index", "maix-amigo"]
+}

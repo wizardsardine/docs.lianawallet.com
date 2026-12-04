@@ -1,0 +1,373 @@
+---
+title: Nano X
+description: Set up a Ledger Nano X for Liana, register the descriptor on it, verify an address, and sign with its two buttons.
+icon: DeviceLedgerNano
+---
+
+<DevicePhoto device="ledger" model="nano-x" />
+
+## You will need
+
+- **Setup:** A Nano X that already has its PIN and seed phrase.
+- **Ledger Wallet:** Ledger's desktop program (formerly Ledger Live), to install
+  and update the Bitcoin app. See
+  [Download and install Ledger Wallet](https://support.ledger.com/article/4404389606417-zd).
+- **Cable:** The USB-C to USB-A cable from the box, or another data cable. A
+  charging-only cable powers the Ledger but carries no data. On a computer with
+  only USB-C ports, use a USB-C to USB-C data cable.
+
+## Prepare the Nano X
+
+<Steps>
+
+<Step>
+
+### Install the Bitcoin app
+
+In Ledger Wallet, select the profile icon, then **My Ledger**. Connect and
+unlock the Nano X, then press both buttons on it to allow **My Ledger**. Find
+**Bitcoin** in the **App catalog** and select **Install**. Ledger's
+[Install, uninstall and update apps](https://support.ledger.com/article/4404382258961-zd)
+covers each screen.
+
+</Step>
+
+<Step>
+
+### Update the Bitcoin app
+
+When **My Ledger** offers updates, select **Update all**, then check the
+version against the table on the
+[Ledger page](/devices/ledger/#you-will-need). Versions before 2.1.2 display
+a wrong address for some Liana wallets.
+
+</Step>
+
+<Step>
+
+### Install Bitcoin Test for a test network (optional)
+
+Skip this step on mainnet. On signet, testnet, or regtest, turn on
+**Developer mode** in Ledger Wallet's **Settings** > **Experimental features**,
+then install **Bitcoin Test** from the **App catalog**. The
+[Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains why each
+network needs its own app.
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Steps>
+
+<Step>
+
+### Plug in the Nano X
+
+Connect the Nano X to the computer with the USB cable. If the screen stays
+dark, press the button next to the USB port for about two seconds, until the
+Ledger logo appears.
+
+</Step>
+
+<Step>
+
+### Unlock the Nano X
+
+Enter your PIN.
+
+</Step>
+
+<Step>
+
+### Open the Bitcoin app
+
+Press the right button until **Bitcoin** appears, then press both buttons. The
+Nano X shows **Bitcoin** above **app is ready**. On a test network, open
+**Bitcoin Test** instead, which shows **Bitcoin Testnet**.
+
+<Figure src="/images/devices/ledger/open-bitcoin-app-on-nano-x.webp" alt="Ledger Nano X screen showing the Bitcoin logo, Bitcoin, and app is ready." width={512} height={256} caption="The Bitcoin app is open and waits for Liana." />
+
+</Step>
+
+<Step>
+
+### Quit Ledger Wallet
+
+Quit Ledger Wallet and any other wallet software that can reach the Nano X, as
+the [Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
+
+</Step>
+
+<Step>
+
+### Find the Nano X in Liana
+
+Liana looks for devices every two seconds. In the installer's
+**Select key source** window, it lists the Nano X under **Detected devices**
+as a Ledger with the version of the Bitcoin app, such as `Ledger 2.5.1`.
+Select it to add its key. Liana reads the key without asking you to confirm on
+the Nano X.
+
+In the windows where you register, verify, and sign, Liana lists the Nano X
+under the name of its key, with its type and
+[fingerprint](/learn/glossary/#fingerprint) below, such as `ledger #f5acc2fd`.
+
+</Step>
+
+</Steps>
+
+On every request from Liana, the Nano X uses its buttons the same way:
+
+- **Right button:** Shows the next page.
+- **Left button:** Shows the previous page.
+- **Both buttons, short press:** Approves on the page with a check mark. Rejects
+  on the page with a cross, one page further. No other page offers a reject
+  option.
+
+<Callout type="tip" title="Landed in the Control Center instead of confirming?">
+  Holding both buttons opens the Control Center. Go to **Close** and press both
+  buttons to return, then confirm with a short press.
+</Callout>
+
+## Register the descriptor
+
+[Register](/learn/glossary/#register) the descriptor on every Ledger that holds
+a key of the wallet, including one that holds only a recovery key, as the
+[Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
+
+<Steps>
+
+<Step>
+
+### Open the registration screen
+
+When you create a wallet, Liana shows the **Register descriptor** screen after
+the descriptor backup. When you add an existing wallet from its descriptor, it
+shows the same screen. Later, go to **Settings** > **Wallet** and select
+**Register on device**.
+
+</Step>
+
+<Step>
+
+### Select the Nano X
+
+Connect the Nano X with the Bitcoin app open, then select it in the list.
+Liana shows `Processing, please check your device` while the Nano X displays
+the registration.
+
+<Video src="/videos/devices/ledger/register-descriptor.mp4" caption="Select Register on device, then the Ledger. Liana waits while you check and approve on the Ledger, then marks it Registered." />
+
+</Step>
+
+<Step>
+
+### Check the account on the Nano X
+
+The Nano X opens on **Review account to register**. Press the right button to
+page through it, and check each page against your descriptor:
+
+- **Account name:** `Liana-` followed by the descriptor's checksum, the eight
+  characters after the `#` at the end of the descriptor. Liana shows the
+  descriptor under **Wallet descriptor:** in **Settings** > **Wallet**.
+- **Wallet policy:** The descriptor with each key replaced by `@0`, `@1`, and
+  so on. The number in `older()` is the recovery path's timelock in blocks,
+  such as `older(52596)`. A long policy runs over numbered pages, such as
+  **Wallet policy (1/2)**.
+- **Review co-signer public keys:** A page that opens the list of keys.
+- **Our key** and **Their key:** **Our key** is the Nano X's own key.
+  **Their key** is each other key. Both carry the number the policy uses, such
+  as **Our key@0**. Each starts with its fingerprint, such as
+  `[f5acc2fd/48'/0'/0'/2']`, and runs over three pages.
+
+In some Taproot wallets, a key that Liana adds on purpose and that no one can
+sign with shows as **Dummy key**. With Bitcoin app 2.5.0 or later, some Taproot
+wallets also get pages that describe the spending paths in words, such as
+**Primary spending path** and **Spending path #1**. These pages come between
+**Account name** and **Wallet policy**.
+
+During wallet creation, Liana's **Register descriptor** screen shows the same
+**Descriptor template** and each **Key @0:**, **Key @1:**, and so on.
+
+<Video src="/videos/devices/ledger/register-on-nano-x.mp4" caption="Press the right button through the account name, the wallet policy with its older(52596), and each key, then press both buttons on Register account." />
+
+</Step>
+
+<Step>
+
+### Approve the registration
+
+On **Register account**, press both buttons. The Nano X shows
+`Account registered`. Liana marks the Nano X with a check mark, or with
+`Registered` when you register from **Settings**.
+
+To refuse, press the right button once more to reach **Reject operation**, then
+press both buttons. Liana shows no error. You can select the Nano X again.
+
+</Step>
+
+<Step>
+
+### Finish the installer step
+
+When you create a wallet, tick
+**I have registered the descriptor on my device(s)**, then select **Next**.
+When you add an existing wallet, select **Next**.
+
+</Step>
+
+</Steps>
+
+Register again after the descriptor changes, for example after
+[Change a policy](/guides/add-recovery-path/). The new descriptor has a new
+checksum, so the Nano X sees a new account. Do the same whenever Liana marks the
+Nano X with a warning icon whose tooltip reads
+`The wallet descriptor is not registered on the device.`
+
+## Verify an address
+
+Liana asks the Nano X to display an address of the wallet. You compare the two
+addresses yourself.
+
+<Steps>
+
+<Step>
+
+### Generate the address
+
+In **Receive**, select **Generate address**, enter a label, then select
+**Generate**. For an address already in the list, skip to the next step.
+
+</Step>
+
+<Step>
+
+### Send the address to the Nano X
+
+Select **Verify on signing device**, then select the Nano X in the
+**Verify address** window.
+
+<Video src="/videos/devices/ledger/verify-address.mp4" caption="Generate an address, select Verify on signing device, then the Ledger. Liana asks the Ledger to display the address." />
+
+</Step>
+
+<Step>
+
+### Compare the addresses
+
+The Nano X opens on **Verify bitcoin address**. Press the right button to
+**Address**, then to **Account name**. Check that the address matches the one in
+Liana, and check the account name.
+
+<Callout type="error" title="The two addresses differ?">
+  Do not share either one. Malware on the computer can swap the address Liana
+  shows. Update the Bitcoin app, check that the Nano X shows this wallet's
+  account name, and try again before you receive anything.
+</Callout>
+
+<Figure src="/images/devices/ledger/verify-address-on-nano-x.webp" alt="Ledger Nano X screen titled Address (1/2), showing the first 54 characters of a bc1q address." width={512} height={256} caption="The Nano X splits the address over two pages, starting with Address (1/2). Check that the address matches the one in Liana." />
+
+</Step>
+
+<Step>
+
+### Approve on the Nano X
+
+On **Confirm**, press both buttons. The Nano X shows `Address verified`.
+Share the address only now. To refuse, press the right button once more to
+**Cancel**, then press both buttons.
+
+<Figure src="/images/devices/ledger/confirm-address-on-nano-x.webp" alt="Ledger Nano X screen showing a check mark above Confirm." width={512} height={256} caption="Press both buttons on Confirm once the addresses match." />
+
+</Step>
+
+</Steps>
+
+## Sign a transaction
+
+<Steps>
+
+<Step>
+
+### Open the transaction
+
+Build the transaction in **Send**, as [Send bitcoin](/guides/send/) shows,
+then select **Sign**.
+
+</Step>
+
+<Step>
+
+### Select the Nano X
+
+In the **Select signing device to sign with:** window, select the Nano X.
+Liana closes the window and shows `Processing...` and
+`Please check your device` at the top right.
+
+<Video src="/videos/devices/ledger/sign-transaction.mp4" caption="Select Sign, then the Ledger. Once you approve on the Ledger, Liana marks the transaction To broadcast and lists the Ledger under Signed by." />
+
+</Step>
+
+<Step>
+
+### Check the transaction on the Nano X
+
+The Nano X opens on **Review transaction to send bitcoin**. Press the right
+button to page through:
+
+- **From account:** The account name of the wallet.
+- **Amount** and **To:** Each payment and its address. With several payments,
+  **Transaction output** numbers them. Check the change in Liana, as
+  [Known limitations](/devices/ledger/#known-limitations) explains.
+- **Fees:** The fee this transaction pays.
+
+Compare each payment with the address you meant to pay. When the fee is at
+least 10% of the coins spent, and those coins total more than 100,000 sats, the
+Nano X adds a **High fees warning** page. For a
+[refresh](/learn/glossary/#refresh), where every output returns to the wallet,
+**Amount** reads `0 BTC (self-transfer)` on mainnet.
+
+<Video src="/videos/devices/ledger/sign-on-nano-x.mp4" caption="Press the right button through the account, the amount, the address, and the fee, then press both buttons on Sign transaction." />
+
+</Step>
+
+<Step>
+
+### Sign on the Nano X
+
+On **Sign transaction**, press both buttons. The Nano X shows
+`Transaction signed`. Liana adds the signature to the draft. Its **Signatures**
+count reaches the threshold, such as `2 of 2`, once the path has every signature
+it needs. If the path needs other signatures, sign with the next key.
+
+To refuse, press the right button once more to reach **Reject transaction**,
+then press both buttons.
+
+</Step>
+
+</Steps>
+
+## Sign with a recovery path
+
+The Nano X signs a recovery transaction with the same steps and the same
+pages. What changes:
+
+- **Where you build it:** In **Recovery**, once the timelock of the path has
+  expired, as [Recover in Liana](/guides/recovery/spend-with-recovery-path/)
+  shows.
+- **Which Ledger signs:** The one that holds a key of that recovery path.
+  Liana marks any other key of this wallet with
+  `This signing device is not part of this spending path.` A Ledger that has
+  not registered the descriptor shows a warning icon instead.
+- **Registration:** On a computer where the wallet is new, such as an heir's,
+  register the descriptor on the Nano X at the **Register descriptor** step.
+  [Claim an inheritance](/guides/recovery/inherited-a-wallet/) covers the whole
+  procedure.
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

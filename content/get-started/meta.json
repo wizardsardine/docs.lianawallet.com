@@ -1,0 +1,17 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Get started",
+  "description": "Install Liana and create your first wallet.",
+  "icon": "Rocket",
+  "root": true,
+  "pages": [
+    "index",
+    "install",
+    "verify-your-download",
+    "first-wallet",
+    "back-up",
+    "choose-a-backend",
+    "finish-setup",
+    "receive"
+  ]
+}

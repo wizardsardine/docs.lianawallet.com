@@ -1,0 +1,754 @@
+---
+title: Call the JSON-RPC API
+description: The commands lianad answers over its Unix socket, with their parameters, responses, and errors.
+icon: Webhook
+---
+
+Write one JSON-RPC 2.0 request per line to the socket of a `lianad` that you
+[run on its own](/developers/run-lianad/#you-will-need), and read one JSON object back.
+
+## Find the socket
+
+`lianad` creates a Unix socket named `lianad_rpc` in its data directory, with
+mode `0600` (read and write for its owner only). Connect as the user that runs
+`lianad`.
+
+| Configuration | Socket path |
+| --- | --- |
+| Neither data directory key, on Linux | `~/.liana/<network>/lianad_rpc` |
+| Neither data directory key, on macOS | `~/Library/Application Support/Liana/<network>/lianad_rpc` |
+| `data_directory = "<dir>"` | `<dir>/lianad_rpc` |
+| `data_dir = "<dir>"` | `<dir>/<network>/lianad_rpc` |
+
+`<network>` is the `network` value of `[bitcoin_config]`: `bitcoin`, `testnet`,
+`testnet4`, `signet`, or `regtest`. See
+[Set the data directory](/developers/configuration/#set-the-data-directory).
+
+<Callout type="tip" title="Want to drive a wallet you use in Liana?">
+  Start `lianad` on its `daemon.toml` first, as
+  [Attach Liana to a running lianad](/developers/run-lianad/#attach-liana-to-a-running-lianad)
+  describes.
+</Callout>
+
+## Send a request
+
+A request is a JSON object on one line, ending with `\n`:
+
+- **`jsonrpc`:** Required. Send `"2.0"`.
+- **`id`:** Required. An unsigned integer or a string. `lianad` echoes it back.
+- **`method`:** Required. The command name.
+- **`params`:** Optional. An array, by position, or an object, by name.
+
+```json title="Request"
+{"jsonrpc": "2.0", "id": 1, "method": "getnewaddress", "params": []}
+```
+
+```json title="Response"
+{"jsonrpc":"2.0","result":{"address":"bc1q…","derivation_index":13},"id":1}
+```
+
+The response carries `result` or `error` and ends with no newline. Either read
+until the bytes parse as one JSON object, or shut down your side of the
+connection after the request and read until `lianad` closes it:
+
+```python title="rpc.py"
+import json, os, socket
+
+# On macOS: "~/Library/Application Support/Liana/bitcoin/lianad_rpc"
+SOCKET = os.path.expanduser("~/.liana/bitcoin/lianad_rpc")
+
+def call(method, params=None):
+    request = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.connect(SOCKET)
+        sock.sendall(json.dumps(request).encode() + b"\n")
+        sock.shutdown(socket.SHUT_WR)  # lianad answers, then closes
+        data = b""
+        while chunk := sock.recv(65536):
+            data += chunk
+    response = json.loads(data)
+    if "error" in response:
+        raise RuntimeError(response["error"])
+    return response["result"]
+
+print(call("getinfo")["block_height"])
+```
+
+One connection can carry several requests, which `lianad` answers in order.
+
+<Accordions>
+<Accordion title="lianad does not answer?">
+
+| What happens | Fix |
+| --- | --- |
+| `lianad` closes the connection without an answer, and logs `Error while handling connection` | Follow the list above: one JSON object on one line, with no other field. |
+| No answer comes, and the connection stays open or closes with no error in the log | End the request with `\n`. `lianad` serves 16 connections at once, so close one if 16 others are open. |
+
+</Accordion>
+</Accordions>
+
+### Pass parameters by position or by name
+
+The parameter tables below list parameters in positional order. To leave out
+an optional parameter that comes before one you need, pass an object:
+
+```json
+{"jsonrpc": "2.0", "id": 2, "method": "updatederivationindexes", "params": {"change": 40}}
+```
+
+To skip a parameter, leave it out.
+
+## Read an error
+
+```json title="Error response"
+{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params: Missing 'txid' parameter."},"id":3}
+```
+
+| `code` | When |
+| --- | --- |
+| `-32601` | The method does not exist. The message is `Method not found`. |
+| `-32602` | A parameter is missing or malformed. The message then starts with `Invalid params:`. `lianad` also returns this code when it refuses the command: unknown or spent coin, feerate out of range, address for another network, missing signatures, and every other wallet-level refusal. |
+| `-32603` | `lianad` could not start a rescan. |
+| `1000` | The backend refused to broadcast the transaction. The message carries its reason. |
+
+When the coins cannot pay for a spend, `createspend` and `rbfpsbt` return a
+`result` with a `missing` field, not an error.
+
+## Check and stop lianad
+
+### `getinfo`
+
+No parameters. Returns:
+
+<TypeTable
+  type={{
+    version: { type: 'string', description: 'The lianad version, such as "{{LIANA_VERSION}}".' },
+    network: {
+      type: '"bitcoin" | "testnet" | "testnet4" | "signet" | "regtest"',
+      description: 'The chain of this wallet. Mainnet is "bitcoin".',
+    },
+    block_height: {
+      type: 'integer',
+      description: 'Height of the last block lianad processed. 0 before the first one.',
+    },
+    sync: {
+      type: 'number',
+      description:
+        'Backend sync progress from 0 to 1, with four decimals. With Bitcoin Core, it reads 1 only once Bitcoin Core has every block. Always 1 with an Electrum server.',
+    },
+    descriptors: {
+      type: 'object',
+      description:
+        'Under "main": multi_desc, the wallet descriptor, and receive_desc and change_desc, its two single-path halves.',
+    },
+    rescan_progress: {
+      type: 'number | null',
+      description: 'Progress of the running rescan, from 0 to 1. Null when none runs.',
+    },
+    timestamp: {
+      type: 'integer',
+      description: 'When lianad created its database for this wallet, in UNIX time.',
+    },
+    last_poll_timestamp: {
+      type: 'integer | null',
+      description: 'UNIX time of the last poll of the backend. Null before the first one.',
+    },
+    receive_index: { type: 'integer', description: 'Last derivation index revealed for a receive address.' },
+    change_index: { type: 'integer', description: 'Last derivation index revealed for a change address.' },
+  }}
+/>
+
+```json title="Result"
+{
+  "block_height": 961200,
+  "change_index": 4,
+  "descriptors": {
+    "main": {
+      "change_desc": "wsh(or_d(pk([aabbccdd]xpub68JJ…/1/*),and_v(v:pkh([aabbccdd]xpub68JJ…/1/*),older(10000))))#sqk8au7v",
+      "multi_desc": "wsh(or_d(pk([aabbccdd]xpub68JJ…/<0;1>/*),and_v(v:pkh([aabbccdd]xpub68JJ…/<0;1>/*),older(10000))))#38v445qv",
+      "receive_desc": "wsh(or_d(pk([aabbccdd]xpub68JJ…/0/*),and_v(v:pkh([aabbccdd]xpub68JJ…/0/*),older(10000))))#wx6v3mks"
+    }
+  },
+  "last_poll_timestamp": 1790000000,
+  "network": "bitcoin",
+  "receive_index": 13,
+  "rescan_progress": null,
+  "sync": 1.0,
+  "timestamp": 1767225600,
+  "version": "{{LIANA_VERSION}}"
+}
+```
+
+### `stop`
+
+No parameters. `lianad` answers `{}`, then shuts down.
+
+## Generate and list addresses
+
+### `getnewaddress`
+
+No parameters. Derives the receive address at the next index and moves
+`receive_index` to it, even if the previous address never received anything.
+Returns `address` (string) and `derivation_index` (integer).
+
+### `listrevealedaddresses`
+
+Lists the addresses up to the last revealed index, in descending index order.
+
+<TypeTable
+  type={{
+    is_change: {
+      type: 'boolean',
+      required: true,
+      description: 'True for change addresses, false for receive addresses.',
+    },
+    exclude_used: {
+      type: 'boolean',
+      required: true,
+      description: 'True to leave out every address a coin of the wallet uses, spent or not.',
+    },
+    limit: { type: 'integer', required: true, description: 'Maximum number of addresses.' },
+    start_index: {
+      type: 'integer | null',
+      default: 'receive_index or change_index',
+      description:
+        'Highest index to list. Pass continue_from from the previous page. A value above the last revealed index counts as that index.',
+    },
+  }}
+/>
+
+Returns `continue_from`, the `start_index` of the next page (`null` when no
+index is left), and `addresses`, an array of:
+
+<TypeTable
+  type={{
+    index: { type: 'integer', description: 'Derivation index.' },
+    address: { type: 'string', description: 'The address.' },
+    used_count: {
+      type: 'integer',
+      description: 'How many coins of the wallet use this address, spent or not.',
+    },
+    label: { type: 'string | null', description: 'The address label, if any.' },
+  }}
+/>
+
+### `listaddresses`
+
+Derives receive and change addresses by index, without moving `receive_index`
+or `change_index`.
+
+<TypeTable
+  type={{
+    start_index: { type: 'integer', default: '0', description: 'First index to list.' },
+    count: {
+      type: 'integer',
+      default: 'through the higher of receive_index and change_index',
+      description: 'How many indexes to list.',
+    },
+  }}
+/>
+
+Returns `addresses`, an array of `index` (integer), `receive` (string), and
+`change` (string).
+
+### `updatederivationindexes`
+
+Moves `receive_index`, `change_index`, or both, forward. Pass at least one.
+
+<TypeTable
+  type={{
+    receive: { type: 'integer', description: 'The receive index to reach, below 2,147,483,648.' },
+    change: { type: 'integer', description: 'The change index to reach, below 2,147,483,648.' },
+  }}
+/>
+
+`lianad` ignores an index lower than the current one. It moves each index by at
+most 1,000 per call, and stops there without an error. Returns `receive` and
+`change`, the indexes after the call. Call it again until they reach your
+target.
+
+## List coins
+
+### `listcoins`
+
+Lists the wallet's coins. With both filters, a coin must match both.
+
+<TypeTable
+  type={{
+    statuses: {
+      type: 'string[]',
+      description: 'Keep coins with one of these statuses. Missing, null or empty keeps all.',
+    },
+    outpoints: {
+      type: 'string[]',
+      description: 'Keep these coins, each as "txid:vout". Missing, null or empty keeps all.',
+    },
+  }}
+/>
+
+| Status | The coin |
+| --- | --- |
+| `unconfirmed` | Is not in a block yet, and no transaction spends it. |
+| `confirmed` | Is in a block, and no transaction spends it. |
+| `spending` | Is spent by an unconfirmed transaction. |
+| `spent` | Is spent by a confirmed transaction. |
+
+Returns `coins`, an array of:
+
+<TypeTable
+  type={{
+    outpoint: { type: 'string', description: 'The coin, as "txid:vout".' },
+    amount: { type: 'integer', description: 'Value in sats.' },
+    address: { type: 'string', description: 'The address the coin pays to.' },
+    derivation_index: { type: 'integer', description: 'Derivation index of that address.' },
+    block_height: {
+      type: 'integer | null',
+      description: 'Height of the block that confirmed the coin. Null while unconfirmed.',
+    },
+    spend_info: {
+      type: 'object | null',
+      description:
+        'Null when nothing spends the coin. Otherwise txid, the spending transaction, and height, its block height or null while unconfirmed.',
+    },
+    is_immature: {
+      type: 'boolean',
+      description: 'True for an output of a coinbase transaction that is still immature.',
+    },
+    is_change: {
+      type: 'boolean',
+      description: 'True when the address comes from the change descriptor.',
+    },
+    is_from_self: {
+      type: 'boolean',
+      description:
+        'True when the transaction that created the coin, and every unconfirmed ancestor, spends only coins of this wallet.',
+    },
+    default_label: {
+      type: 'string | object',
+      description:
+        'Liana 16.0 and later. The label the coin shows when it has none of its own. See "Read a default label".',
+    },
+  }}
+/>
+
+### Read a default label
+
+<MinVersion v="16.0" />
+
+`listcoins`, `listconfirmed` and `listtransactions` give each coin and
+transaction a `default_label`. It is the string `"none"`, or an object with one
+key, which says where the label comes from:
+
+- **`payment`:** The label of the transaction's single payment.
+- **`transaction`:** The label of the transaction that created this change.
+- **`address`:** The label of the address that received the payment.
+- **`funding`:** The label shown on the coins this coin was moved from.
+
+A transaction's `default_label` is `"none"` or `address`. The other keys
+appear on coins. For a transaction with a single payment, Liana shows the label
+of that payment, which [`getlabels`](#getlabels) returns.
+
+```json
+{"default_label": {"address": "Salary"}}
+```
+
+The item's own label is not in `default_label`. Ask
+[`getlabels`](#getlabels) for it.
+[Labels](/guides/labels/#read-a-default-label) lists which item gives which
+default.
+
+## Build, sign, and broadcast a spend
+
+`createspend` builds a [PSBT](/learn/psbts/). `lianad` never signs. Sign the
+PSBT with your signing devices, store each signed copy with `updatespend`, then
+call `broadcastspend`.
+
+### `createspend`
+
+Builds a spend PSBT. It does not store it.
+
+<Callout type="error" title="Leave change_address out unless you sweep">
+  `lianad` sends everything left after the destinations and the fee to
+  `change_address`. Without it, the change goes to the wallet's next change
+  address. Pass an address you do not control, and you lose that bitcoin.
+</Callout>
+
+To sweep the wallet to another one, list every coin in `outpoints` and pass
+the destination as `change_address`. `lianad` creates that output only when
+enough is left after the other destinations and the fee. Otherwise it adds the
+remainder to the fee, without an error.
+
+<TypeTable
+  type={{
+    destinations: {
+      type: 'object',
+      required: true,
+      description:
+        'Address to amount in sats, each amount 500 sats or more. Pass {} for a self-send: every coin in outpoints goes to one change output, which restarts their timelocks as Refresh coins describes.',
+    },
+    outpoints: {
+      type: 'string[]',
+      required: true,
+      description:
+        'Coins to spend, as "txid:vout". lianad spends every coin listed. Pass [] to let lianad pick among confirmed coins and unconfirmed coins from the wallet\'s own transactions. A self-send needs at least one coin.',
+    },
+    feerate: {
+      type: 'integer',
+      required: true,
+      description: 'Target feerate, a whole number of sat/vB, 1 or more.',
+    },
+    change_address: {
+      type: 'string',
+      default: "the wallet's next change address",
+      description: 'Where the change goes.',
+    },
+  }}
+/>
+
+Returns `psbt`, the PSBT in base64, and `warnings`, an array of strings. When
+the coins cannot pay for the transaction, it returns `missing` instead: the
+sats still needed.
+
+```json title="Request"
+{"jsonrpc": "2.0", "id": 4, "method": "createspend", "params": {"destinations": {"bc1q…": 150000}, "outpoints": [], "feerate": 5}}
+```
+
+```json title="Result"
+{"psbt": "cHNidP8BA…", "warnings": []}
+```
+
+```json title="Result when the coins fall short"
+{"missing": 42310}
+```
+
+`lianad` refuses:
+
+- An output under 500 sats.
+- A fee over 1 BTC, or a feerate over 1,000 sat/vB.
+- A coin in `outpoints` that is unknown, `spending`, `spent`, or immature.
+- An address for another network.
+
+`lianad` adds a change output only when it is worth its cost, and never under
+500 sats. Otherwise it adds the leftover to the fee. When the leftover is larger
+than the cost of adding a change output, a warning says so. Another warning
+reports extra fee paid for unconfirmed parent transactions.
+
+### `updatespend`
+
+Stores a PSBT. Returns `{}`.
+
+<TypeTable
+  type={{
+    psbt: { type: 'string', required: true, description: 'The PSBT, in base64.' },
+  }}
+/>
+
+For a new transaction, every input must be a coin of the wallet. For a
+transaction `lianad` already stores, it keeps its copy and adds the new
+signatures of each input to it. Store the copy from each signing device, in any
+order.
+
+### `listspendtxs`
+
+Lists the stored PSBTs.
+
+<TypeTable
+  type={{
+    txids: {
+      type: 'string[]',
+      description: 'Keep only these transactions. Leave it out to list all. An empty array is an error.',
+    },
+  }}
+/>
+
+Returns `spend_txs`, an array of:
+
+<TypeTable
+  type={{
+    psbt: { type: 'string', description: 'The PSBT, in base64.' },
+    updated_at: {
+      type: 'integer | null',
+      description:
+        'UNIX time at which lianad first stored this PSBT. Adding signatures does not change it. Null for a PSBT stored before Liana 0.4.',
+    },
+  }}
+/>
+
+### `broadcastspend`
+
+Finalizes a stored PSBT and broadcasts it through the backend. Returns `{}`
+once `lianad` has polled the backend again.
+
+<TypeTable
+  type={{
+    txid: { type: 'string', required: true, description: 'The txid of the stored PSBT.' },
+  }}
+/>
+
+A PSBT without enough signatures fails with `-32602`. A transaction the backend
+refuses fails with `1000`. The PSBT stays stored either way.
+
+### `delspendtx`
+
+Deletes a stored PSBT and the signatures collected on it. It does not touch a
+transaction already broadcast. Returns `{}`, even for an unknown txid.
+
+<TypeTable
+  type={{
+    txid: { type: 'string', required: true, description: 'The txid of the stored PSBT.' },
+  }}
+/>
+
+### `rbfpsbt`
+
+Builds a PSBT that replaces an unconfirmed transaction spending coins of the
+wallet, or a stored PSBT. It does not store it. Returns the same fields as
+[`createspend`](#createspend).
+
+<TypeTable
+  type={{
+    txid: { type: 'string', required: true, description: 'The txid to replace.' },
+    is_cancel: {
+      type: 'boolean',
+      required: true,
+      description: 'True to cancel, false to bump the fee.',
+    },
+    feerate: {
+      type: 'integer',
+      description:
+        'Target feerate in sat/vB. Required for a fee bump, refused for a cancel. A cancel uses the lowest feerate allowed.',
+    },
+  }}
+/>
+
+| `is_cancel` | The replacement |
+| --- | --- |
+| `true` | Keeps at least one input of the original, and pays everything to one change output. |
+| `false` | Keeps every input and every non-change output. Only the change output can differ. |
+
+Both modes can add confirmed coins to pay the higher fee. The lowest feerate
+allowed is the highest feerate among the mempool transactions it replaces,
+rounded down to a whole sat/vB, plus 1 sat/vB. With none in the mempool, it is
+1 sat/vB. A lower `feerate` fails. The message states the minimum. The call also
+fails when the original does not signal
+[replace-by-fee](/learn/glossary/#replace-by-fee).
+
+From Liana 16.0, `lianad` looks for the original among the wallet's
+unconfirmed spends first, then among the stored PSBTs. A stored PSBT must then
+be fully signed. `lianad` also refuses an original that does not verifiably
+spend coins of the wallet. Each input must carry valid signatures that commit
+to the whole transaction (`SIGHASH_ALL`). The call then fails with
+`Refusing to replace a transaction which does not verifiably spend our coins.`
+
+### `checkrbf`
+
+<MinVersion v="16.0" />
+
+Tells whether [`rbfpsbt`](#rbfpsbt) can replace a transaction, without building
+the replacement. It runs the checks of `rbfpsbt` on the original: `lianad` must
+find it, a stored PSBT must be fully signed, and it must verifiably spend coins
+of the wallet. It does not check replace-by-fee signaling, the feerate, or
+whether the coins can pay a higher fee.
+
+<TypeTable
+  type={{
+    txid: { type: 'string', required: true, description: 'The txid to replace.' },
+  }}
+/>
+
+Returns `replaceable`, a boolean, and `reason`, the message of the check that
+failed, or `null` when `rbfpsbt` can replace the transaction.
+
+```json title="Result"
+{"replaceable": true, "reason": null}
+```
+
+## Sweep coins through a recovery path
+
+### `createrecovery`
+
+Builds a PSBT that sends coins through a recovery path to one address. It does
+not store it. Returns `psbt`, the PSBT in base64. From Liana 16.0, it also
+returns `warnings`, an array.
+
+<TypeTable
+  type={{
+    address: { type: 'string', required: true, description: 'Where the coins go.' },
+    feerate: {
+      type: 'integer',
+      required: true,
+      description: 'Target feerate, a whole number of sat/vB, 1 or more.',
+    },
+    timelock: {
+      type: 'integer',
+      default: 'the shortest timelock of the wallet',
+      description:
+        'The block count of the recovery path to use, as in its older(). lianad does not check that a path has this value. A sweep built for a longer timelock also satisfies a path with a shorter one, never the reverse.',
+    },
+    outpoints: {
+      type: 'string[]',
+      description:
+        'Coins to recover, as "txid:vout". Missing or empty takes every confirmed coin the path can spend.',
+    },
+  }}
+/>
+
+A [timelock](/learn/timelocks/) counts from the block of each coin. `lianad`
+counts a coin as recoverable when the next block could include the recovery:
+
+```text
+tip_height + 1 >= coin.block_height + timelock
+```
+
+`tip_height` is the height of the backend's chain tip, which `getinfo` reports
+as `block_height` once the wallet is synced.
+
+With `outpoints`, a coin that is unknown, already spent, or not yet spendable
+through the path fails the whole call. With no coin to spend, the call fails
+with
+`No coin currently spendable through this timelocked recovery path.` When the
+coins cannot pay the fee plus an output of 500 sats or more that is worth its
+cost, the call fails with `-32602`. `createspend` would return `missing`
+instead.
+
+`warnings` holds `to_own_address` when `address` belongs to this wallet
+<MinVersion v="16.0" />. The coins would then stay under the same descriptor,
+with a timelock that restarts for each of them. If you can no longer spend
+with the primary path, send them to an address of another wallet.
+
+## Rescan and read the history
+
+### `startrescan`
+
+Starts a [rescan](/learn/glossary/#rescan) of the blockchain from a date.
+Returns `{}`. Follow it with `rescan_progress` in [`getinfo`](#getinfo).
+
+<TypeTable
+  type={{
+    timestamp: {
+      type: 'integer',
+      required: true,
+      description: 'UNIX time to rescan from, between the genesis block time and the time of the tip.',
+    },
+  }}
+/>
+
+It fails while another rescan runs. With a pruned Bitcoin Core, a date before
+the pruned blocks fails with `-32603` (see
+[what pruning costs you](/learn/backends/#what-pruning-costs-you)). With an
+Electrum server, `lianad` scans the whole history of the wallet's addresses,
+whatever the date.
+
+### `listconfirmed`
+
+Lists the wallet's transactions whose block time falls between two dates.
+
+<TypeTable
+  type={{
+    start: { type: 'integer', required: true, description: 'Lower bound, UNIX time, inclusive.' },
+    end: { type: 'integer', required: true, description: 'Upper bound, UNIX time, inclusive.' },
+    limit: {
+      type: 'integer',
+      required: true,
+      description: 'Maximum number of transactions. lianad keeps the most recent.',
+    },
+  }}
+/>
+
+Returns `transactions`, an array of:
+
+<TypeTable
+  type={{
+    tx: { type: 'string', description: 'The raw transaction, in hex.' },
+    height: { type: 'integer | null', description: 'Block height. Null while unconfirmed.' },
+    time: { type: 'integer | null', description: 'Block time. Null while unconfirmed.' },
+    default_label: {
+      type: 'string | object',
+      description:
+        'Liana 16.0 and later. The label the transaction shows when it has none of its own. See "Read a default label".',
+    },
+  }}
+/>
+
+The order of the array is not guaranteed. Sort it by `time`.
+
+### `listtransactions`
+
+Returns the wallet's transactions with the given txids, in the same
+`transactions` shape as [`listconfirmed`](#listconfirmed). A txid that does not
+touch the wallet is absent from the result.
+
+<TypeTable
+  type={{
+    txids: { type: 'string[]', required: true, description: 'The txids to fetch.' },
+  }}
+/>
+
+## Label addresses, transactions, and coins
+
+A label belongs to an address of the wallet's network, a txid, or an outpoint.
+
+### `updatelabels`
+
+Sets or deletes labels. Returns `{}`.
+
+<TypeTable
+  type={{
+    labels: {
+      type: 'object',
+      required: true,
+      description:
+        'Item to label. A string of 100 bytes or fewer sets or replaces the label. A null value deletes it.',
+    },
+  }}
+/>
+
+After each call, `lianad` computes the
+[default labels](#read-a-default-label) of the whole wallet again
+<MinVersion v="16.0" />.
+
+```json title="Request"
+{"jsonrpc": "2.0", "id": 5, "method": "updatelabels", "params": {"labels": {"bc1q…": "Savings", "4d3c…:0": null}}}
+```
+
+### `getlabels`
+
+Returns `labels`, an object of item to label. An item with no label is absent.
+
+<TypeTable
+  type={{
+    items: {
+      type: 'string[]',
+      required: true,
+      description: 'Addresses, txids, or outpoints.',
+    },
+  }}
+/>
+
+### `getlabelsbip329`
+
+Exports labels in the
+[BIP 329](https://github.com/bitcoin/bips/blob/master/bip-0329.mediawiki)
+format, in the order `lianad` first stored them.
+
+<TypeTable
+  type={{
+    offset: { type: 'integer', required: true, description: 'Number of labels to skip.' },
+    limit: { type: 'integer', required: true, description: 'Maximum number of labels.' },
+  }}
+/>
+
+Returns `labels`, an array of records with `type` (`addr`, `tx`, or `output`),
+`ref`, and `label`. Raise `offset` by `limit` until a page comes back shorter
+than `limit`.
+
+## Next steps
+
+<Cards>
+  <Card href="/developers/liana-cli/" title="Use liana-cli">
+    Send the same commands from a shell.
+  </Card>
+  <Card href="/developers/run-lianad/" title="Run lianad">
+    Start `lianad`, which opens the socket.
+  </Card>
+</Cards>

@@ -1,0 +1,65 @@
+---
+title: Developers
+sidebarTitle: Overview
+description: Build Liana from source, reproduce a release, run the Liana daemon, and drive it over JSON-RPC.
+icon: Terminal
+---
+
+Liana is written in Rust, in the
+[wizardsardine/liana](https://github.com/wizardsardine/liana) repository.
+
+## Build and test Liana
+
+<Cards>
+  <Card href="/developers/build-from-source/" title="Build from source">
+    Compile the binaries from a signed release tag.
+  </Card>
+  <Card href="/developers/reproducible-builds/" title="Reproduce a release">
+    Rebuild a release and check that you get the same bytes.
+  </Card>
+  <Card href="/developers/bootstrappable-builds/" title="Bootstrap a release">
+    Build the compilers that Guix and Nix can build from a seed.
+  </Card>
+  <Card href="/developers/testing/" title="Run the tests">
+    Unit tests, functional tests on regtest, and fuzz targets.
+  </Card>
+</Cards>
+
+## Run it
+
+<Cards>
+  <Card href="/developers/run-lianad/" title="Run lianad">
+    Start `lianad` without a window, and check that it answers.
+  </Card>
+  <Card href="/developers/configuration/" title="Configure lianad">
+    Every key of its configuration file, with defaults.
+  </Card>
+</Cards>
+
+## Drive it from a script
+
+<Cards>
+  <Card href="/developers/liana-cli/" title="Use liana-cli">
+    Send one command from a shell and read the reply.
+  </Card>
+  <Card href="/developers/json-rpc-api/" title="Call the JSON-RPC API">
+    Every command, with parameters, responses and errors.
+  </Card>
+</Cards>
+
+## Contribute
+
+<Cards>
+  <Card href="/developers/contributing/" title="Contribute to Liana">
+    Discuss a change and prepare a pull request.
+  </Card>
+  <Card href="/developers/translate/" title="Translate Liana">
+    Edit the catalogs of the interface text, or add a language.
+  </Card>
+  <Card href="/developers/hardware-wallet-interface/" title="Integrate a signing device">
+    Add a signing device to Liana, test it and submit it.
+  </Card>
+  <Card href="/developers/security/" title="Report a vulnerability">
+    Send an encrypted report to Wizardsardine.
+  </Card>
+</Cards>

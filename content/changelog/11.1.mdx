@@ -1,0 +1,37 @@
+---
+title: Liana 11.1
+description: A patch release for 11.0 that fixes the node settings and how Liana tells whether a wallet uses a Liana-managed Bitcoin Core node.
+version: '11.1'
+summary: 'Node settings and managed-node fixes'
+date: 2025-06-18
+release: https://github.com/wizardsardine/liana/releases/tag/v11.1
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/11.1/sardine-filing-cabinet.webp"
+  alt="The sardine witch swoops up to a filing cabinet and, with her wand, slides a settings card marked with a gear into the drawer marked with a wallet, away from the drawer marked with a network icon."
+  width={1920}
+  height={960}
+  caption="Liana 11.1 saves the node settings to the daemon.toml file of the wallet's own directory."
+  priority
+/>
+
+## Upgrading
+
+11.1 makes two fixes to the 11.0 GUI. It changes neither the descriptor of a
+wallet nor the data directory of 11.0.
+
+If you upgrade from 10.0 or earlier, read [Upgrading](/changelog/11.0/#upgrading)
+on the 11.0 page before you install 11.1.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Fixes
+
+- Fixed the path to `daemon.toml` in the settings. When you saved a change under
+  **Settings** > **Node**, Liana 11.0 looked for the file in the network
+  directory instead of the wallet's own directory.
+- Fixed how Liana tells whether a wallet uses a Liana-managed Bitcoin Core node.
+  The confirmation that Liana shows when you delete a wallet now reads that
+  wallet's own setting first, instead of one setting shared by the whole network.

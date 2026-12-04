@@ -1,0 +1,134 @@
+---
+title: Liana 11.0
+description: Adds multiple wallets in a single Liana instance, coin control for recovery transactions, and SD-card air-gapped use of Coldcard and Krux signing devices.
+version: '11.0'
+summary: 'Multiple wallets, coin control on recovery, SD-card air gaps'
+date: 2025-05-29
+release: https://github.com/wizardsardine/liana/releases/tag/v11.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/11.0/sardine-juggling-wallets.webp"
+  alt="The sardine witch juggles four colorful wallets in a high arc over her hat, each with a coin peeking out, flicking one up with her wand while the last one falls toward her tail."
+  width={1920}
+  height={960}
+  caption="Liana 11.0 lets you install more than one wallet, each with its own alias."
+  priority
+/>
+
+## Upgrading
+
+11.0 changes the internal structure of Liana's data directory. The change is
+one-way. Copy your data directory somewhere safe before you install it.
+[Breaking changes](#breaking-changes) has the details.
+
+11.0 does not change the descriptor of an existing wallet. It changes how Liana
+stores its own files.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+### The data directory changes shape
+
+- **What changed:** 11.0 updates the internal structure of Liana's data
+  directory. Previous versions of Liana no longer work on a wallet that you have
+  opened with 11.0.
+- **What you need to do:** Copy your Liana data directory somewhere safe before
+  you run 11.0 for the first time. To go back to 10.0, restore that copy.
+
+## Features
+
+### Liana GUI
+
+- Added support for installing more than one wallet in a single Liana instance.
+  The launcher lists them by alias. See
+  [Manage several wallets](/guides/multiple-wallets/).
+
+<Figure
+  src="/images/changelog/11.0/multiwallet.webp"
+  alt="Liana's launcher listing two wallets by alias, each with a delete button, above an Add wallet button"
+  width={1012}
+  height={672}
+/>
+
+- Allowed each wallet to set its own local node or Liana Connect configuration.
+- Shared one Liana-managed Bitcoin Core node between the wallets that select that
+  option. New wallets on a managed node authenticate to its RPC with the cookie
+  file rather than a username and password.
+- Added an account selector for each signing device during wallet setup, so
+  that the same device used in two wallets does not reuse an xpub.
+- Added an alias for each wallet.
+- Added coin control to recovery transactions, so you can manage the recipients
+  and how Liana consolidates the coins. Building a recovery transaction now
+  resembles building an ordinary spend. See
+  [Use coin control](/guides/coin-control/).
+- Moved the Recovery panel in the sidebar to sit above Settings.
+- Listed the unused addresses the wallet has already revealed on the Receive
+  panel, under **Previously generated addresses still awaiting deposit**. Liana
+  decides whether an address counts as used from the wallet's current set of
+  coins. You can label these addresses like newly generated ones.
+
+<Figure
+  src="/images/changelog/11.0/unused-addresses.webp"
+  alt="Liana's Receive panel with the Previously generated addresses still awaiting deposit section expanded, showing three labeled addresses"
+  width={1017}
+  height={672}
+/>
+
+- Added import of an xpub from a file, export of the descriptor to a file, and
+  import and export of PSBTs from and to a file. You can therefore use Coldcard
+  and Krux over an SD card alone. See
+  [Sign air-gapped](/guides/air-gapped-signing/).
+
+<Figure
+  src="/images/changelog/11.0/importpubkey.webp"
+  alt="The Set your key modal in the installer, offering a key derived from a mnemonic on this computer, or Enter/import an extended public key"
+  width={968}
+  height={752}
+/>
+
+- Added a **Clear All** button to the step where you define the descriptor, to
+  restart that step after a mistake.
+- Installed Bitcoin Core 29.0 for new Liana-managed nodes.
+- Greyed out, with a message, the signing devices that are not relevant to the
+  wallet or to the spending path a transaction is using.
+- Showed the fee alongside the feerate when drafting a transaction.
+- Added a close icon to the export modal.
+- Promoted some buttons to primary buttons.
+
+### Lianad
+
+- Added an optional parameter to the `createrecovery` RPC command for specifying
+  which coins to include.
+- Added a `listrevealedaddresses` RPC command, which lists the addresses the
+  wallet has revealed and can exclude those already used. See
+  [Call the JSON-RPC API](/developers/json-rpc-api/).
+
+## Fixes
+
+### Lianad
+
+- Made `updatespend` treat the PSBT saved in the database as the base PSBT, and
+  add the signatures from the other PSBT onto it.
+
+### Liana GUI
+
+- Kept better track of the managed `bitcoind` processes, so that Liana stops and
+  starts them as required.
+- Ignored unconfirmed coins when checking which recovery paths are available,
+  because a recovery transaction can only include confirmed coins.
+- Cached coins on starting Liana when the backend is Liana Connect, as Liana
+  already did for a local node. The coins shown on different panels now agree in
+  the first moments after start-up.
+- Used the latest fingerprint aliases on the Send and Recovery panels when you
+  edit them while drafting a transaction.
+- Fixed and clarified the wording on the Recovery panel.
+- Fixed the background color of sliders, such as the installer's timelock
+  slider, which did not show the full bar width.
+
+## Contributors
+
+Thanks to [@thomask7b](https://github.com/thomask7b), who made several
+contributions to this release, following a first contribution in 9.0.

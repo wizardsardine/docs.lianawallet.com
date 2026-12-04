@@ -1,0 +1,8 @@
+The Liana and Wizardsardine names, logotypes, symbols and brand marks in
+public/logos/ and src/app/icon.png are trademarks of Wizardsardine.
+
+They are included so the documentation identifies the product it describes.
+They are not covered by the BSD-3-Clause or CC-BY-SA-4.0 licences of this
+repository, and they may not be used to endorse or promote derived works, or in
+any way that suggests affiliation with Wizardsardine, without its written
+permission.

@@ -1,0 +1,97 @@
+---
+title: Start a recovery
+description: Move the coins of a Liana wallet with a recovery key, in Liana or with Bitcoin Core alone.
+icon: LifeBuoy
+---
+
+To recover, you need the wallet's [descriptor](/learn/glossary/#descriptor) and
+enough keys to sign on one spending path. Answer the questions below. They lead to
+the page that fits the software you can run and the key you hold. For a wallet
+that someone left you, or a missing descriptor, go straight to
+[Pick the page for your situation](#pick-the-page-for-your-situation).
+
+<Decision>
+  <Question title="Can you run Liana, or install it on a computer?">
+    <Answer value="Yes">
+      <Question title="Do you hold your key only as the seed phrase of a signing device?">
+        <Answer value="Yes">
+          Restore the seed phrase on a [signing device](/devices/) that Liana
+          supports, then follow
+          [Recover in Liana](/guides/recovery/spend-with-recovery-path/). As a
+          last resort, sign with the seed phrase on the computer, where malware
+          can read your key.
+          [Handle a missing piece](/guides/recovery/inherited-a-wallet/#handle-a-missing-piece)
+          gives the steps, in Liana for 12 words with no passphrase and in
+          Bitcoin Core for any other seed phrase.
+        </Answer>
+        <Answer value="No">
+          Follow [Recover in Liana](/guides/recovery/spend-with-recovery-path/).
+          Liana builds the transaction, and you sign it with your recovery key.
+        </Answer>
+      </Question>
+    </Answer>
+    <Answer value="No">
+      <Question title="Is your signing device a Coldcard or a Krux that still works?">
+        <Answer value="Yes">
+          Follow [Recover without Liana](/guides/recovery/recover-with-bitcoin-core/).
+          Bitcoin Core builds the transaction, and the device signs it from an
+          SD card.
+        </Answer>
+        <Answer value="No">
+          <Question title="Do you hold the seed phrase of your key?">
+            <Answer value="Yes">
+              <Question title="Do you have a Coldcard or a Krux to restore this seed phrase on?">
+                <Answer value="Yes">
+                  Follow
+                  [Recover without Liana](/guides/recovery/recover-with-bitcoin-core/).
+                  Before you sign,
+                  [Restore the seed phrase on a Coldcard or a Krux](/guides/recovery/recover-with-bitcoin-core/#restore-the-seed-phrase-on-a-coldcard-or-a-krux)
+                  shows how to load your key and the descriptor on the device.
+                </Answer>
+                <Answer value="No">
+                  As a last resort, follow
+                  [Recover without Liana](/guides/recovery/recover-with-bitcoin-core/)
+                  and sign as
+                  [Sign with the seed phrase in Bitcoin Core](/guides/recovery/recover-with-bitcoin-core/#sign-with-the-seed-phrase-in-bitcoin-core)
+                  shows. These steps put your key on the computer. If a
+                  signing device also holds your key, find a computer that
+                  can run Liana instead, then follow
+                  [Recover in Liana](/guides/recovery/spend-with-recovery-path/).
+                </Answer>
+              </Question>
+            </Answer>
+            <Answer value="No">
+              [Recover without Liana](/guides/recovery/recover-with-bitcoin-core/)
+              covers a Coldcard, a Krux and a seed phrase only. To sign with
+              another signing device, find a computer that can run Liana, then
+              follow
+              [Recover in Liana](/guides/recovery/spend-with-recovery-path/).
+            </Answer>
+          </Question>
+        </Answer>
+      </Question>
+    </Answer>
+  </Question>
+</Decision>
+
+## Pick the page for your situation
+
+<Cards>
+  <Card href="/guides/recovery/spend-with-recovery-path/" title="Recover in Liana">
+    You hold a recovery key and can open the wallet in Liana.
+  </Card>
+  <Card href="/guides/recovery/recover-with-bitcoin-core/" title="Recover without Liana">
+    Liana cannot run or sign, but you hold the descriptor and a Coldcard, a Krux or the seed phrase.
+  </Card>
+  <Card href="/guides/recovery/inherited-a-wallet/" title="Claim an inheritance">
+    Someone left you a key and you have never used Liana.
+  </Card>
+  <Card href="/guides/recovery/lost-descriptor/" title="Find the descriptor">
+    You hold a key, but no copy of the descriptor.
+  </Card>
+</Cards>
+
+<Callout type="tip" title="Rehearse the recovery before you need it">
+  Recover a test wallet once on [signet](/guides/recovery/signet/), where coins have
+  no value.
+</Callout>

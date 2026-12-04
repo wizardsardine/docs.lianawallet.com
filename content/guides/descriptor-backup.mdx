@@ -1,0 +1,123 @@
+---
+title: Store the descriptor
+description: Pick the private places that hold your encrypted descriptor backup.
+icon: FolderLock
+---
+
+## You will need
+
+- **The encrypted descriptor backup:** The `liana.bip138` file, which holds
+  your wallet's [descriptor](/learn/glossary/#descriptor). To save it again, go
+  to **Settings** > **Wallet** and select **Back up encrypted descriptor**.
+- **A key of the wallet:** One of its signing devices, or the xpub of one of
+  its keys, to check that a copy opens.
+
+## Keep the file in private places
+
+Back up the descriptor only as the encrypted `liana.bip138` file.
+Wizardsardine does not recommend keeping the plain-text descriptor as a backup,
+for privacy. Keep the file in as many private places as you like, so that you
+never lose the last copy. Whoever can open a place learns that you own a
+Bitcoin wallet, so choose places where that is fine with you, as
+[A copy tells its reader that you own a Bitcoin wallet](/learn/descriptors/#a-copy-tells-its-reader-that-you-own-a-bitcoin-wallet)
+explains.
+
+<Figure src="/images/guides/descriptor-backup/copies-in-private-places.webp" alt="Copies of the encrypted descriptor backup liana.bip138 sit today in cloud storage, in an email to yourself, in a password manager, on a USB drive, with your heir, with a relative you trust and with a notary or lawyer, plus an optional paper copy. By recovery day the email account has closed, the USB drive has failed and the paper has worn out, but the other copies remain, so you still have the descriptor." width={1920} height={1000} caption="Each private place adds a copy. If some places fail, the copies left in the others still hold your descriptor." />
+
+Keep the `liana.bip138` file in digital places like these:
+
+- In your cloud storage, such as Google Drive, iCloud Drive, Dropbox,
+  OneDrive, or Proton Drive, in a folder you share only with people you choose.
+- In an email to yourself, with the file attached.
+- In a password manager that stores files, such as KeePassXC or Bitwarden.
+- In a note to yourself in a messaging app, such as Note to Self in Signal.
+- On a USB drive, a microSD card, an external disk, or another computer of
+  yours.
+- On a home server or a NAS that you run.
+
+Keep a copy on a USB drive or a microSD card in places like these too:
+
+- With your heir, in a sealed tamper-evident envelope.
+- With a relative you trust, in the same kind of envelope.
+- With your notary or lawyer, alongside your will.
+- With your own seed phrase backups.
+- In a safe deposit box, if you already keep one.
+
+Seal the envelopes rather than opening them to check. A tamper-evident seal
+shows at a glance whether someone opened one.
+
+You can add a paper copy of the encrypted descriptor backup to the copies
+above. But paper wears out over time. The same redundancy is also harder to
+get with paper than with digital copies. So Wizardsardine recommends never
+keeping only paper copies of the encrypted descriptor backup, unlike a seed
+phrase, which you keep on paper or metal.
+
+<Callout type="error" title="Redundancy comes first">
+  The biggest risk is having no copy left on the day you need one to recover
+  the wallet, not a leaked copy. Do not hesitate to make many copies of the
+  encrypted descriptor backup. The places above add up, so use several of them
+  instead of choosing one.
+</Callout>
+
+## Keep the file out of public places
+
+Do not publish the file on purpose, least of all where it can be tied to your
+name, such as a social network. If you share a cloud copy, share it with the
+people you choose, never with anyone who has the link. If a copy ends up where
+you did not mean it to, follow
+[A leaked copy is not an emergency](/learn/descriptors/#a-leaked-copy-is-not-an-emergency).
+
+## Check that a copy opens
+
+A copy that Liana cannot open does not restore the wallet. Check a copy each
+time you save a new encrypted descriptor backup.
+
+<Steps>
+
+<Step>
+
+### Open the copy in Liana
+
+If the wallet is open, select the plus icon at the end of the tab bar to reach
+the launcher. If the launcher shows another network, select the network of the
+wallet in the list at the top right. Then follow
+[Decrypt an encrypted backup](/guides/recovery/lost-descriptor/#decrypt-an-encrypted-backup)
+with the copy. On **Choose backend**, click **Select** under
+**Use your own node**, even for a wallet on Liana Connect. Liana then stays on
+**Import the wallet** once the file opens.
+
+</Step>
+
+<Step>
+
+### Check that Liana imported the file
+
+Liana shows `Backup successfully imported!` on **Import the wallet**. If Liana
+cannot open the copy with any key of the wallet, replace it with a new one,
+saved as [You will need](#you-will-need) describes.
+
+<Figure src="/images/guides/change-backend/import-the-wallet.webp" alt="Liana's Import the wallet screen with a check mark on Import a backup and the line Backup successfully imported!, below Previous at the top left." width={1920} height={1171} caption="The check mark and Backup successfully imported! show that Liana opened the copy." />
+
+</Step>
+
+<Step>
+
+### Leave without adding the wallet
+
+Select **Previous** until you are back on the launcher. Liana adds a wallet
+only at the last step of the setup.
+
+</Step>
+
+</Steps>
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/inheritance/" title="Set up inheritance">
+    Prepare what your heir needs to use the recovery path.
+  </Card>
+  <Card href="/guides/recovery/lost-descriptor/" title="Find the descriptor">
+    Look for a copy of a descriptor you lost.
+  </Card>
+</Cards>

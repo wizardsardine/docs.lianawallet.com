@@ -1,0 +1,71 @@
+---
+title: Liana 1.0
+description: The first non-beta release, with the interface rebuilt around payments, coin refreshing and a single-screen spend flow.
+version: '1.0'
+summary: 'The first release out of beta'
+date: 2023-05-12
+release: https://github.com/wizardsardine/liana/releases/tag/v1.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/1.0/sardine-eggshell.webp"
+  alt="The sardine witch bursts out of a cracked egg marked beta, her wand raised high, as two pieces of its top fly off."
+  width={1920}
+  height={960}
+  caption="Liana 1.0 is the first release out of beta, with an entirely overhauled interface."
+  priority
+/>
+
+## Upgrading
+
+The upstream release notes record no breaking change for this release. The work
+went into the interface, which Wizardsardine overhauled entirely.
+
+From this release on, the macOS binaries are codesigned and notarized, which is
+what Apple requires for a Mac application to run without extra steps. That
+specific binary cannot be reproduced from source.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana
+
+- Allowed `createspend` to be called without a destination, in which case it
+  creates a send-to-self transaction containing a single change output.
+
+### Liana GUI
+
+- Rebuilt the layout and the color scheme, and renamed the "draft transactions"
+  menu to **PSBTs**.
+- Replaced the list of transactions on the home page with a list of payments.
+- Contained the spend transaction creation process in a single screen, where
+  leaving the recipient empty creates a send-to-self transaction.
+- Showed an approximation of the remaining time before the first recovery path
+  becomes available on the home page.
+- Added a button on the home page to refresh all coins whose recovery path is
+  available, or close to it, when there are any.
+- Added a button on each entry in the coins list to refresh that coin, which
+  creates a send-to-self transaction to restart the timelock.
+- Allowed generating several receive addresses in a row.
+- Displayed the alias of signing devices, where one is set, in the final installer
+  step.
+
+## Fixes
+
+### Liana GUI
+
+- Displayed send-to-self transactions as such, instead of giving them a value of
+  `0.00000BTC`.
+- Stopped the installer presenting a descriptor registration step when no signing
+  device is used.
+- Improved wording throughout.
+- Changed the timelock slider in the installer to a step of 144 blocks (about one
+  day) instead of 1.
+
+## Contributors
+
+Thanks to @jp1ac4 for the bug fixes and features contributed throughout this
+release, among them the installer skipping the descriptor registration step
+when no signing device is used.

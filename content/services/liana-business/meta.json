@@ -1,0 +1,8 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Liana Business",
+  "description": "Liana for organizations, set up with Wizardsardine.",
+  "icon": "BrandLianaBusiness",
+  "defaultOpen": true,
+  "pages": ["index", "add-your-key", "faq"]
+}

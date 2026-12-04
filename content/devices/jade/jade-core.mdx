@@ -1,0 +1,369 @@
+---
+title: Jade Core
+description: Set up a Blockstream Jade Core, connect it to Liana with its USB-C cable, register the descriptor, and sign.
+icon: DeviceJadeCore
+---
+
+<DevicePhoto device="jade" model="jade-core" />
+
+## You will need
+
+- **Firmware:** Every Jade Core is above the floor on the
+  [Blockstream Jade page](/devices/jade/#you-will-need), because Jade
+  firmware 1.0.39 is the first release that runs on a Jade Core.
+- **Liana 9.0 or later:** That release added the Jade Plus's USB identifiers,
+  which the Jade Core's firmware also uses.
+  <MinVersion v="9.0" />
+- **Cable:** The USB-C to USB-C cable from the box. If your computer has only
+  USB-A ports, use a USB-A to USB-C cable that carries data.
+- **Internet:** The computer needs it for each unlock, as the
+  [Blockstream Jade page](/devices/jade/#what-is-specific-to-blockstream-jade)
+  explains.
+- **Wallet type:** A SegWit (P2WSH) wallet. Liana defaults to Taproot (P2TR),
+  so select **Segwit** under **Descriptor type** when you create it.
+
+## Prepare the Jade Core
+
+You move through the screens of the Jade Core with its buttons:
+
+- **Move:** Press the left or right button to move the highlight.
+- **Select:** Press the Select button, or the left and right buttons at once,
+  to activate the highlighted item.
+
+The title bar holds four action icons: a back arrow, a next arrow, an X, and a
+tick.
+
+<Steps>
+
+<Step>
+
+### Update the firmware
+
+Update the firmware before you set up the Jade Core, as Blockstream recommends.
+Use the Blockstream app, or Blockstream's
+[web upgrader](https://jadefw.blockstream.com/upgrade/fwupgrade.html) in a
+browser that supports WebSerial, such as Chrome. Liana does not update the Jade
+Core.
+
+</Step>
+
+<Step>
+
+### Create or restore the key on the Jade Core
+
+Plug the Jade Core into the computer. It has no battery, so the cable turns it
+on. Select **Set Up Jade**, then create a new wallet or restore one from its
+seed phrase. Write the seed phrase down and keep it offline.
+
+<Figure src="/images/devices/jade/setup-method-jade-core.webp" alt="The Jade Core's Setup Method screen, with Create New Wallet highlighted above Restore Wallet." width={640} height={340} caption="After Set Up Jade and Begin Setup, the Setup Method screen offers Create New Wallet and Restore Wallet." />
+
+</Step>
+
+<Step>
+
+### Select USB
+
+On **Select Connection**, select **USB**. The Jade Core then waits for an app
+to connect over its cable.
+
+<Figure src="/images/devices/jade/select-connection-usb-jade-core.webp" alt="The Jade Core's Select Connection menu, with USB highlighted above Bluetooth." width={640} height={340} caption="On Select Connection, select USB. Liana talks to the Jade Core over USB only." />
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Steps>
+
+<Step>
+
+### Open the wallet on its network
+
+Open the Liana wallet, or start the installer, on the network the Jade Core
+must serve: mainnet for real bitcoin, signet for tests. Before the first
+unlock, read
+[Network locked after the PIN](/devices/jade/#what-is-specific-to-blockstream-jade).
+
+</Step>
+
+<Step>
+
+### Plug in the Jade Core
+
+Connect the Jade Core to the computer with its cable. Liana lists it as
+`Locked` and asks the Jade Core to unlock. Keep it plugged in until you
+finish, because it turns off as soon as you unplug it.
+
+</Step>
+
+<Step>
+
+### Enter the PIN on the Jade Core
+
+The first time, set a PIN under **Enter New PIN**. After that, enter it under
+**Unlock Jade**. Liana relays the check to the PIN server.
+
+<Figure src="/images/devices/jade/unlock-jade-pin-jade-core.webp" alt="The Jade Core's Unlock Jade screen, with two digits entered as asterisks and the third digit highlighted." width={640} height={340} caption="Press the left or right button to change the highlighted digit, then press the Select button to enter it. Each digit you enter turns into an asterisk." />
+
+</Step>
+
+<Step>
+
+### Check the fingerprint
+
+Compare the fingerprint Liana lists for the Jade Core with the one in the
+bottom-right corner of its home screen. The Jade Core shows it in capital
+letters.
+
+<Figure src="/images/devices/jade/jade-home-fingerprint-jade-core.webp" alt="The Jade Core's home screen, Active, with the fingerprint 73C5DA0A in the bottom-right corner." width={640} height={340} caption="Once unlocked, the Jade Core shows its fingerprint in the bottom-right corner. Liana lists the same one in lowercase." />
+
+</Step>
+
+</Steps>
+
+## Register the descriptor
+
+Liana signs with the Jade Core only once it holds the wallet's descriptor. The
+Jade Core also shows an address only for a descriptor it holds. In the
+installer, the **Register descriptor** step comes up when the wallet has a key
+from a signing device. For an existing wallet, go to **Settings** > **Wallet**
+and select **Register on device**.
+
+Register the descriptor on each signing device of the wallet, recovery keys
+included.
+
+<Steps>
+
+<Step>
+
+### Select the Jade Core
+
+Connect and unlock the Jade Core, then select it in Liana's list of devices.
+
+</Step>
+
+<Step>
+
+### Read the wallet name
+
+The Jade Core opens **Register Descriptor** with a wallet name such as
+`Liana-x6u6lmej`. The
+[Blockstream Jade page](/devices/jade/#what-is-specific-to-blockstream-jade) says
+where the name comes from.
+
+To refuse the registration, select the X on the first **Register Descriptor**
+screen.
+
+</Step>
+
+<Step>
+
+### Read the policy
+
+The next arrow skips the policy, so select the **Script** row. The **Script**
+screen shows the policy, with `@0`, `@1` in place of the keys. The installer
+shows the same template above the list of devices. Select the back arrow to
+return. A longer policy spans several **Script** screens. On the last one,
+select the tick to return.
+
+</Step>
+
+<Step>
+
+### Read each key
+
+Back on **Register Descriptor**, select the next arrow. One **Signer** screen
+per key shows its fingerprint, derivation, xpub, and path. A highlighted row
+scrolls its full value. The Jade Core marks its own key with an asterisk, as
+in **Signer 1/2 \***. Select the next arrow on each one.
+
+</Step>
+
+<Step>
+
+### Confirm on the last screen
+
+The last **Register Descriptor** screen highlights the back arrow first.
+Select the tick. In the installer, Liana marks the Jade Core with a check
+mark. Tick **I have registered the descriptor on my device(s)** and select
+**Next**. Under **Settings**, the **Select device:** window stays as it was.
+To see `Registered` next to the Jade Core, select outside the window to close
+it, then select **Register on device** again.
+
+</Step>
+
+</Steps>
+
+<Video src="/videos/devices/jade/register-descriptor-on-jade-core.mp4" caption="Read the name, open the Script row, read each Signer screen, then select the tick on the last Register Descriptor screen." />
+
+A new descriptor, after you add a path or change a key, needs a new
+registration on every device.
+
+## Verify an address
+
+Check each new address on the Jade Core before you share it.
+
+<Steps>
+
+<Step>
+
+### Generate an address
+
+In **Receive**, select **Generate address**.
+
+</Step>
+
+<Step>
+
+### Send it to the Jade Core
+
+Connect and unlock the Jade Core. Select **Verify on signing device**, then
+select the Jade Core in the **Verify address** window.
+
+</Step>
+
+<Step>
+
+### Compare and confirm on the Jade Core
+
+**Verify Address** shows the whole address on one screen, in groups of four
+characters. Check that the address matches the one in Liana. The Jade Core
+highlights the back arrow first, which rejects the address. If they match,
+select the tick.
+
+If the two addresses differ, reject the address on the Jade Core and do not use
+it.
+
+<Figure src="/images/devices/jade/verify-address-on-jade-core.webp" alt="The Jade Core's Verify Address screen, with a bc1q address in groups of four characters and the back arrow highlighted." width={640} height={340} caption="The Jade Core shows the whole address in groups of four characters. Check that the address matches the one in Liana, then select the tick." />
+
+</Step>
+
+</Steps>
+
+## Sign a transaction
+
+<Steps>
+
+<Step>
+
+### Build the transaction
+
+Build it in **Send**, as [Send bitcoin](/guides/send/) describes.
+
+</Step>
+
+<Step>
+
+### Select the Jade Core to sign
+
+Connect and unlock the Jade Core. Select **Sign**, then select the Jade Core
+under **Select signing device to sign with:**.
+
+</Step>
+
+<Step>
+
+### Check each output on the Jade Core
+
+The Jade Core shows one **Output** screen per recipient, such as **Output 1/1**,
+with the address after **To:** and the amount in BTC. It skips the change output
+it recognizes from the registered descriptor. Compare each address and amount
+with the payment you intended, then select the next arrow.
+
+To refuse, select the X on any **Output** screen or on **Send Transaction**.
+
+</Step>
+
+<Step>
+
+### Check the fee and confirm
+
+The last screen, **Send Transaction**, shows the fee. Select the tick. Liana
+adds the signature to the draft. Its **Signatures** count reaches the threshold,
+such as `2 of 2`, once the path has every signature it needs.
+
+<Video src="/videos/devices/jade/sign-on-jade-core.mp4" caption="The Jade Core shows each recipient on an Output screen, skips the change, then shows the fee on Send Transaction." />
+
+</Step>
+
+</Steps>
+
+If the path needs more signatures, sign with the other keys, then broadcast as
+[Send bitcoin](/guides/send/) describes.
+
+## Sign with a recovery path
+
+Build the transaction from **Recovery** instead of **Send**, as
+[Recover in Liana](/guides/recovery/spend-with-recovery-path/) describes. Then
+sign it the same way. Liana offers the Jade Core only if it holds a key of that
+path. The Jade Core shows the outputs and the fee, not the timelock.
+
+## Rehearse on signet with a temporary signer (optional)
+
+A Jade Core locked to mainnet can still sign for a signet wallet as a
+**Temporary Signer**. The
+[Blockstream Jade page](/devices/jade/#what-is-specific-to-blockstream-jade)
+says what the Jade Core keeps of it.
+
+<Steps>
+
+<Step>
+
+### Open Temporary Signer
+
+With the Jade Core plugged in, and before you unlock it with its PIN, go to
+**Options** > **Temporary Signer** and confirm.
+
+<Figure src="/images/devices/jade/options-temporary-signer-jade-core.webp" alt="The Jade Core's Options menu, with Temporary Signer highlighted under BIP39 Passphrase and Device." width={640} height={340} caption="Before you unlock the Jade Core, Options ends with Temporary Signer. Select it, then Continue." />
+
+</Step>
+
+<Step>
+
+### Enter the seed phrase to test with
+
+Enter the seed phrase of the key your signet wallet uses.
+
+<Figure src="/images/devices/jade/temporary-signer-insert-word-jade-core.webp" alt="The Jade Core's Insert word 1 screen, a keyboard of the letters A to Z with a backspace key." width={640} height={340} caption="After you select 12 Words or 24 Words, the Jade Core asks for each word on its own screen, starting with Insert word 1." />
+
+</Step>
+
+<Step>
+
+### Select USB
+
+On **Select Connection**, select **USB**.
+
+<Figure src="/images/devices/jade/select-connection-usb-jade-core.webp" alt="The Jade Core's Select Connection menu after a temporary signer login, with USB highlighted above Bluetooth." width={640} height={340} caption="After a temporary signer login, the Jade Core lists the same two connections. Select USB." />
+
+</Step>
+
+<Step>
+
+### Open the signet wallet
+
+Open the signet wallet in Liana, without unplugging the Jade Core. Liana lists
+it as soon as it connects.
+
+</Step>
+
+<Step>
+
+### Register the signet descriptor
+
+Register the descriptor of the signet wallet on the Jade Core, as in
+[Register the descriptor](#register-the-descriptor). Until the Jade Core holds
+it, Liana shows
+`The wallet descriptor is not registered on the device.` and does not let you
+select the Jade Core to sign.
+
+</Step>
+
+</Steps>
+
+<Cards>
+  <Card href="/devices/jade/" title="Blockstream Jade">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

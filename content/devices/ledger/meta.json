@@ -1,0 +1,6 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Ledger",
+  "description": "Use a Ledger with Liana.",
+  "pages": ["index", "nano-s-plus", "nano-x", "stax", "flex", "nano-gen5"]
+}

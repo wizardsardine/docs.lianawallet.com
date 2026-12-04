@@ -1,0 +1,212 @@
+---
+title: Recover in Liana
+description: Sign with a recovery key and send the coins whose timelock has expired to a wallet you control.
+icon: KeyRound
+---
+
+## You will need
+
+- **The wallet, open in Liana:** On a computer that does not have it yet, add
+  it from its descriptor first, as
+  [Claim an inheritance](/guides/recovery/inherited-a-wallet/) shows.
+- **A key of the recovery path:** The signing device that holds it, with its
+  PIN. The page of your device in [Signing devices](/devices/) covers its
+  setup. With only the seed phrase of a signing device, see
+  [Handle a missing piece](/guides/recovery/inherited-a-wallet/#handle-a-missing-piece).
+- **A destination address:** An address of another wallet you control, checked
+  on that wallet's signing device.
+
+## Build the recovery transaction
+
+<Steps>
+
+<Step>
+
+### Open Recovery
+
+Select **Recovery** in the sidebar. Liana lists each recovery path that can
+spend at least one coin now. For each one, it shows the signatures the path
+needs, the keys that can give them, and how many coins it can recover, with
+their total.
+
+<Figure src="/images/guides/recovery/spend-with-recovery-path/recovery-path-available.webp" alt="Liana's Recovery page listing one available recovery path, 1 signature from Heir key, which can recover 3 coins totalling 1.45 BTC, with an unticked checkbox and an inactive Next button." width={1920} height={1171} caption="Recovery lists each path that can spend now. Tick the one that lists your key." />
+
+If Liana shows `No recovery path is currently available.`, no coin has reached
+the end of its timelock yet. See
+[Check when your key can spend](/guides/recovery/inherited-a-wallet/#check-when-your-key-can-spend).
+
+</Step>
+
+<Step>
+
+### Tick your recovery path
+
+Tick the path that lists your key, then select **Next**. Liana shows a key by
+its alias, or by its fingerprint when it has none. If you hold the keys of
+several paths, tick the one that can recover the most coins.
+
+<Video src="/videos/guides/recovery/spend-with-recovery-path/tick-recovery-path.mp4" caption="Tick the recovery path that lists your key, then select Next. Liana ticks every coin that the path can spend." />
+
+</Step>
+
+<Step>
+
+### Enter the destination address
+
+Paste the address into **Address**.
+
+<Callout type="error" title="Check the address before you continue">
+  Liana sends every coin of the transaction to this one address. A mistyped
+  address, or one that malware swapped on your computer, loses all of them.
+  Check that it matches the address on the receiving wallet's signing device.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Describe the transaction
+
+Enter a label in **Payment label**, for example `Recovery to new wallet`.
+
+</Step>
+
+<Step>
+
+### Set the feerate
+
+Enter a [feerate](/learn/glossary/#feerate) in **Feerate:**, in sats/vbyte.
+Look up the current rates on a mempool explorer, for example
+[mempool.space](https://mempool.space/) or your own self-hosted instance.
+
+Liana then shows the fee and fills in **Amount (BTC)** with the total of the
+coins minus the fee.
+
+<Callout type="tip" title="Using Liana Connect?">
+  With **Fiat price:** turned on in **Settings** > **General**, Liana selects
+  **Smart select**. It replaces the field with the **Low** and **High**
+  presets, plus **Medium** when Liana Connect provides one. Select **Manual** to
+  enter your own feerate.
+</Callout>
+
+<Video src="/videos/guides/recovery/spend-with-recovery-path/fill-recovery-form.mp4" caption="Enter the destination address, a description, and a feerate. Liana fills in the amount, which is the total of the coins minus the fee." />
+
+</Step>
+
+<Step>
+
+### Review the coins
+
+Under **Coins selection**, Liana lists and ticks every coin that this path can
+spend now. To leave a coin in the wallet, untick it. The same path can spend it
+later.
+
+</Step>
+
+<Step>
+
+### Select Next
+
+Select **Next** to build the transaction. If it stays inactive, fix what the
+message under it names.
+
+<Figure src="/images/guides/recovery/spend-with-recovery-path/next-inactive.webp" alt="The bottom of the Recovery form with an address, the payment label Recovery to new wallet, an empty Amount (BTC), an empty Feerate field, three ticked coins under Coins selection, and an inactive Next button above the line A recipient amount is missing or invalid." width={1920} height={1171} caption="With no feerate, Liana cannot fill in the amount, so Next stays inactive and the line under it says what is missing." />
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="Next stays inactive?">
+
+| Message | Fix |
+| --- | --- |
+| `A recipient address is missing or invalid` | Paste the address again. Check that it is for this network. |
+| `Payment description is missing or invalid` | Enter a **Payment label**. Keep it to 80 bytes. |
+| `A recipient amount is missing or invalid` | Enter a feerate in **Feerate:**, and tick at least one coin under **Coins selection**. Liana then fills in the amount. |
+
+</Accordion>
+</Accordions>
+
+## Sign and broadcast the transaction
+
+<Steps>
+
+<Step>
+
+### Check the transaction
+
+Read the amount and the **Miner fee:** at the top of the draft. Select
+**1 payment** to show the destination address, and check that it matches the
+one you entered.
+
+<Figure src="/images/guides/recovery/spend-with-recovery-path/draft-before-signing.webp" alt="The unsigned recovery draft of 1.44997290 BTC with a miner fee of 2,710 sats at about 10 sats/vbyte, the Signatures 0 of 1 card that requires 1 more signature from Heir key, 3 coins spent, and the 1 payment row open on the label Recovery to new wallet and its address." width={1920} height={1171} caption="Read the miner fee, then check that the address under 1 payment matches the one you entered." />
+
+</Step>
+
+<Step>
+
+### Sign with the recovery key
+
+Connect and unlock the signing device, then select **Sign**. Liana opens the
+**Select signing device to sign with:** window. Select the device. Check the
+address and the amount on its screen, then confirm on the device. If Liana does
+not let you select the device, see the accordion under these steps.
+
+To sign with the wallet's hot signer
+([not recommended for a wallet that holds real bitcoin](/devices/hot-key/#before-you-start))
+instead, select it in the same list, then select outside the window to close
+it.
+
+</Step>
+
+<Step>
+
+### Add the other signatures
+
+If the **Signatures** count is below its threshold, such as `1 of 2`, select
+**Sign** again with each of the other keys. To sign away from this computer,
+follow [Sign air-gapped](/guides/air-gapped-signing/).
+
+</Step>
+
+<Step>
+
+### Broadcast the transaction
+
+When the **Signatures** count reaches its threshold, select **Broadcast**, then
+select **Broadcast** in the **Broadcast the transaction** window. Liana shows
+`Transaction is broadcast`.
+
+<Video src="/videos/guides/recovery/spend-with-recovery-path/sign-and-broadcast.mp4" caption="In this example, I select the recovery key, Heir key, in the signing window and confirm on the Specter DIY. Once the draft turns to To broadcast, I select Broadcast twice. Liana shows Transaction is broadcast." />
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="Liana does not let you select your device?">
+
+- `This signing device is not part of this spending path.`: The device holds no
+  key of the path you ticked. Connect a signing device that holds a key of
+  this path.
+- A warning icon whose tooltip starts with
+  `The wallet descriptor is not registered on the device.`: Register the
+  descriptor on it first. Go to **Settings** > **Wallet**, select
+  **Register on device**, select the device, and confirm on it. Then open
+  **Recovery** and build the transaction again, or open it from
+  **Drafts & approvals** if it already has a signature.
+
+</Accordion>
+</Accordions>
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/recovery/recover-with-bitcoin-core/" title="Recover without Liana">
+    Sweep or sign with Bitcoin Core when Liana cannot run or sign.
+  </Card>
+  <Card href="/guides/recovery/lost-descriptor/" title="Find the descriptor">
+    Search every place where a copy of the descriptor can be.
+  </Card>
+</Cards>

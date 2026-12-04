@@ -1,0 +1,62 @@
+---
+title: Ledger
+sidebarTitle: Overview
+description: Which Ledger models work with Liana, what they need, and what is specific to a Ledger in a Liana wallet.
+icon: BrandLedger
+---
+
+## You will need
+
+<DeviceFirmware device="ledger" />
+
+<DeviceModels device="ledger" />
+
+## What is specific to Ledger
+
+- **The Bitcoin app sets the floor:** The versions above are those of the
+  Bitcoin app, not of the Ledger's firmware. A Taproot (P2TR) wallet needs a
+  newer app than a SegWit (P2WSH) wallet. Update the app from **My Ledger** in
+  Ledger Wallet (formerly Ledger Live).
+- **One app per network:** The Bitcoin app signs on mainnet only, and
+  **Bitcoin Test** on the test networks only. On signet, testnet, or regtest,
+  install and open **Bitcoin Test** instead.
+- **Ledger Wallet stays closed:** Quit it before you use the Ledger in Liana.
+  Other programs can interfere with the connection.
+- **Registration before use:** Liana does not sign with a Ledger until you
+  [register](/learn/glossary/#register) the descriptor on it. The Ledger shows
+  the wallet as an account named `Liana-` followed by the descriptor's
+  checksum, such as `Liana-9vd7f8xn`. Liana keeps the proof of registration
+  with the wallet.
+
+## Known limitations
+
+- Liana connects to a Ledger over USB only, never over Bluetooth or NFC. Keep
+  the cable connected for every registration, address check, and signature.
+- Liana shows every Ledger model as `ledger` with its fingerprint. With several
+  Ledgers, tell them apart by fingerprint or by the alias you gave the key.
+- The Bitcoin app accepts at most 15 different keys in one wallet, and 10
+  before its version 2.4.0.
+- Bitcoin app 2.5.1 reserves 1,024 bytes for the wallet policy on the Nano X,
+  against 1,536 on the other models. Ledger's code notes that this "might
+  reject some very large policies". Register the descriptor on a Nano X before
+  you send bitcoin to the wallet, so a refusal shows up while you can still
+  change the wallet.
+- The battery of the Nano X cannot be replaced. A Nano X with a flat or worn
+  battery still works on the USB cable. For a Nano X in long storage, Ledger
+  advises a full charge every few months.
+- The Ledger shows each payment and the fee, never the change that returns to
+  the wallet. Check the change in Liana before you sign.
+- On regtest, the Ledger shows each address with the `tb1` prefix, while Liana
+  shows the same address with `bcrt1`.
+
+## Fix common problems
+
+| Symptom | Fix |
+| --- | --- |
+| Liana does not list the Ledger. | Follow [Fix device detection](/guides/troubleshooting/device-not-detected/). |
+| `Connection error` (`Please open the app on device`) next to the Ledger. | Unlock the Ledger and open the Bitcoin app. |
+| `Install firmware version 2.1.0 or later` (`Device version not supported, upgrade to version > 2.1.0`) | Update the Bitcoin app to the version in the table above. |
+| `Update firmware to … or later to use Taproot.` on the key, in the installer | Update the Bitcoin app to the Taproot version in the table above, or select **Segwit** as [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type) shows. |
+| Reading the key, registering, or signing fails. | Open the app for the wallet's network: **Bitcoin** or **Bitcoin Test**. |
+| `The wallet descriptor is not registered on the device.` | Register the descriptor, as your model's page shows. |
+| You rejected on the Ledger by mistake. | Select the Ledger again in Liana. |

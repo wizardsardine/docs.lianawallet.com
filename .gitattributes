@@ -1,0 +1,18 @@
+# Normalise line endings so a Windows checkout and a Linux CI runner agree.
+# Without this, every file authored on Windows lands in the repo with CRLF and
+# diffs become unreadable for anyone else.
+* text=auto eol=lf
+
+# Binary: never touch, never diff.
+*.woff2 binary
+*.png   binary
+*.webp  binary
+*.mp4   binary
+
+# Treat as text but keep diffs readable.
+*.svg   text eol=lf
+*.mdx   text eol=lf
+*.md    text eol=lf
+
+# Lockfile: generated, keep out of review diffs.
+pnpm-lock.yaml -diff linguist-generated=true

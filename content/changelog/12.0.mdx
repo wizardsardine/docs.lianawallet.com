@@ -1,0 +1,88 @@
+---
+title: Liana 12.0
+description: Adds tabs and split panes inside one Liana window, support for the BitBox02 Nova, self-signed certificates for an Electrum server, and deletion of a Liana Connect wallet.
+version: '12.0'
+summary: 'Multiple tabs, BitBox02 Nova'
+date: 2025-07-25
+release: https://github.com/wizardsardine/liana/releases/tag/v12.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/12.0/sardine-tabs.webp"
+  alt="The sardine witch leaps from tab to tab across two side-by-side panes, a dashed trail marking her earlier hop as she dives wand first over the gap toward the next pane's tabs."
+  width={1920}
+  height={960}
+  caption="Liana 12.0 adds tabs and split panes inside one Liana window."
+  priority
+/>
+
+## Upgrading
+
+12.0 is an optional upgrade. It adds to the GUI and to the list of supported
+signing devices. It does not change the descriptor of an existing wallet or the
+way you spend from it.
+
+Upgrade if you own a BitBox02 Nova, if your Electrum server presents a
+self-signed certificate, or if Liana has ever failed to render on your computer.
+This release adds a fallback renderer.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+- Added multiple panes and tabs, so you can open several panels or several
+  wallets side by side in one window.
+
+<Figure
+  src="/images/changelog/12.0/tabs_and_delete.webp"
+  alt="Liana's tab bar with two Launcher tabs and a plus button open on a menu offering Close and Split"
+  width={597}
+  height={310}
+/>
+
+<Figure
+  src="/images/changelog/12.0/panes.webp"
+  alt="One Liana window split into two panes, each running its own launcher with its own tab strip"
+  width={1672}
+  height={878}
+/>
+
+- Updated the library dependency to support the BitBox02 Nova. See
+  [BitBox02 Nova](/devices/bitbox/bitbox02-nova/).
+- Added the option to delete a wallet from Liana Connect as well as locally.
+
+<Figure
+  src="/images/changelog/12.0/delete.webp"
+  alt="The delete wallet modal, naming the wallet, with a ticked checkbox reading Also permanently delete this wallet from Liana Connect (for all members) and a warning that this cannot be undone"
+  width={1849}
+  height={939}
+/>
+
+<Callout type="warn" title="Deleting from Liana Connect is permanent">
+  The checkbox removes the wallet from Liana Connect for every member, not only
+  for you. Liana warns that this cannot be undone. Your coins stay spendable with
+  your descriptor and your keys.
+</Callout>
+
+- Allowed a self-signed certificate for an Electrum server. The installer and
+  the Electrum settings show a **Do not validate SSL Domain (check this only if
+  you want to use a self-signed certificate)** checkbox for an `ssl://` address.
+- Added the `tiny-skia` Iced backend as a renderer fallback.
+- Added the option to upload a wallet or descriptor file when adding an existing
+  Liana wallet with Liana Connect as the backend.
+- Saved the GUI window dimensions whenever you resize it, and applied them the
+  next time Liana opens.
+- Added the wallet alias to the confirmation message of the delete wallet modal.
+- Added links explaining how to change backend or node type, both during setup
+  and in the wallet settings. See [Change your backend](/guides/change-backend/).
+- Skipped the syncing screen when the node is not `bitcoind`.
+- Improved the selection and the display of a timelock duration.
+- Reordered the **Add an existing Liana wallet** flow for your own node so that
+  using a backup file comes first.
+
+## Fixes
+
+- Fixed the poller so that it only updates the last used index for the keychain
+  concerned.
+- Fixed minor issues in code comments.

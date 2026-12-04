@@ -1,0 +1,94 @@
+---
+title: Liana 6.0
+description: Adds the Blockstream Jade signing device, moves network selection to the front of the installer, and switches the interface to a newer graphics renderer.
+version: '6.0'
+summary: 'Blockstream Jade support'
+date: 2024-07-08
+release: https://github.com/wizardsardine/liana/releases/tag/v6.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/6.0/sardine-device-shelf.webp"
+  alt="The sardine witch dives toward a shelf of three grey and blue signing devices and, like a crane, lowers a new aqua signing device with a check mark on its screen and a round wheel on its side into the empty place at the end of the row."
+  width={1920}
+  height={960}
+  caption="Liana 6.0 adds support for the Blockstream Jade signing device."
+  priority
+/>
+
+## Upgrading
+
+6.0 does not migrate the wallet database, so this upgrade is not one-way.
+
+Liana stops reading one configuration key, which you can remove from your
+configuration file. [Breaking changes](#breaking-changes) has the details.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+### Liana GUI
+
+- **What changed:** Liana now disregards the `hardware_wallets` field in the
+  configuration file. It had been deprecated since version 0.2.
+- **What you need to do:** Nothing. You can remove the `hardware_wallets` entry
+  from the configuration file, but Liana ignores it either way.
+
+## Features
+
+### Lianad
+
+- Estimated the size of a signed spend transaction more accurately, which
+  prevents overpaying fees in some configurations.
+- Added two arguments to `lianad`: `--version` and `--help`.
+
+### Liana GUI
+
+- Added support for the Jade signing device.
+- Moved to a more recent graphics renderer,
+  [`wgpu`](https://github.com/gfx-rs/wgpu), which is more compatible with newer
+  systems.
+- Set the network first in the installer.
+
+<Figure
+  src="/images/changelog/6.0/network_selection_screenshot.webp"
+  alt="Liana's welcome screen offering Create wallet on Bitcoin Mainnet, or Create wallet on another network"
+  width={1021}
+  height={829}
+/>
+
+- Made it possible to go back from the descriptor creation step to the installer
+  landing page.
+- Enabled advanced text shaping, so labels and aliases can contain emoji.
+- Displayed date and time according to the system's timezone configuration.
+- Showed the
+  [BIP 388](https://github.com/bitcoin/bips/blob/master/bip-0388.mediawiki) wallet
+  policy in place of the descriptor when registering it on a signing device, to
+  match what the device shows.
+
+<Figure
+  src="/images/changelog/6.0/descriptor_registration_screenshot.webp"
+  alt="The installer's descriptor registration step, showing the descriptor template and each key on its own line above the list of detected signing devices"
+  width={1021}
+  height={829}
+  caption="Registration on a device is not a substitute for backing up the descriptor."
+/>
+
+- Removed the descriptor backup step from the installer when you had imported
+  the descriptor at the previous step.
+- Set a minimum window size.
+
+## Fixes
+
+### Liana GUI
+
+- Communicated more clearly, when creating a new wallet, that a wallet already
+  exists in the selected network.
+- Displayed a warning when configuring the connection to `bitcoind` manually with
+  a non-loopback IP address.
+- Fixed the **Wallet** breadcrumb in Settings, which used to open the **About**
+  page.
+- Made a single-digit feerate easier to edit when entering it for an RBF.
+- Fixed a crash when you entered an invalid PSBT while updating an existing
+  transaction draft.

@@ -1,0 +1,254 @@
+---
+title: Manage several wallets
+description: "Keep several wallets in one Liana, open them in tabs, and delete the ones you no longer use."
+icon: WalletCards
+---
+
+## Open a wallet from the launcher
+
+<Steps>
+
+<Step>
+
+### Select the network
+
+Start Liana. The launcher lists the wallets of one network
+<MinVersion v="11.0" />. To see another network, select it in the list at the
+top right, where `bitcoin` is mainnet.
+
+<Figure src="/images/guides/multiple-wallets/network-list.webp" alt="Liana's launcher with the network list open at the top right, offering bitcoin, testnet4, signet and regtest, above the wallets of regtest." width={1920} height={1050} caption="Select a network to see its wallets. bitcoin is mainnet." />
+
+<Callout type="tip" title="Want Liana to open on one network?">
+  Start Liana with `--bitcoin`, `--testnet4`, `--signet`, or `--regtest`. For
+  example:
+
+  ```bash
+  liana-gui --signet
+  ```
+
+</Callout>
+
+</Step>
+
+<Step>
+
+### Select the wallet
+
+Each entry shows the alias of the wallet and, under it, `Liana-` followed by the
+checksum of its descriptor. A wallet on Liana Connect also shows the email
+address of its account. Select the entry. Liana opens the wallet in this tab
+and names the tab after the alias.
+
+</Step>
+
+</Steps>
+
+<Figure src="/images/guides/multiple-wallets/launcher-wallet-list.webp" alt="Liana's launcher on regtest, titled Welcome back, listing four wallets, each with its alias, Liana- followed by its checksum, and a cross icon, above the Add wallet button." width={1920} height={1171} caption="The launcher lists each wallet with its alias and the checksum of its descriptor." />
+
+## Add a wallet
+
+<Steps>
+
+<Step>
+
+### Open a launcher tab
+
+Select the plus icon at the end of the tab bar. Liana opens a **Launcher** tab.
+
+</Step>
+
+<Step>
+
+### Start the installer
+
+Select **Add wallet**. Then click **Select** under
+**Create a new Liana wallet**, or under **Add an existing Liana wallet** to add
+a wallet from its backup.
+
+</Step>
+
+<Step>
+
+### Name the wallet
+
+Go through the installer as in
+[Create your first wallet](/get-started/first-wallet/).
+
+<Callout type="warn" title="A signing device already serves another wallet?">
+  In **Select key source**, select the device, then select an account that no
+  other wallet uses, for example **Account #1**. The new wallet then gets an
+  xpub of its own.
+</Callout>
+
+<Callout type="tip" title="Liana already runs Bitcoin Core for another wallet?">
+  To share that node, click **Select** under
+  **I want Liana to automatically install a Bitcoin node on my device**. If
+  Liana installed Bitcoin Core 31.1, the installer shows
+  **Liana-managed bitcoind already installed** and downloads nothing.
+</Callout>
+
+On **Give your wallet an alias**, enter a name that tells this wallet from the
+others, for example `Long-term savings`, then select **Next**.
+
+<Figure src="/images/guides/multiple-wallets/wallet-alias.webp" alt="Liana's Give your wallet an alias screen with Long-term savings entered under Wallet alias:, above the Next button." width={1920} height={650} caption="Enter a name that tells this wallet from the others." />
+
+</Step>
+
+</Steps>
+
+## Open two wallets side by side
+
+<Steps>
+
+<Step>
+
+### Open the second wallet in a new tab
+
+Select the plus icon at the end of the tab bar, then select the wallet on the
+**Launcher** tab.
+
+<Video src="/videos/guides/multiple-wallets/open-wallet-in-new-tab.mp4" caption="Open a launcher tab, then select the second wallet. Liana names the tab after its alias." />
+
+</Step>
+
+<Step>
+
+### Split the tab into its own pane
+
+Open the menu of the tab with the right mouse button and select **Split**.
+Liana moves the tab into a new pane next to the current one.
+
+</Step>
+
+<Step>
+
+### Resize the panes
+
+Drag the border between the two panes.
+
+<Video src="/videos/guides/multiple-wallets/split-tab.mp4" caption="Select Split in the menu of the tab, then drag the border between the two panes." />
+
+</Step>
+
+</Steps>
+
+- **Switch wallets:** Select the tab of the wallet.
+- **Close a tab:** Open the menu of the tab with the right mouse button and
+  select **Close**. When you close the last tab, Liana closes its window.
+- **Merge two panes:** Drag a pane by its tab bar and drop it on the center of
+  the other pane. Liana moves its tabs there. Dropped on an edge, the pane moves
+  to that side instead.
+
+## Rename a wallet
+
+Go to **Settings** > **Wallet**, change the text under **Wallet alias:**, then
+select **Update**. Liana shows **Updated** and uses the new alias on the
+launcher and on the tab of the wallet.
+
+## Delete a wallet
+
+<Callout type="error" title="Deleting a wallet cannot be undone">
+  For a wallet on your own node, Liana deletes the configuration and the
+  database, labels and drafts included. Your coins stay on-chain, but you need
+  the descriptor and the seed phrases to reach them again. Check
+  [your backups](/get-started/back-up/) first. Liana also deletes the seed
+  phrase file of the wallet's
+  [hot key](/devices/hot-key/#remove-the-hot-key-from-this-computer), if it has
+  one.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Open the delete window
+
+On the launcher, select the cross to the right of the wallet. Liana opens
+**Delete configuration for**, followed by the alias and the checksum of the
+wallet.
+
+<Figure src="/images/guides/multiple-wallets/delete-wallet-window.webp" alt="Liana's delete window for Mum's savings, with the alias and checksum in its title, a line saying the Liana-managed Bitcoin node is not affected, the warning that this cannot be undone, and the Delete wallet button." width={1920} height={1171} caption="Liana names the wallet and its checksum before it deletes anything." />
+
+</Step>
+
+<Step>
+
+### Decide what happens on Liana Connect
+
+Skip this step for a wallet on your own node. By default, Liana deletes the
+wallet from this computer only, and leaves it on Liana Connect. To go further,
+tick the checkbox:
+
+- **As the owner:**
+  **Also permanently delete this wallet from Liana Connect (for all members).**
+- **As a member:** The checkbox reads **Also disassociate**, your email address,
+  then **from this Liana Connect wallet.**
+
+If Liana shows an error and keeps **Delete wallet** inactive, it cannot reach
+Liana Connect. Check your internet connection, select outside the window to
+close it, then select the cross again.
+
+</Step>
+
+<Step>
+
+### Delete the wallet
+
+Select **Delete wallet**. Liana shows **Wallet successfully deleted** and
+closes every tab where the wallet is open.
+
+</Step>
+
+</Steps>
+
+## Find the files of a wallet
+
+Liana keeps every wallet in its data directory:
+
+- **Linux:** `~/.liana`
+- **macOS:** `~/Library/Application Support/Liana`
+- **Windows:** `%APPDATA%\Liana`
+
+The data directory holds one folder per network, and one folder per wallet
+inside it:
+
+<Files>
+  <Folder name="Liana data directory" defaultOpen>
+    <Folder name="bitcoind" />
+    <Folder name="bitcoin" defaultOpen>
+      <File name="settings.json" />
+      <Folder name="mnemonics" />
+      <Folder name="data" defaultOpen>
+        <Folder name="<checksum>-<timestamp>" defaultOpen>
+          <File name="daemon.toml" />
+          <File name="lianad.sqlite3" />
+        </Folder>
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+- **`bitcoind`:** The Bitcoin Core that Liana runs for you, shared by the wallets.
+- **`bitcoin`:** The mainnet wallets. The other networks sit next to it, as
+  `signet`, `testnet4` or `regtest`.
+- **`settings.json`:** The wallets that the launcher lists for this network,
+  with their aliases.
+- **`mnemonics`:** The seed phrase files of [hot keys](/devices/hot-key/).
+- **`<checksum>-<timestamp>`:** One folder per wallet, named after the checksum
+  of its descriptor and the time you added it. It holds the configuration and
+  the database of the wallet.
+
+A wallet on Liana Connect has no folder under `data`. If you start Liana with
+the `--datadir` option, it uses that directory instead, with its own launcher
+list and its own Bitcoin Core.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/choose-a-policy/" title="Choose a policy">
+    Decide what a new wallet is for before you build it.
+  </Card>
+  <Card href="/guides/change-backend/" title="Change your backend">
+    Move one wallet to another backend without touching the others.
+  </Card>
+</Cards>

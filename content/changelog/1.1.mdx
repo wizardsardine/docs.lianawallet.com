@@ -1,0 +1,34 @@
+---
+title: Liana 1.1
+description: A small patch release for 1.0 that fixes two glitches encountered in the wild.
+version: '1.1'
+summary: 'Patch release for 1.0'
+date: 2023-07-31
+release: https://github.com/wizardsardine/liana/releases/tag/v1.1
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/1.1/sardine-cable-patch.webp"
+  alt="The sardine witch dives head first at a sparking break in the cable between a laptop and a signing device and slaps a bandage over it with her wand."
+  width={1920}
+  height={960}
+  caption="Liana 1.1 fixes an intermittent bug in the connection to the Specter DIY signing device."
+  priority
+/>
+
+## Upgrading
+
+Upgrading is recommended. It is not necessary if you do not use a Specter DIY
+signing device.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Fixes
+
+Both fixes below shipped again as part of [2.0](/changelog/2.0/).
+
+- Fixed the GUI sometimes failing to connect to the Specter DIY signing device.
+  The fix had been in master since May and had not shipped.
+- Set the `bitcoind` watch-only wallet to be loaded when `bitcoind` starts. Not
+  doing so could force a reindex under an aggressive pruning configuration.

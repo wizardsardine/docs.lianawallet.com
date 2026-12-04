@@ -1,0 +1,166 @@
+---
+title: Liana 7.0
+description: Adds two backend options, a local or remote Electrum server and the Liana Connect service, and rebuilds the launcher around loading, creating or adding a wallet.
+version: '7.0'
+summary: 'Liana Connect and Electrum server backends'
+date: 2024-09-17
+release: https://github.com/wizardsardine/liana/releases/tag/v7.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/7.0/sardine-cloud-cable.webp"
+  alt="The sardine witch zips down a long cable from a smiling cloud server to a laptop, hanging from her wand while sparks fly where its star rides the cable."
+  width={1920}
+  height={960}
+  caption="Liana 7.0 lets a wallet use Liana Connect or an Electrum server instead of Bitcoin Core."
+  priority
+/>
+
+## Upgrading
+
+7.0 migrates the wallet database. The migration is one-way. Copy your data
+directory somewhere safe before you install it.
+[Breaking changes](#breaking-changes) has the details.
+
+The two new backends are optional. A wallet that already uses Bitcoin Core
+keeps doing so. Liana offers the choice only when you create or add a wallet.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Breaking changes
+
+### The wallet database migrates, and the migration is one-way
+
+- **What changed:** Running 7.0 on an existing installation migrates its
+  database. Once migrated, the database is no longer compatible with previous
+  versions of Liana. Liana 6.0 and earlier cannot open a wallet that 7.0 opened
+  or created.
+- **What you need to do:** Copy your Liana data directory somewhere safe before
+  you run 7.0 for the first time. To go back to 6.0, restore that copy.
+
+## Features
+
+### Lianad
+
+- Created transactions with fee sniping protection.
+- Added an Electrum server as a node interface. `lianad` can now connect to a
+  local or remote Electrum server instead of running Bitcoin Core locally.
+
+### Liana GUI
+
+- Removed the network selection at start-up. The launcher looks for an installed
+  network in this order: `mainnet`, `testnet`, `signet`, `regtest`.
+- Made the launcher read `settings.json`. It now either describes the installed
+  wallet or offers a choice between creating a wallet and adding an existing one.
+
+<Figure
+  src="/images/changelog/7.0/load_wallet.webp"
+  alt="Liana's launcher showing a single installed wallet with its name, its Liana Connect email address and a delete button"
+  width={1017}
+  height={737}
+/>
+
+<Figure
+  src="/images/changelog/7.0/create_or_add_wallet_screen.webp"
+  alt="Liana's launcher offering Create a new wallet or Add an existing wallet, with a network selector in the top right corner"
+  width={1020}
+  height={741}
+/>
+
+- Merged restoring a wallet and participating in one into a single **Add an
+  existing wallet** entry. Both routes then ask which backend to use.
+- Offered a backend choice when creating or adding a wallet: your own node, a
+  local or remote Electrum server, or the Liana Connect service.
+
+<Figure
+  src="/images/changelog/7.0/be_choice_step.webp"
+  alt="The installer's Choose backend step, offering Use your own node or Use Liana Connect, each with a paragraph describing its trade-offs"
+  width={1020}
+  height={741}
+/>
+
+<Figure
+  src="/images/changelog/7.0/be_comparison_table.webp"
+  alt="Table comparing the three node options: connecting to a node you already run is fully self-sovereign but needs hardware, time and some technical ability; letting Liana install a pruned Bitcoin Core node is self-sovereign but requires an initial block download of a few days and about 30 GB of disk; Liana Connect is available instantly but leaks privacy to Wizardsardine"
+  width={962}
+  height={711}
+  caption="Liana Connect leaves your keys under your control. Wizardsardine can see your balance and your addresses."
+/>
+
+<Callout title="Two limits on the new backends">
+  Liana does not support self-signed SSL certificates for an Electrum server in
+  this release. Liana Connect is available on mainnet and signet. It is not
+  available on testnet or regtest.
+</Callout>
+
+- Added **Share Xpubs** to the launcher. It finds and copies the extended
+  public key of a signing device, or generates a new mnemonic and shows its xpub
+  without storing the mnemonic.
+
+<Figure
+  src="/images/changelog/7.0/share_xpub.webp"
+  alt="The Share your public keys screen, with a Ledger selected and its extended public key shown next to a Copy button"
+  width={1030}
+  height={447}
+/>
+
+- Added a wallet policy description to the installer and to the wallet settings,
+  in human-readable form.
+
+<Figure
+  src="/images/changelog/7.0/wallet_policy.webp"
+  alt="A wallet policy summary reading: 1 signature by Ledger can always spend this wallet's funds, primary path; 1 signature by Jade can spend coins inactive for 65535 blocks, recovery path"
+  width={819}
+  height={332}
+/>
+
+- Added wallet invitations for wallets using Liana Connect. From the wallet
+  settings, you can give another person access by sending an invitation to their
+  email address. They enter the token from that email in **Load a shared
+  wallet**.
+
+<Figure
+  src="/images/changelog/7.0/wallet_invitation.webp"
+  alt="The invitation email from the Wizardsardine robot, containing the token to enter in the Liana desktop application"
+  width={1082}
+  height={764}
+/>
+
+- Enabled Taproot descriptors with Coldcard and Specter DIY, which join Ledger.
+
+<Callout title="Firmware floors for Taproot">
+  Coldcard's Miniscript support is in its Edge firmware at the time of this
+  release. For Taproot descriptors on a Coldcard, use 6.3.3 or later. Specter DIY
+  needs 1.9.0 or later. See [Signing devices](/devices/) for the current state
+  of each.
+</Callout>
+
+- Displayed the software version in the title bar.
+- Added a `--help` flag that lists the available flags.
+- Upgraded the Bitcoin Core version installed for managed local nodes to 27.1.
+
+## Fixes
+
+### Lianad
+
+- Checked that the change multipath is not hardened when importing a descriptor,
+  or when creating a `LianaDescriptor`.
+- Added the minimum feerate requested to the error message of the create spend
+  command.
+
+### Liana GUI
+
+- Rendered amounts above one thousand with a space as the group separator.
+- Detected whether the descriptor changed before displaying the registration
+  status in the installer.
+- Fixed display issues with overlapping text, notably in the transaction panel.
+- Loaded new labels correctly into the existing transaction list in the home
+  panel on reload.
+- Reset the whole signing device list at each step of the install process, to
+  cope with a flaky connection.
+
+## Contributors
+
+Thanks to [@aaroncarlucci](https://github.com/aaroncarlucci) for the fix to
+amount rendering above one thousand.

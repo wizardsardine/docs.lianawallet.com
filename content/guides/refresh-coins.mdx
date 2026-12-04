@@ -1,0 +1,186 @@
+---
+title: Refresh coins
+description: "Send coins back to your own wallet so that their timelock starts over."
+icon: RefreshCw
+---
+
+<Callout type="error" title="Liana warns you but never refreshes on its own">
+  Once a coin's timelock has run out, its
+  [recovery path](/learn/spending-paths/#a-recovery-path-adds-a-wait-to-a-set-of-keys)
+  opens. Enough keys of that path to meet its threshold, for example 1 of 3,
+  can then move the coin without you. Liana shows the warning, but you have to
+  sign and broadcast the refresh.
+</Callout>
+
+## Find the coins to refresh
+
+Liana counts down to the first recovery path, the one with the shortest
+timelock. It warns you once a confirmed coin has 10% or less of that timelock
+left.
+
+- **Dashboard:** A card shows the time left for the coin closest to its
+  timelock, such as
+  `≈ 3 months, 2 days left before first recovery path becomes available.`
+  From the 10% mark, a warning replaces it, such as
+  `Recovery path is or will soon be available for 2 coin(s).`, with a
+  **Reset timelock** button.
+- **Coins/UTXOs:** Each coin carries a pill with the time left, such as
+  `~1 month, 6 days`. The pill reads `~2 days`, then `Today`, then `Available`
+  once the recovery path can spend the coin. Liana lists the oldest coins
+  first, so the coins with the least time left sit at the top.
+
+<Figure src="/images/guides/refresh-coins/dashboard-expiry-warning.webp" alt="The Dashboard of Long-term savings with a balance of 2.45 BTC, the warning Recovery path is or will soon be available for 4 coin(s) next to a Reset timelock button, and the start of Payment history." width={1920} height={1171} caption="Once a coin has 10% of its timelock left, the Dashboard shows this warning and a Reset timelock button." />
+
+## Decide which coins to refresh together
+
+Liana sends every coin you tick back to your wallet in one transaction. The
+coins you leave unticked keep their own countdown.
+
+- **One coin per refresh:** The transaction links that coin to its successor
+  and to nothing else. Each refresh pays its own fee.
+- **Several coins in one refresh:** One transaction and one fee cover them all.
+
+<Callout type="warn" title="Merging coins links them for good">
+  A refresh of several coins shows on-chain, permanently, that they share an
+  owner. If you would rather not link coins from different sources, refresh
+  them separately. See [Privacy](/learn/privacy/#a-refresh-links-the-coins-it-merges).
+</Callout>
+
+To refresh a coin worth less than its refresh fee plus 500 sats, tick it
+together with a larger coin. Liana creates no coin worth less than 500 sats.
+
+## Refresh the expiring coins
+
+<Steps>
+
+<Step>
+
+### Select Reset timelock
+
+On the **Dashboard**, select **Reset timelock**. Liana opens the
+**Self-transfer** screen with every expiring coin ticked.
+
+</Step>
+
+<Step>
+
+### Check the ticked coins
+
+Under **Coins selection**, Liana lists the ticked coins first. Tick a coin to
+add it, or untick it to refresh it later.
+
+</Step>
+
+<Step>
+
+### Set the feerate
+
+Enter a [feerate](/learn/glossary/#feerate) in **Feerate:**, as for a payment.
+See [Send bitcoin](/guides/send/). Liana shows the fee of the refresh next to
+it. A refresh started weeks before the deadline can use a low feerate and wait
+longer for a block.
+
+</Step>
+
+<Step>
+
+### Label the new coin
+
+With several coins ticked, enter a label in **Transaction label**, for example
+`Refresh 2026`. Liana gives it to the refresh and to the new coin.
+
+<Figure src="/images/guides/refresh-coins/self-transfer-ticked.webp" alt="The Self-transfer screen of Long-term savings with Refresh 2026 in Transaction label, a feerate of 2 with a fee of 568 sats, and four coins ticked under Coins selection, from Exchange withdrawal at about 10 days to Coins from the old wallet at about 1 month." width={1920} height={1171} caption="With several coins ticked, the Transaction label you enter names the refresh and the new coin." />
+
+With a single coin ticked, skip this step. The new coin shows the label of the
+coin it spends, as a [default label](/guides/labels/#read-a-default-label).
+
+</Step>
+
+<Step>
+
+### Select Next
+
+Select **Next**. Liana builds the refresh and shows `Self-transfer` in place of
+an amount, above the **Miner fee:**.
+
+<Video src="/videos/guides/refresh-coins/reset-timelock.mp4" caption="Select Reset timelock, enter a feerate, then select Next. Liana ticks the expiring coins and shows the refresh as a Self-transfer with its miner fee." />
+
+</Step>
+
+<Step>
+
+### Sign with the primary spending path
+
+Select **Sign**, then sign with a key of the primary spending path, as in
+[Send bitcoin](/guides/send/#sign-the-transaction).
+
+<Figure src="/images/guides/refresh-coins/refresh-draft-unsigned.webp" alt="The unsigned draft Refresh 2026, a Self-transfer with a miner fee of 568 sats at about 2 sats/vbyte, the Signatures 0 of 1 card that requires 1 more signature from My Ledger with its Sign button, and the rows 4 coins spent and Change." width={1920} height={1171} caption="The refresh is a Self-transfer: no amount leaves the wallet. Sign it as you would a payment." />
+
+</Step>
+
+<Step>
+
+### Broadcast the refresh
+
+Select **Broadcast**, then select **Broadcast** again in the
+**Broadcast the transaction** window. Liana shows `Transaction is broadcast`.
+
+</Step>
+
+<Step>
+
+### Wait for a block to confirm it
+
+Liana drops the **Dashboard** warning as soon as you broadcast. The timelock of
+the new coin starts only at the block that confirms the refresh. Until then,
+the old coins keep their countdown on-chain.
+
+In **Coins/UTXOs**, the new coin reads `Unconfirmed`, then shows close to the
+full timelock, such as `~11 months, 30 days`. If it stays unconfirmed, select
+the refresh in **Transactions**, then select **Bump fee**, as in
+[Send bitcoin](/guides/send/#speed-up-or-cancel-an-unconfirmed-transaction).
+
+</Step>
+
+</Steps>
+
+## Refresh a single coin
+
+<Steps>
+
+<Step>
+
+### Expand the coin
+
+Select **Coins/UTXOs**, then select the coin. Liana shows
+`First recovery path will be available in … blocks`, or
+`Recovery path is active` once the timelock has run out.
+
+</Step>
+
+<Step>
+
+### Select Reset timelock on the coin
+
+Select **Reset timelock**. Liana opens the **Self-transfer** screen with this
+coin ticked. Continue from the feerate step above.
+
+<Video src="/videos/guides/refresh-coins/refresh-one-coin.mp4" caption="Select a coin to expand it, then select Reset timelock. Liana opens Self-transfer with only that coin ticked." />
+
+</Step>
+
+</Steps>
+
+You can also start from the **Send** screen. Select **Self-transfer** next to
+its title, then tick the coins yourself.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/coin-control/" title="Use coin control">
+    Pick by hand the coins a payment spends.
+  </Card>
+  <Card href="/guides/recovery/spend-with-recovery-path/" title="Recover in Liana">
+    Spend a coin whose timelock has run out.
+  </Card>
+</Cards>

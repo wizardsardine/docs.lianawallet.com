@@ -1,0 +1,167 @@
+---
+title: Receive your first bitcoin
+description: Receive bitcoin on a new address, then read the timelock of the coin you received.
+icon: QrCode
+---
+
+Keep your signing device at hand, to check each new address on it before you
+share it.
+
+<Callout type="error" title="Check every address on the signing device">
+  Malware on your computer can swap the address Liana shows for an attacker's
+  address. Share an address only after the signing device displays the same
+  one. If the wallet has several signing devices, check the address on each
+  one that Liana can ask to display it, in turn.
+</Callout>
+
+## Generate, verify, and share an address
+
+<Steps>
+
+<Step>
+
+### Open Receive
+
+Select **Receive** in the sidebar.
+
+</Step>
+
+<Step>
+
+### Generate an address
+
+Select **Generate address**. Liana opens the **Label** window
+<MinVersion v="15.0" />. Generate a
+[new address for each payment](/learn/privacy/#liana-generates-a-new-address-for-each-payment-and-each-change-output),
+so that no one can link your payments through a shared address.
+
+</Step>
+
+<Step>
+
+### Label the address
+
+Enter who pays you and why, then select **Generate**. Liana keeps **Generate**
+inactive until you enter a label. Liana shows the new address in the **Address**
+window.
+
+<Video src="/videos/get-started/generate-address.mp4" caption="In this example, I label the address Exchange withdrawal. Liana then shows the address and its QR code." />
+
+</Step>
+
+<Step>
+
+### Check the address on your signing device
+
+Connect and unlock your signing device. Select **Verify on signing device**,
+then select the device in the **Verify address** window. Liana shows
+`Processing, please check your device` while the device displays the address.
+
+<Video src="/videos/get-started/verify-address.mp4" caption="In this example, I select My Ledger in Verify address. Liana shows Processing, please check your device until I answer on the Ledger." />
+
+Your device's page below shows its screens and how to approve.
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Compare the address on the Ledger's screen.
+  </Card>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Compare the address on the Coldcard's screen.
+  </Card>
+  <Card href="/devices/bitbox/" title="BitBox">
+    Compare the address on the BitBox's screen.
+  </Card>
+  <Card href="/devices/jade/" title="Blockstream Jade">
+    Compare the address on the Jade's screen.
+  </Card>
+  <Card href="/devices/specter-diy/" title="Specter DIY">
+    Scan the address QR code with the Specter DIY.
+  </Card>
+  <Card href="/devices/krux/" title="Krux">
+    Scan the address QR code with the Krux.
+  </Card>
+</Cards>
+
+</Step>
+
+<Step>
+
+### Compare the two addresses
+
+Check that the address on the signing device matches the one in the
+**Verify address** window. Use the address only if it does. If the device asks
+you to confirm, approve a matching address and reject one that differs.
+
+</Step>
+
+<Step>
+
+### Share the address with the sender
+
+Close the **Verify address** window. Select the copy button next to the
+address, or select **Show QR code** and let the sender scan the code.
+
+</Step>
+
+<Step>
+
+### Wait for the payment to confirm
+
+Select **Dashboard**. When the sender broadcasts the payment, **Balance** shows
+its amount as unconfirmed. **Payment history** lists it under its label, with an
+`Unconfirmed` pill.
+
+When a block confirms the transaction, Liana adds the amount to your balance and
+replaces the pill with the date. Treat the payment as received from that point,
+not before. For a large amount, wait for 6 confirmations before you treat it as
+received, because miners can still replace the latest block.
+
+<Figure src="/images/get-started/payment-unconfirmed.png" alt="The Dashboard with an incoming payment of 0.5 BTC marked Unconfirmed." width={1920} height={1170} caption="Until a block confirms it, the payment stays out of the balance and carries an Unconfirmed pill." />
+
+</Step>
+
+</Steps>
+
+## Read the timelock of your new coin
+
+The [timelock](/learn/timelocks/) of your recovery path starts for this coin at
+the block that confirms it.
+
+<Steps>
+
+<Step>
+
+### Open Coins/UTXOs
+
+Select **Coins/UTXOs** in the sidebar. A pill on the coin shows the time left
+before the recovery path opens.
+
+</Step>
+
+<Step>
+
+### Expand the coin
+
+Select the coin. Liana shows how many blocks remain before the first recovery
+path becomes available. The count drops by one at each new block.
+
+<Video src="/videos/get-started/read-coin-timelock.mp4" caption="The expanded coin shows how many blocks remain before the first recovery path becomes available." />
+
+</Step>
+
+</Steps>
+
+Refresh the coin before the countdown ends, or a recovery path can spend it.
+Liana warns you on the **Dashboard** once 10% of the timelock is left. Next to
+the warning, Liana shows a **Reset timelock** button.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/send/" title="Send bitcoin">
+    Build, sign, and broadcast a transaction.
+  </Card>
+  <Card href="/guides/refresh-coins/" title="Refresh coins">
+    Restart the delay on your coins before it ends.
+  </Card>
+</Cards>

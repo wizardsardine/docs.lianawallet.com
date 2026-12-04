@@ -1,0 +1,74 @@
+---
+title: Diagnose a problem
+description: "Match what Liana shows you to the page that fixes it."
+icon: Wrench
+---
+
+Note the exact message Liana shows before you change anything. The fix
+depends on its wording.
+
+## Find the fix for what Liana shows
+
+| Liana shows | Fix |
+| --- | --- |
+| `No signing device detected. Connect one and unlock it.` | [Get the device into the list](/guides/troubleshooting/device-not-detected/#get-the-device-into-the-list) |
+| A message next to your signing device, such as `Locked` or `Connection error` | [Clear the message next to a device](/guides/troubleshooting/device-not-detected/#clear-the-message-next-to-a-device) |
+| A `Hardware wallet error` banner when you sign or register | [Clear a Hardware wallet error](/guides/troubleshooting/device-not-detected/#clear-a-hardware-wallet-error) |
+| `Syncing blockchain`, `Syncing` or `Checking for new transactions` under the balance | [Read the line under the balance](/guides/troubleshooting/wallet-not-syncing/#read-the-line-under-the-balance) |
+| `Liana failed to start` | [Get Liana past "Liana failed to start"](/guides/troubleshooting/wallet-not-syncing/#get-liana-past-liana-failed-to-start) |
+| The Liana Connect screen, or a banner that starts with `HTTP error` | [Fix a Liana Connect wallet](/guides/troubleshooting/wallet-not-syncing/#fix-a-liana-connect-wallet) |
+| A synced wallet that misses coins or past transactions | [Rescan the blockchain](/guides/rescan/) |
+| A window whose layout looks wrong, on Linux with X11 | [Fix the layout on X11](#fix-the-layout-on-x11) |
+
+## Fix the layout on X11
+
+If Liana's window looks wrong on Linux with an X11 session, start it with the
+`WINIT_X11_SCALE_FACTOR` environment variable set to `1`:
+
+```bash
+WINIT_X11_SCALE_FACTOR=1 liana-gui
+```
+
+With the **Other distributions** archive, run
+`WINIT_X11_SCALE_FACTOR=1 ./liana-gui` from the extracted folder instead.
+
+## Report a problem these pages do not cover
+
+<Callout type="warn" title="Found a security vulnerability?">
+  Never make it public. Follow
+  [Report a vulnerability](/developers/security/) instead.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Note your Liana version
+
+Go to **Settings** > **About**. Liana shows its version under **Version**,
+such as `liana-gui v{{LIANA_VERSION}}`.
+
+</Step>
+
+<Step>
+
+### Copy the log file
+
+Copy `liana-gui.log` before you restart Liana, because Liana empties it at each
+start. [Read Liana's log file](/guides/troubleshooting/wallet-not-syncing/#read-lianas-log-file)
+says where it is.
+
+</Step>
+
+<Step>
+
+### Open an issue
+
+Search the
+[issues of the Liana repository](https://github.com/wizardsardine/liana/issues)
+first. If none matches, open one with your Liana version, your operating
+system, your backend, and the log lines about the problem.
+
+</Step>
+
+</Steps>

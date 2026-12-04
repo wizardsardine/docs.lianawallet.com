@@ -1,0 +1,379 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIANA DOCS: FUMADOCS BRIDGE
+   ───────────────────────────────────────────────────────────────────────────
+   Maps the Liana semantic tokens (--l-*) to the variables fumadocs-ui reads
+   (--color-fd-*, --fd-*). See DESIGN.md for the decisions behind the values.
+
+   Target: fumadocs-ui 16.x, Tailwind CSS v4, Next.js 16, React 19.
+
+   IMPORT ORDER, in global.css:
+
+       @import 'tailwindcss';
+       @import 'fumadocs-ui/css/neutral.css';
+       @import 'fumadocs-ui/css/preset.css';
+
+       @import './liana.tokens.css';      Liana primitives and semantic tokens
+       @import './liana.fumadocs.css';    this file
+       @import './liana.chrome.css';      the chrome and the MDX components
+
+   The order matters: this file must be imported AFTER the Fumadocs preset,
+   otherwise the Fumadocs defaults win.
+
+   THEME
+     The site is dark only, like lianawallet.com, and there is no theme switch.
+     Fumadocs still drives its components through next-themes in `class` mode,
+     so the provider forces the `dark` class on <html>:
+
+       theme={{ defaultTheme: 'dark', forcedTheme: 'dark', enableSystem: false }}
+
+     The tokens make `:root` the dark theme. The `.light` block in section 3 is
+     never reached by the site. It stays so that a nested element marked
+     `light` would still get readable values.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   1. Font families exposed to Tailwind
+   `@theme` generates the utilities (font-sans, font-mono) AND the value the
+   document body inherits.
+
+   Both point at the Liana tokens instead of repeating a font stack. With
+   `next/font/local`, the family is NOT registered as 'Helvetica Neue' but
+   under a hashed name exposed through `--font-helvetica`. A hard-coded stack
+   here would silently drop the page back to Arial. DESIGN.md explains how the
+   fonts are wired.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --font-sans: var(--liana-font-sans);
+  --font-mono: var(--liana-font-mono);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   2. Colors: dark theme (the only one the site uses)
+   On the selectors, see the specificity note in liana.tokens.css.
+   `[data-theme='dark']` also matches a nested theme island.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root,
+.dark,
+[data-theme='dark'] {
+  --color-fd-background: var(--l-bg);
+  --color-fd-foreground: var(--l-text);
+
+  --color-fd-muted: var(--l-surface);
+  --color-fd-muted-foreground: var(--l-text-subtle);
+
+  --color-fd-card: var(--l-surface);
+  --color-fd-card-foreground: var(--l-text);
+
+  --color-fd-popover: var(--l-surface);
+  --color-fd-popover-foreground: var(--l-text);
+
+  --color-fd-border: var(--l-border);
+
+  --color-fd-primary: var(--l-accent);
+  --color-fd-primary-foreground: var(--l-accent-on);
+
+  --color-fd-secondary: var(--l-surface-raised);
+  --color-fd-secondary-foreground: var(--l-text);
+
+  /* fd-accent is the hover and active-item background in the navigation. */
+  --color-fd-accent: var(--l-surface-raised);
+  --color-fd-accent-foreground: var(--l-text-strong);
+
+  --color-fd-ring: var(--l-focus-ring);
+  --color-fd-overlay: var(--l-overlay);
+
+  /* States. See the note in section 4: they MUST be resolved per theme. */
+  --color-fd-info: var(--l-info);
+  --color-fd-warning: var(--l-warning);
+  --color-fd-error: var(--l-danger);
+  --color-fd-success: var(--l-success);
+  --color-fd-idea: var(--l-warning);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   3. Colors: light values
+   Not used by the site, which is dark only. Kept for a nested `light` island.
+   ─────────────────────────────────────────────────────────────────────────── */
+.light,
+[data-theme='light'] {
+  --color-fd-background: var(--l-bg);
+  --color-fd-foreground: var(--l-text);
+
+  --color-fd-muted: var(--l-bg-subtle);
+  --color-fd-muted-foreground: var(--l-text-muted);
+
+  --color-fd-card: var(--l-surface);
+  --color-fd-card-foreground: var(--l-text);
+
+  --color-fd-popover: var(--l-surface);
+  --color-fd-popover-foreground: var(--l-text);
+
+  --color-fd-border: var(--l-border);
+
+  /* On a light background, fd-primary is ALSO a text color (the active link in
+     the sidebar), so it takes the ink variant, which passes AA. */
+  --color-fd-primary: var(--l-accent-text);
+  --color-fd-primary-foreground: var(--liana-white);
+
+  --color-fd-secondary: var(--l-surface-raised);
+  --color-fd-secondary-foreground: var(--l-text);
+
+  --color-fd-accent: var(--l-surface-hover);
+  --color-fd-accent-foreground: var(--l-text-strong);
+
+  --color-fd-ring: var(--l-focus-ring);
+  --color-fd-overlay: var(--l-overlay);
+
+  /* States, LIGHT variants. Without this block a light island would inherit the
+     dark values: there #00FF66 is 1.36:1, #7DD3FC 1.67:1 and #FFA700 1.95:1,
+     all under the 3:1 floor for strokes and icons. */
+  --color-fd-info: var(--l-info);
+  --color-fd-warning: var(--l-warning);
+  --color-fd-error: var(--l-danger);
+  --color-fd-success: var(--l-success);
+  --color-fd-idea: var(--l-warning);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   3b. Colors: the business accent
+   The scope of LAYER 2b in liana.tokens.css, with the same selector. The
+   bridge declares these three on :root, where they resolve to the green, so
+   the scope declares them again: the active sidebar entry (`text-fd-primary`,
+   `bg-fd-primary/10`), the outline marker and the focus ring then read the
+   blue there.
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-accent='business'],
+[id^='nd-sidebar'] div:has(> button[data-state] > [data-accent='business']),
+:root:has(#nd-page[data-accent='business']) :is(#nd-toc, [data-toc-popover]),
+.liana-pagination > a[href^='/services/liana-business/'] {
+  --color-fd-primary: var(--l-accent);
+  --color-fd-primary-foreground: var(--l-accent-on);
+  --color-fd-ring: var(--l-focus-ring);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   4. Semantic colors (callouts, diffs)
+   ───────────────────────────────────────────────────────────────────────────
+   Fumadocs declares these nine variables in a SINGLE `@theme static`, with no
+   light variant. The `@theme static` stays, because Tailwind needs it to
+   generate the utilities (`text-fd-warning`, `bg-fd-success` and so on), but
+   the five STATE colors only get a fallback value there. Sections 2 and 3
+   override them per theme in unlayered CSS, which wins.
+
+   The four DIFF colors are shared: they are very low alpha backgrounds and
+   symbols, which hold up on either background.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme static {
+  /* Fallback, never used as is. See sections 2 and 3. */
+  --color-fd-info: #7dd3fc;
+  --color-fd-warning: #ffa700;
+  --color-fd-error: #e24e1b;
+  --color-fd-success: #00ff66;
+  --color-fd-idea: #ffa700;
+
+  --color-fd-diff-add: rgb(0 255 102 / 0.10);
+  --color-fd-diff-add-symbol: #00ff66;
+  --color-fd-diff-remove: rgb(226 78 27 / 0.12);
+  --color-fd-diff-remove-symbol: #e24e1b;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   5. Layout geometry
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --fd-layout-width: 1440px;   /* matches --liana-container-doc */
+  --fd-sidebar-width: 268px;
+  --fd-toc-width: 268px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   6. Tailwind radii
+   The petal cannot be written as a `--radius-*` value, because Tailwind expects
+   a single length. The symmetric radii go through `@theme`, and the petal is
+   applied with the utility classes of section 8.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   7. Typography of the documentation body
+   Fumadocs renders MDX inside `.prose`. This aligns its scale with the tokens.
+   liana.chrome.css re-asserts these values unlayered and sets the final
+   documentation scale. See hard rule 2 at the top of that file.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .prose {
+    --tw-prose-body: var(--l-text);
+    --tw-prose-headings: var(--l-text-strong);
+    --tw-prose-bold: var(--l-text-strong);
+    --tw-prose-links: var(--l-accent-text);
+    --tw-prose-code: var(--l-code-text);
+    --tw-prose-quotes: var(--l-text-muted);
+    --tw-prose-quote-borders: var(--l-accent);
+    --tw-prose-hr: var(--l-border);
+    --tw-prose-th-borders: var(--l-border);
+    --tw-prose-td-borders: var(--l-border);
+
+    font-family: var(--liana-font-sans);
+    font-size: var(--liana-text-body);          /* 17px, .guide__body */
+    line-height: var(--liana-leading-body);     /* 1.7, .guide__body */
+  }
+
+  /* Headings. Scale and rhythm taken from the `.guide__*` block of
+     lianawallet.com: h1 56 / h2 32 (mt 56, mb 16) / h3 22 (mt 32, mb 12), all
+     at weight 600. */
+  .prose :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--liana-font-sans);
+    font-weight: var(--liana-weight-semibold);
+    color: var(--l-text-heading);
+    line-height: var(--liana-leading-tight);
+    text-wrap: balance;
+  }
+  .prose h1 {
+    font-size: var(--liana-text-6xl);
+    letter-spacing: var(--liana-tracking-tight);
+  }
+  .prose h2 {
+    font-size: var(--liana-text-4xl);
+    letter-spacing: var(--liana-tracking-tight);
+    margin-top: var(--liana-heading-mt-2);
+    margin-bottom: var(--liana-heading-mb-2);
+  }
+  .prose h3 {
+    font-size: var(--liana-text-2xl);
+    margin-top: var(--liana-heading-mt-3);
+    margin-bottom: var(--liana-heading-mb-3);
+  }
+  .prose h4 { font-size: var(--liana-text-lg); line-height: var(--liana-leading-ui); }
+  .prose h5,
+  .prose h6 { font-size: var(--liana-text-base); line-height: var(--liana-leading-ui); }
+
+  @media (max-width: 767px) {
+    .prose h1 { font-size: var(--liana-text-5xl); }   /* 40px */
+    .prose h2 { font-size: var(--liana-text-3xl); }   /* 26px */
+    .prose h3 { font-size: var(--liana-text-xl); }    /* 20px */
+    .prose .lead,
+    #nd-page [data-lead] { font-size: var(--liana-text-lg); }  /* 18px */
+  }
+
+  /* Vertical rhythm of the body */
+  .prose :is(p, ul, ol) { margin-bottom: var(--liana-block-mb); text-wrap: pretty; }
+  .prose :is(ul, ol) { padding-inline-start: var(--liana-list-indent); }
+  .prose li { margin-bottom: var(--liana-list-item-mb); }
+  .prose strong { color: var(--l-text-strong); font-weight: var(--liana-weight-semibold); }
+
+  /* Page lead, from `.guide__header .lead` */
+  .prose .lead,
+  #nd-page [data-lead] {
+    font-size: var(--liana-text-xl);
+    line-height: var(--liana-leading-snug);
+    color: var(--l-text-lead);
+  }
+
+  /* Anchors: the targeted heading must not slide under the sticky header. */
+  .prose :is(h1, h2, h3, h4, h5, h6):target,
+  .prose :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: calc(var(--fd-header-height, 48px) + var(--liana-space-6));
+  }
+
+  /* Body links, exactly the treatment of `.guide__body a`: accent, underlined,
+     `text-underline-offset: 3px`, and a hover that switches to the heading
+     color (white on the dark page). */
+  .prose a:not(:where(.not-prose a, [data-card] a)) {
+    color: var(--l-accent-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--liana-duration-base) var(--liana-ease);
+  }
+  .prose a:not(:where(.not-prose a, [data-card] a)):hover {
+    color: var(--l-text-heading);
+  }
+
+  /* Inline code */
+  .prose :not(pre) > code {
+    font-family: var(--liana-font-mono);
+    font-size: 0.875em;
+    background: var(--l-code-inline-bg);
+    border: 1px solid var(--l-border);
+    border-radius: var(--liana-radius-sm);
+    padding: 0.1em 0.36em;
+    font-weight: var(--liana-weight-regular);
+  }
+  .prose :not(pre) > code::before,
+  .prose :not(pre) > code::after { content: none; }
+
+  /* Quote: an accent hairline and no italics (the product uses none). */
+  .prose blockquote {
+    font-style: normal;
+    border-inline-start: 2px solid var(--l-accent);
+    color: var(--l-text-muted);
+  }
+  .prose blockquote p::before,
+  .prose blockquote p::after { content: none; }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   8. Petal utilities: the Liana signature shape, available as classes
+   In Tailwind v4, `@utility` generates real, composable utilities.
+   Example: <div className="petal-xl bg-fd-card p-8">…</div>
+   ─────────────────────────────────────────────────────────────────────────── */
+@utility petal-xs   { border-radius: var(--liana-petal-xs); }
+@utility petal-sm   { border-radius: var(--liana-petal-sm); }
+@utility petal-md   { border-radius: var(--liana-petal-md); }
+@utility petal-lg   { border-radius: var(--liana-petal-lg); }
+@utility petal-xl   { border-radius: var(--liana-petal-xl); }
+@utility petal-2xl  { border-radius: var(--liana-petal-2xl); }
+@utility petal-pill { border-radius: var(--liana-petal-pill); }
+
+@utility petal-xs-alt  { border-radius: var(--liana-petal-xs-alt); }
+@utility petal-sm-alt  { border-radius: var(--liana-petal-sm-alt); }
+@utility petal-md-alt  { border-radius: var(--liana-petal-md-alt); }
+@utility petal-lg-alt  { border-radius: var(--liana-petal-lg-alt); }
+@utility petal-xl-alt  { border-radius: var(--liana-petal-xl-alt); }
+@utility petal-2xl-alt { border-radius: var(--liana-petal-2xl-alt); }
+
+/* Tables: the stripe is resolved per theme (the site's pattern comes from a
+   light page). */
+@layer components {
+  #nd-page table tbody tr:nth-child(even) { background: var(--l-table-stripe); }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   9. Targeted adjustments to Fumadocs components
+   Only what carries the brand. Everything else inherits the tokens above, and
+   liana.chrome.css has the last word on these components.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Cards of the MDX grid (<Cards> and <Card>): petal radius */
+  #nd-page [data-card],
+  .fd-card {
+    border-radius: var(--liana-petal-md);
+  }
+
+  /* Code blocks */
+  #nd-page figure[data-rehype-pretty-code-figure] pre,
+  #nd-page pre {
+    border-radius: var(--liana-petal-md);
+    font-family: var(--liana-font-mono);
+    font-size: var(--liana-text-sm);
+    line-height: var(--liana-leading-code);
+  }
+
+  /* Active sidebar item: the accent, no pill */
+  #nd-sidebar [data-active='true'] {
+    color: var(--l-accent-text);
+    background: var(--l-accent-tint);
+    border-radius: var(--liana-petal-sm);
+  }
+
+  /* Scrollbars of the scrollable areas */
+  .fd-scroll-container::-webkit-scrollbar-thumb {
+    background: var(--l-border-strong);
+  }
+}

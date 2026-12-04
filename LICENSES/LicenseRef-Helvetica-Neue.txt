@@ -1,0 +1,12 @@
+Helvetica Neue is a proprietary typeface. The font software is the property of
+Monotype Imaging Inc. and its licensors; "Helvetica" is a trademark of Monotype
+Imaging Inc.
+
+The four .woff2 files in src/app/fonts/ are the exact subset served by
+lianawallet.com and are used here under Wizardsardine's existing licence for
+that website. They are not covered by the BSD-3-Clause or CC-BY-SA-4.0 licences
+of this repository, and they may not be copied, redistributed or reused outside
+this site.
+
+If you fork this repository for another purpose, replace them with a typeface
+you are licensed to use.

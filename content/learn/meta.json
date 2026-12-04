@@ -1,0 +1,28 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Learn",
+  "description": "Understand how Liana works, away from the keyboard.",
+  "icon": "Lightbulb",
+  "root": true,
+  "pages": [
+    "index",
+    "---The idea---",
+    "how-liana-works",
+    "spending-paths",
+    "timelocks",
+    "wallet-policies",
+    "---Under the hood---",
+    "descriptors",
+    "miniscript",
+    "script-types",
+    "psbts",
+    "descriptor-registration",
+    "backends",
+    "---Security and privacy---",
+    "threat-model",
+    "privacy",
+    "reproducible-builds",
+    "---Words---",
+    "glossary"
+  ]
+}

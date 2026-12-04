@@ -1,0 +1,241 @@
+import Link from 'fumadocs-core/link';
+import {
+  type Device,
+  devices,
+  firmwareLabel,
+  getDevice,
+  getLineup,
+  getModel,
+  modelPhotoSrc,
+} from '@/lib/devices';
+
+/**
+ * The five renderings of `src/lib/devices.ts`.
+ *
+ * `<DeviceMatrix />`: every device, on `/devices/`.
+ * `<TaprootDevices devices={['ledger']} />`: some devices and their Taproot
+ * floor, on a page whose wallets are always Taproot.
+ * `<DeviceFirmware device="ledger" />`: one device, on its own page.
+ * `<DeviceModels device="ledger" />`: the models of a device as a row of
+ * photos, each a link to the model's page.
+ * `<DevicePhoto device="ledger" model="nano-x" />`: one of those photos, at
+ * the top of the model's page.
+ *
+ * The first two are ordinary tables, so they inherit the table styling in
+ * liana.chrome.css and scroll inside their own container on a narrow screen.
+ */
+
+function FirmwareCell({ value }: { value: Device['p2wsh'] }) {
+  if (value.unsupported) {
+    return <span className="liana-device-no">Not supported</span>;
+  }
+  if (!value.version) {
+    return <span className="liana-device-unknown">Not published</span>;
+  }
+  return (
+    <>
+      {value.of ? <span className="liana-device-of">{value.of} </span> : null}
+      {value.version} or later
+    </>
+  );
+}
+
+/**
+ * The caution of a device, under each of its two firmware floors in the
+ * matrix. Its two lines stay whole, so the cell shows two lines of it and no
+ * more. The `title` holds the whole fact: a tooltip for the pointer, and the
+ * description a screen reader gives after the link's own words.
+ */
+function Caution({ value }: { value: Device['caution'] }) {
+  if (!value) return null;
+  return (
+    <Link href={value.href} className="liana-device-caution" title={value.detail}>
+      <span>{value.lines[0]} </span>
+      <span>{value.lines[1]}</span>
+    </Link>
+  );
+}
+
+export function DeviceMatrix() {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Models</th>
+          <th>SegWit (P2WSH)</th>
+          <th>Taproot (P2TR)</th>
+          <th>Connection</th>
+          <th>Liana</th>
+        </tr>
+      </thead>
+      <tbody>
+        {devices.map((device) => (
+          <tr key={device.slug}>
+            <td>
+              <Link href={`/devices/${device.slug}/`}>{device.name}</Link>
+            </td>
+            <td>{device.models}</td>
+            <td>
+              <FirmwareCell value={device.p2wsh} />
+              <Caution value={device.caution} />
+            </td>
+            <td>
+              <FirmwareCell value={device.taproot} />
+              <Caution value={device.caution} />
+            </td>
+            <td>{device.connection}</td>
+            <td>
+              <Link href={`/changelog/${device.since}/`}>{device.since}</Link>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * The models of a device, each a photo above its name, each a link to its page.
+ *
+ * A list, so a screen reader announces how many models there are. The photo
+ * has an empty `alt`: the name right under it is the link's text, and a
+ * description of the picture between the two would only delay it. The model's
+ * own page carries the description (`<DevicePhoto />`).
+ *
+ * A plain <img>, like `<Figure>`: the export has no image server. The width and
+ * height attributes give the browser the ratio before the file arrives.
+ */
+export function DeviceModels({ device: slug }: { device: string }) {
+  const device = getDevice(slug);
+
+  return (
+    <ul className="liana-models not-prose" aria-label={`${device.name} models`}>
+      {getLineup(device).map((model) => (
+        <li key={model.slug}>
+          <Link
+            href={`/devices/${device.slug}/${model.slug}/`}
+            data-card
+            className="liana-model"
+          >
+            {/* biome-ignore lint/performance/noImgElement: static export, no image server */}
+            <img
+              src={modelPhotoSrc(device, model)}
+              alt=""
+              width={model.photo.width}
+              height={model.photo.height}
+              loading="lazy"
+              decoding="async"
+            />
+            {/* The space parts the two in the link's name: "Nano X Two buttons". */}
+            <span className="liana-model__name">{model.name}</span>{' '}
+            {model.note ? <span className="liana-model__note">{model.note}</span> : null}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The photo of one model, at the top of its page. It is the first thing under
+ * the title, so it loads at once and its room is reserved.
+ */
+export function DevicePhoto({
+  device: slug,
+  model: modelSlug,
+}: {
+  device: string;
+  model: string;
+}) {
+  const device = getDevice(slug);
+  const model = getModel(device, modelSlug);
+
+  return (
+    <div className="liana-model-photo not-prose">
+      {/* biome-ignore lint/performance/noImgElement: static export, no image server */}
+      <img
+        src={modelPhotoSrc(device, model)}
+        alt={model.photo.alt}
+        width={model.photo.width}
+        height={model.photo.height}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  );
+}
+
+/**
+ * Some devices and their Taproot (P2TR) floor, for a page whose wallets are
+ * always Taproot, such as Liana Business. Two columns: the device with its
+ * models, and the firmware it needs.
+ */
+export function TaprootDevices({ devices: slugs }: { devices: string[] }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Signing device</th>
+          <th>Firmware</th>
+        </tr>
+      </thead>
+      <tbody>
+        {slugs.map(getDevice).map((device) => (
+          <tr key={device.slug}>
+            <td>
+              <Link href={`/devices/${device.slug}/`}>{device.name}</Link>
+              {device.models !== device.name ? ` (${device.models})` : null}
+            </td>
+            <td>
+              <FirmwareCell value={device.taproot} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function DeviceFirmware({ device: slug }: { device: string }) {
+  const device = getDevice(slug);
+
+  return (
+    <table>
+      <tbody>
+        <tr>
+          <td>
+            <strong>Models</strong>
+          </td>
+          <td>{device.models}</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Connection</strong>
+          </td>
+          <td>{device.connectionDetail ?? device.connection}</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>For a SegWit (P2WSH) wallet</strong>
+          </td>
+          <td>{firmwareLabel(device.p2wsh)}</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>For a Taproot (P2TR) wallet</strong>
+          </td>
+          <td>{firmwareLabel(device.taproot)}</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Supported since</strong>
+          </td>
+          <td>
+            <Link href={`/changelog/${device.since}/`}>Liana {device.since}</Link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}

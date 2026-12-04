@@ -1,0 +1,102 @@
+---
+title: Liana 14.0
+description: Reworks the home page, the menu and the payment history, and lowers the default dust output limit to 500 sats.
+version: '14.0'
+summary: 'Interface rework, dust limit lowered to 500 sats'
+date: 2026-04-17
+release: https://github.com/wizardsardine/liana/releases/tag/v14.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/14.0/sardine-dust-net.webp"
+  alt="The sardine witch swoops past a cloud of tiny coins marked with the bitcoin sign and scoops them into a fine-meshed net hanging from her wand, where none of them slips through."
+  width={1920}
+  height={960}
+  caption="Liana 14.0 lowers the default dust output limit from 5,000 sats to 500 sats."
+  priority
+/>
+
+## Upgrading
+
+14.0 is an optional upgrade. The release notes list no change to the descriptor
+or to the backup files.
+
+14.0 redraws the home page, the menu, the payment history, the panel titles and
+the sidebar. It renames several menu entries. The default dust output limit
+drops from 5,000 sats to 500 sats, so Liana accepts an output of 500 sats or
+more instead of refusing anything under 5,000 sats.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana GUI
+
+- Reworked the home page, the menu, the payment history, the panel titles and the
+  sidebar. Fixed the menu width and renamed the menu entries.
+
+<Figure
+  src="/images/changelog/14.0/homepage_v14.webp"
+  alt="Liana 14.0's dashboard: a fixed-width sidebar with Dashboard, Send, Receive and Drafts & Approvals above Recovery, Transactions, Coins/UTXOs and Settings, next to the balance, a recovery-path notice with a Reset timelock button, and the payments history"
+  width={1634}
+  height={1024}
+/>
+
+- Added support for importing an xpub from a Coldcard `ccxp` file. See
+  [Coldcard](/devices/coldcard/).
+- Displayed the BitBox pairing code when Taproot is enabled during key selection
+  in the installer.
+- Added an option to export the encrypted descriptor in **Settings** >
+  **Import/Export**, and improved the wording of the export buttons.
+- Showed derivation paths in a tooltip for air-gapped devices in the decrypt
+  modal.
+- Warned in the decrypt modal that entering a mnemonic is unsafe.
+- Changed the default fiat price source to mempool.space, and added a disclaimer
+  about fiat prices coming from third parties.
+- Added a User-Agent header to the CoinGecko requests and to every Liana Connect
+  request.
+- Redirected to the login page on an authentication error for a Liana Connect
+  wallet.
+- Updated signing device aliases from the key editing modal in the installer.
+- Required a PSBT to be saved before you can export it. Liana advances the
+  change address index only when it saves the draft, so exporting an unsaved
+  draft could reuse a change address.
+- Truncated amounts with more than 8 decimals, with an explicit message.
+
+### Liana
+
+- Changed the default dust output limit from 5,000 sats to 500 sats.
+
+## Fixes
+
+### Liana GUI
+
+- Fixed a panic during GUI window resizing.
+- Fixed the display of the previous addresses card.
+- Fixed empty fiat labels when the maximum is selected in the spend panel.
+- Made it clearer when an output set to the maximum falls under the dust limit.
+- Fixed the wording for coin expiration status.
+- Fixed the wording for devices that do not support Taproot Miniscript.
+- Removed the label shown for outputs the wallet does not own.
+- Fixed the descriptor not being populated when importing from a backup in the
+  Liana Connect flow.
+- Fixed a message that was not forwarded to the decrypt modal in the Liana
+  Connect flow.
+- Fixed the alignment of the decrypt modal and the scroll bar overlapping it.
+- Fixed the backup descriptor button in **Settings** > **Wallet**.
+- Fixed the panel title color when embedded in buttons in the settings.
+- Fixed the display of a login error.
+- Checked whether a provider key fingerprint has already been added.
+- Used the default alias for provider keys.
+- Mapped the Liana Connect error for a draft that the coins cannot cover to the
+  `InsufficientFunds` spend result, instead of failing on the response.
+- Showed the pasted value in the BTC amount form even when it is invalid.
+- Created the network directory when it does not exist.
+- Fixed the inconsistency between the text and the icon of the paste an xpub
+  option.
+
+### Lianad
+
+- Fixed the startup of a Liana-managed `bitcoind` by retrying on an RPC
+  authentication error (401).

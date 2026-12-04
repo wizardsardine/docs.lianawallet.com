@@ -1,0 +1,61 @@
+---
+title: Specter DIY
+sidebarTitle: Overview
+description: What Liana supports on the Specter DIY you build yourself, what it cannot do with it, and how to fix common problems.
+icon: BrandSpecter
+---
+
+Liana talks to the Specter DIY over USB and cannot ask it to display an
+address.
+
+## You will need
+
+<DeviceFirmware device="specter-diy" />
+
+<DeviceModels device="specter-diy" />
+
+- **Connection:** USB, through the board's micro-USB port.
+
+## What is specific to Specter DIY
+
+- **USB off by default:** Liana sees the Specter DIY only after you turn on
+  **USB communication** under its **Device settings** and restart it.
+- **Address check by QR code:** In the **Verify address** window, Liana shows
+  a QR code for the Specter DIY under **Other options**. The Specter DIY scans
+  it with its QR scanner, an optional part of the build.
+- **Wallet name on the Specter DIY:** Liana registers the descriptor as
+  `Liana-<checksum>`. Look for that name under **Wallets** on the Specter DIY.
+- **Firmware updates:** An old Specter DIY needs a stop on the way, as
+  [Update the firmware](/devices/specter-diy/build/#update-the-firmware) shows.
+- **Simulator:** Liana detects the
+  [Specter DIY simulator](https://github.com/cryptoadvance/specter-diy/blob/master/docs/simulator.md)
+  on the same computer as `specter-simulator`.
+
+<Figure src="/images/devices/specter-diy/specter-verify-address-options.webp" alt="Liana's Verify address window with a Specter DIY entry marked by a warning, its tooltip, and Other options expanded to Show QR code." width={1920} height={1171} caption="Liana cannot ask a Specter DIY to display an address, so it offers a QR code under Other options." />
+
+## Known limitations
+
+- **No firmware check:** Liana cannot read the firmware version of a Specter
+  DIY. It does not block a Taproot wallet on a firmware below the floor in the
+  table.
+- **No registration check:** Liana cannot tell whether a Specter DIY holds the
+  wallet, and never marks one `Registered` under **Settings**.
+- **USB only:** Liana reaches a Specter DIY over USB, although the Specter DIY
+  project recommends QR codes or the SD card. The address QR code is the only
+  one Liana shows for a Specter DIY.
+- **Physical protection:** The board's microcontroller alone protects the key,
+  unless you store it on a smartcard through a Specter Shield.
+
+## Fix common problems
+
+| Symptom | Fix |
+| --- | --- |
+| Liana does not list the Specter DIY | Turn on **USB communication** and restart the Specter DIY. Unlock it and load the key. Use the micro-USB port and a data cable. On Linux, install the udev rules and join the `dialout` group. |
+| Registration fails, and the error details include `Some keys don't belong to the <network> network!` | Switch the Specter DIY to the wallet's network, then register again. |
+| Registration fails, and the error details include `Wallet with this descriptor already exists` | This Specter DIY already holds the wallet. You have nothing to do. |
+| The Specter DIY shows `Can't verify address with unknown index` | You scanned the **Show QR code** of the **Address** window. Scan the one under **Other options** in **Verify address**. |
+| The Specter DIY shows `Can't find wallet owning address` | Register the descriptor on this Specter DIY and check its network. If it still fails, do not use the address. |
+| Liana shows `This signing device is not part of this spending path.` | This Specter DIY holds a key of this wallet, but none for the path the transaction spends from. Connect the one that does. |
+
+[Fix device detection](/guides/troubleshooting/device-not-detected/) covers the
+other detection problems.

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Jade",
+  "description": "Use a Blockstream Jade with Liana.",
+  "pages": ["index", "jade", "jade-plus", "jade-core"]
+}

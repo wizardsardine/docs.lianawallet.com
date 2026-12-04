@@ -1,0 +1,32 @@
+---
+title: Liana 0.3.1
+description: A patch release for 0.3 whose installer stores the mnemonic of a hot key and shows it for backup.
+version: '0.3.1'
+summary: 'Hot key backup fix'
+date: 2023-03-30
+release: https://github.com/wizardsardine/liana/releases/tag/0.3.1
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/0.3.1/sardine-hat-catch.webp"
+  alt="The sardine witch dives head first toward an open laptop where a white-hot key glows, and catches in her hat band a sheet of scribbled words that flew off its screen."
+  width={1920}
+  height={960}
+  caption="Liana 0.3.1 stores the mnemonic of a hot key used only in the primary path, and shows it for backup."
+  priority
+/>
+
+## Upgrading
+
+Install 0.3.1 rather than 0.3. It fixes one bug of the 0.3 installer and
+changes nothing else. [Liana 0.3](/changelog/0.3/) lists what the 0.3 release
+added.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Fixes
+
+- Fixed the installer missing a [hot key](/devices/hot-key/) used only in the
+  primary path. In that case, Liana 0.3 did not store the mnemonic of that key
+  and skipped the **Backup your mnemonic** screen.

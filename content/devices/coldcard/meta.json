@@ -1,0 +1,6 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Coldcard",
+  "description": "Use a Coldcard with Liana.",
+  "pages": ["index", "mk4", "mk5", "q"]
+}

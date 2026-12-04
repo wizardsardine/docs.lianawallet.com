@@ -1,0 +1,20 @@
+import { createFromSource } from 'fumadocs-core/search/server';
+import { source } from '@/lib/source';
+
+/**
+ * The search index, exported once at build time.
+ *
+ * `staticGET` (not `GET`) serialises the whole Orama database into the response
+ * body instead of answering a query. Under `output: 'export'` this route becomes
+ * the single file `out/api/search.json`, which the browser downloads on first
+ * search. See src/components/search.tsx.
+ *
+ * The `.json` in the route segment is what gives the emitted file an extension.
+ * Without it the asset is served as `application/octet-stream` by a default
+ * nginx mime map, and it sits awkwardly inside trailing-slash handling.
+ */
+export const revalidate = false;
+
+export const { staticGET: GET } = createFromSource(source, {
+  language: 'english',
+});

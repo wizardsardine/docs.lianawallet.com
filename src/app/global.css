@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIANA DOCS: stylesheet entry point
+
+   IMPORT ORDER IS LOAD-BEARING. The Liana bridge must come AFTER the Fumadocs
+   preset, otherwise Fumadocs' own defaults win and the page renders on
+   hsl(0 0% 7%) instead of the Liana off-black (#141414).
+
+     1. tailwindcss            utilities, @theme, @utility
+     2. fumadocs-ui presets    component styles + default --color-fd-* values
+     3. liana.tokens.css       Liana primitives (--liana-*) + semantics (--l-*)
+     4. liana.fumadocs.css     the bridge: --l-* → --color-fd-*
+     5. liana.chrome.css       this project's own chrome styling
+
+   Files 3 and 4 hold the tokens and the bridge; file 5 holds everything else.
+   DESIGN.md explains what goes where. File 5 styles selectors only; it must never
+   redefine a --color-fd-* variable, because the bridge is the single point of
+   translation between the two systems.
+
+   No `@source` directive for fumadocs-ui: since v16 the preset ships
+   pre-generated stylesheets with `@source inline(...)` class lists of its own.
+   Scanning the fumadocs-ui dist folder with a glob was a v15 requirement and is
+   now dead weight, though every v15-era tutorial still tells you to add it. (The glob
+   itself is not written out here: it contains the two characters that close a
+   CSS comment, which silently turns the rest of this block into a parse error.)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@import './liana.tokens.css';
+@import './liana.fumadocs.css';
+@import './liana.chrome.css';

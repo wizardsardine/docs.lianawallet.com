@@ -1,0 +1,115 @@
+---
+title: Signing devices
+sidebarTitle: Overview
+description: Find your signing device, check its firmware, and register the Liana descriptor on it.
+icon: Calculator
+---
+
+## Check that Liana supports your device
+
+Read the column of your wallet type. Liana creates a Taproot (P2TR) wallet
+unless you select **Segwit** under **Descriptor type** when you create it, for a
+SegWit (P2WSH) wallet.
+
+<DeviceMatrix />
+
+- **Taproot:** Every key of a Taproot wallet needs a device that supports it.
+  [Pick the descriptor type](/guides/choose-a-policy/#pick-the-descriptor-type)
+  shows what Liana does with a key whose device does not.
+- **A device not in the table:** Liana needs a device that implements
+  [Miniscript](/learn/miniscript/) descriptors. Ask its manufacturer whether it
+  does.
+
+## How each device connects
+
+Devices reach Liana in one of two ways:
+
+- **USB:** Ledger, Coldcard, BitBox, Blockstream Jade and Specter DIY. Liana
+  uses the device while it is connected and unlocked, and a Ledger only once
+  its Bitcoin app is open.
+- **SD card:** Coldcard and Krux. A Coldcard works over USB, and from
+  Liana 11.0 also from an SD card, if you prefer not to connect it to the
+  computer. A Krux works only from an SD card. Without a USB connection, Liana
+  does not detect the device. You move the descriptor and each transaction
+  between Liana and the device as files, as
+  [Sign air-gapped](/guides/air-gapped-signing/) describes.
+
+[The Blockstream Jade page](/devices/jade/#what-is-specific-to-blockstream-jade)
+shows how to keep a Jade on USB.
+
+## Why every device needs the descriptor
+
+Registering loads the wallet's [descriptor](/learn/descriptors/) onto the
+signing device. The device then knows the whole policy, not only its own key,
+and can show you the wallet's addresses. Registration also confirms that the
+device can handle the policy.
+[The Miniscript page](/learn/miniscript/#what-miniscript-requires-from-the-signing-device)
+explains what the device does with it.
+
+Register the descriptor on every device that holds a key of the wallet,
+recovery keys included. A recovery key may sign years from now, in someone
+else's hands, so registering it now tells you whether its device accepts the
+wallet.
+
+<Figure src="/images/devices/index/register-descriptor-step.webp" alt="Liana's Register descriptor step, with the descriptor template, keys @0 and @1, and a connected Ledger listed under Select signing device to register descriptor on." width={1920} height={1171} caption="Liana adds this step when a key of the new wallet comes from a signing device." />
+
+Keep the backup that [Back up your wallet](/get-started/back-up/) describes, even
+for a wallet registered on every device, as
+[Where each device keeps the registration](/learn/descriptor-registration/#where-each-device-keeps-the-registration)
+explains.
+
+## Why you check on the device's screen
+
+The computer that runs Liana can be compromised. Malware can show you an
+address that is not yours, or change a payment before you approve it. The
+screen of the signing device is your independent check. See
+[The computer running Liana is compromised](/learn/threat-model/#the-computer-running-liana-is-compromised).
+
+- **Registration:** The device shows the policy. The keys and the timelock on
+  its screen are the ones that count, not the ones in Liana.
+- **Receive address:** Liana asks a device connected over USB to display the
+  address. It cannot ask a Specter DIY or a device on an SD card.
+- **Transaction:** Read the destination address and the amount on the device
+  before you approve.
+
+<Figure src="/images/devices/index/register-on-ledger.webp" alt="Two pages of a Ledger Nano S Plus screen, Wallet policy (1/2) and (2/2), showing a descriptor template that ends with older(52596)." width={1048} height={256} caption="Read the wallet policy on the device, timelock included, before you approve it. In this example, the Nano S Plus shows it over two pages." />
+
+<Callout type="error" title="The device shows something different?">
+  Reject on the device. Do not share that address or broadcast that
+  transaction until you know why the two screens disagree.
+</Callout>
+
+## Use MVMS
+
+When a spending path needs several keys, we at Wizardsardine recommend taking
+them from different manufacturers, to build what is called a
+[multi-vendor multisig](/learn/glossary/#multi-vendor-multisig-mvms) (MVMS).
+A flaw in one manufacturer's firmware then exposes a single key, which stays
+short of the threshold. A path with one key gets no such protection. See
+[A multi-vendor multisig (MVMS) contains the risk](/learn/threat-model/#a-multi-vendor-multisig-mvms-contains-the-risk).
+
+## Open your device's page
+
+<Cards>
+  <Card href="/devices/ledger/" title="Ledger">
+    Nano S Plus, Nano X, Stax, Flex and Nano Gen5, over USB.
+  </Card>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Mk4, Mk5 and Q, over USB or an SD card.
+  </Card>
+  <Card href="/devices/bitbox/" title="BitBox">
+    BitBox02 and BitBox02 Nova, over USB.
+  </Card>
+  <Card href="/devices/jade/" title="Blockstream Jade">
+    Jade Classic, Jade Plus and Jade Core, over USB.
+  </Card>
+  <Card href="/devices/specter-diy/" title="Specter DIY">
+    The device you assemble yourself, over USB.
+  </Card>
+  <Card href="/devices/krux/" title="Krux">
+    Maix Amigo and other Krux devices, over an SD card.
+  </Card>
+  <Card href="/devices/hot-key/" title="Hot key">
+    A key that Liana generates and keeps on this computer.
+  </Card>
+</Cards>

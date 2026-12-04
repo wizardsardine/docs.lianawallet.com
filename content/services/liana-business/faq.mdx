@@ -1,0 +1,123 @@
+---
+title: Questions about Liana Business
+sidebarTitle: FAQ
+description: Signing in, finding a wallet, signing devices, backups, and where everyday tasks are documented.
+icon: MessageCircleQuestionMark
+---
+
+## Why can't I see my organization or my wallet?
+
+A Participant sees a wallet from the **Set keys** stage on, as
+[How a wallet gets set up](/services/liana-business/#how-a-wallet-gets-set-up) explains. An
+organization with no wallet you can open is not listed either. Ask your Wallet
+Manager where the wallet stands.
+
+If Liana Business shows `Contact Wizardsardine to create an account.`, your
+email address belongs to no organization yet. Check that you signed in with
+the address your Wallet Manager entered for your key. To create an
+organization, see
+[Create your organization](/services/liana-business/#create-your-organization).
+
+## Why does the Set keys screen say No keys assigned to you?
+
+Your email address is not the signer of any **Internal** key of this wallet.
+Ask your Wallet Manager to check it, as
+[Select your key](/services/liana-business/add-your-key/#select-your-key) explains.
+
+## The token email did not arrive?
+
+Check your spam folder first. If the email is not there, select
+**Resend token**, or **Change email** if the address was wrong, as
+[Enter the token](/services/liana-business/add-your-key/#enter-the-token) shows.
+
+## Which signing devices can hold a key?
+
+[Add your key](/services/liana-business/add-your-key/#you-will-need)
+lists the devices and their minimum versions. If a device does not work,
+Liana Business names the problem on its card, such as
+`Please unlock the device` or a firmware version to upgrade to.
+
+You can also add a key without connecting its device, from an xpub file or by
+pasting the xpub. See
+[Add your key](/services/liana-business/add-your-key/#add-your-extended-public-key).
+
+## Can one device hold two keys of the same wallet?
+
+No. Liana Business marks a device that already holds a key of the wallet
+**Already used**, as
+[Connect your signing device](/services/liana-business/add-your-key/#connect-your-signing-device)
+shows.
+
+## I skipped registration. How do I register later?
+
+Open the wallet, then go to **Settings** > **Wallet** and select
+**Register on device** with the device connected. See
+[Descriptor registration](/learn/descriptor-registration/) for what the device
+checks once it knows the wallet.
+
+## How do I back up the wallet's descriptor?
+
+Select **Back up encrypted descriptor** in **Settings** > **Wallet**, as
+[Find the descriptor](/guides/recovery/lost-descriptor/#copy-the-descriptor-from-liana)
+shows. Store the encrypted file apart from your signing devices, in as many
+private places as you like, as
+[Store the descriptor](/guides/descriptor-backup/)
+lists.
+
+<Figure src="/images/services/liana-business/business-settings-wallet.webp" alt="The Wallet settings of Liana Business: the wallet descriptor, and the Back up encrypted descriptor and Register on device buttons." width={1920} height={1171} caption="Settings > Wallet holds the descriptor backup and the registration on a device." />
+
+<Callout type="error" title="Keep a copy of the descriptor outside Liana Business">
+  Your signing devices alone cannot spend from this wallet. Spending also
+  needs its descriptor. Without a copy of your own, recovering the wallet
+  depends on Wizardsardine's servers. See
+  [Find the descriptor](/guides/recovery/lost-descriptor/).
+</Callout>
+
+## Can I recover the wallet without Liana Business?
+
+Yes. With the descriptor and enough keys of one spending path, you can spend
+the wallet's bitcoin without Liana Business or Wizardsardine's servers.
+[Recover without Liana](/guides/recovery/recover-with-bitcoin-core/) shows how,
+and which signing devices it works with.
+
+<Figure src="/images/services/liana-business/descriptor-copy-dependence.webp" alt="Two rows compare how a Liana Business wallet spends: without a copy of your own, its descriptor comes only from Wizardsardine's servers; with your own .bip138 copies, decrypted with a signing device or an xpub, and keys on a Coldcard or a Krux, Bitcoin Core can recover the wallet without those servers." width={1920} height={1160} caption="The two rows differ only in where the descriptor comes from." />
+
+## How do I send, receive or recover bitcoin?
+
+An **Active** wallet opens in the Liana interface, and these tasks work as in
+Liana:
+
+- [Receive bitcoin](/get-started/receive/), and check each address on your
+  signing device.
+- [Send bitcoin](/guides/send/) with the keys of the primary path.
+- [Refresh coins](/guides/refresh-coins/) before a recovery path opens on
+  them.
+- [Start a recovery](/guides/recovery/) with a recovery path, once its
+  timelock has passed.
+
+## Can we change the spending policy?
+
+Not once the wallet is in use, because the policy is part of the wallet's
+[descriptor](/learn/glossary/#descriptor). Every address of the wallet commits
+to that policy, so the bitcoin it has received stays locked by it on-chain, as
+[A policy is fixed once the wallet exists](/learn/wallet-policies/#a-policy-is-fixed-once-the-wallet-exists)
+explains. A new policy means a new wallet, then a payment that moves your coins
+to it. In Liana Business, Wizardsardine builds the policy of every wallet, so
+contact Wizardsardine to set up the new one.
+
+Before approving the policy, the Wallet Manager can still ask for changes, as
+[Approve the spending policy](/services/liana-business/#approve-the-spending-policy)
+explains.
+
+## Which languages does Liana Business speak?
+
+English, French, Italian and Portuguese. Select one in the header of the sign-in
+screens, or in **Settings** > **General**.
+
+## My session expired?
+
+Liana Business shows
+`Failed to connect with account … The session may have expired.` and removes
+the account from the list. Sign in again. If other accounts remain, select
+**Connect with another email** first, then enter your email address and a new
+token.

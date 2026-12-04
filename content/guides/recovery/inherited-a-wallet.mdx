@@ -1,0 +1,284 @@
+---
+title: Claim an inheritance
+description: Open a wallet that someone left you, and find out when your key can move its bitcoin.
+icon: Users
+---
+
+## Gather what you received
+
+You need two things:
+
+- **Your recovery key:** A [signing device](/learn/glossary/#signing-device),
+  such as a Ledger, a Coldcard or a BitBox02, with the PIN or password that
+  unlocks it. The
+  [seed phrase](/learn/glossary/#seed-phrase) of that key works too: 12 to 24
+  words on paper or metal.
+- **The [descriptor](/learn/glossary/#descriptor):** A line of text that starts
+  with `wsh(` or `tr(` and ends with `#` and eight characters. It can also be a
+  file, such as `liana.bip138`. Liana 15.0 and earlier gave that file
+  [another name](/guides/recovery/lost-descriptor/#open-a-backup-from-liana-150-or-earlier).
+
+If one of them is missing, see [Handle a missing piece](#handle-a-missing-piece).
+
+<Callout type="error" title="Enter a signing device's seed phrase on a signing device">
+  Anyone who reads the seed phrase can take the bitcoin. Keep it on paper and
+  sign with the signing device. Enter it on a computer only as the last resort
+  that [Handle a missing piece](#handle-a-missing-piece) describes. Nobody who
+  helps you needs the seed phrase or the PIN.
+  The descriptor cannot move bitcoin. You can show it to a person who helps
+  you, who then sees the wallet's coins.
+</Callout>
+
+## Open the wallet in Liana
+
+The steps below use Liana Connect as the [backend](/learn/glossary/#backend).
+It needs no Bitcoin node on your computer and finds the wallet's past coins
+without a rescan. In exchange, Wizardsardine sees the wallet's information,
+tied to your email address.
+[The Backends page](/learn/backends/) compares the options.
+
+<Accordions>
+<Accordion title="You prefer your own node?">
+
+On **Choose backend**, click **Select** under **Use your own node**. Liana
+skips the login and shows **Import the wallet**. Select **Import a backup** for a
+file, or **Paste a descriptor** for text, then select **Next**. After the
+registration step, Liana asks for Bitcoin Core or an Electrum server, as
+[Choose a backend](/get-started/choose-a-backend/) shows.
+
+If Liana installs Bitcoin Core during these steps, Bitcoin Core finds the
+wallet's past coins during its first sync, which can take some days. Liana
+opens the wallet when that sync ends. Dismiss any rescan Liana suggests once
+the wallet opens.
+
+A Bitcoin Core that is already synced, such as one Liana installed for another
+wallet, needs a [rescan](/guides/rescan/) to find the past coins. If that
+Bitcoin Core is pruned, as the one Liana installs is, follow
+[Work around a pruned node](/guides/rescan/#work-around-a-pruned-node). With an
+Electrum server, Liana scans the whole history of a new wallet on its own.
+
+</Accordion>
+</Accordions>
+
+<Steps>
+
+<Step>
+
+### Install Liana
+
+Download and install Liana as [Install Liana](/get-started/install/) describes.
+A fake copy of Liana can steal the bitcoin, so
+[verify the download](/get-started/verify-your-download/) before you open it.
+
+</Step>
+
+<Step>
+
+### Add an existing wallet
+
+Open Liana. On the **Welcome** screen, under **Add an existing Liana wallet**,
+click **Select**. If Liana opens on **Welcome back** with a list of wallets,
+select **Add wallet** first.
+
+</Step>
+
+<Step>
+
+### Select Liana Connect
+
+On **Choose backend**, click **Select** under **Use Liana Connect**.
+
+<Video src="/videos/guides/recovery/inherited-a-wallet/add-existing-wallet.mp4" caption="Add an existing wallet, then select Liana Connect on Choose backend. Liana then asks for the email address of your account." />
+
+</Step>
+
+<Step>
+
+### Request a login token
+
+Enter your email address in **Email**, then select **Send token**. Liana
+Connect emails you a token.
+
+</Step>
+
+<Step>
+
+### Enter the token
+
+Enter the token from the email in **Token**. Liana logs you in as soon as you
+enter its sixth character, and opens **Add wallet**.
+
+</Step>
+
+<Step>
+
+### Import the descriptor
+
+On **Add wallet**, select **Other options**. Then follow the tab that matches
+what you have:
+
+<Tabs items={['Descriptor text', 'Encrypted file', 'Invitation token']}>
+
+<Tab value="Descriptor text">
+
+Select **Paste a descriptor**, paste the descriptor in **Descriptor**, then
+select **Next**.
+
+If the descriptor is inside a `liana-<checksum>.txt` or
+`liana-backup-<date>.json` file, open that file and copy the descriptor, from
+`wsh(` or `tr(` to the eight characters after `#`.
+
+</Tab>
+
+<Tab value="Encrypted file">
+
+Select **Import a descriptor**, then select the `liana.bip138` file. Liana opens
+**Decrypt backup file**. Connect and unlock your signing device, or give its
+xpub, never your seed phrase.
+[Decrypt an encrypted backup](/guides/recovery/lost-descriptor/#decrypt-an-encrypted-backup)
+shows each option.
+
+</Tab>
+
+<Tab value="Invitation token">
+
+Use this tab if the previous owner shared the wallet with your email address on
+Liana Connect and you received an invitation token by email.
+
+Select **Load a shared wallet**, enter the token in **Invitation token**, and
+select **Next**. Select **Accept**. Liana lists the wallet under
+**Load a previously used wallet**. Select it.
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Skip the seed phrase
+
+On **Import seed phrase**, select **Skip**.
+
+If your key is a [hot key](/devices/hot-key/), the 12 words that Liana
+generated when the owner created the wallet, select the **Import seed phrase**
+entry instead. Enter the 12 words, and select **Next**. Enter the seed phrase
+of a signing device here only as the last resort that
+[Handle a missing piece](#handle-a-missing-piece) describes.
+
+<Figure src="/images/guides/recovery/inherited-a-wallet/import-seed-phrase.webp" alt="Liana's Import seed phrase step with the collapsed Import seed phrase entry above the Skip button." width={1920} height={1171} caption="Select Skip unless your key is a hot key." />
+
+</Step>
+
+<Step>
+
+### Register the descriptor on your signing device
+
+On **Register descriptor**, connect and unlock your signing device, select it in
+the list, and approve the registration on its screen. Then select **Next**. The
+page of your device under [Signing devices](/devices/) shows what it displays.
+
+With a hot key, select **Next**. A device that works from an SD card has its
+own registration steps on its page. If Liana shows
+`This signing device is not related to this Liana wallet.`, the device holds no
+key of this wallet. Connect the signing device of your recovery key instead.
+
+<Figure src="/images/guides/recovery/inherited-a-wallet/register-descriptor.webp" alt="Liana's Register descriptor step with the descriptor template and the two keys of the wallet, the prompt to select the signing device to register the descriptor on, and No signing device detected. Connect one and unlock it." width={1920} height={1171} caption="Liana shows the wallet's policy, then lists the connected signing devices to register it on." />
+
+</Step>
+
+<Step>
+
+### Name the wallet
+
+On **Give your wallet an alias**, replace the name Liana suggests in
+**Wallet alias:** with your own, then select **Next**. Liana shows
+`Installing...`, then `Installed`, and opens the wallet.
+
+<Figure src="/images/guides/recovery/inherited-a-wallet/wallet-alias.webp" alt="Liana's Give your wallet an alias step with Mum's savings in Wallet alias: and the Next button." width={1920} height={1171} caption="Replace the suggested name with your own, then select Next." />
+
+</Step>
+
+</Steps>
+
+## Check when your key can spend
+
+Each coin waits on its own, counted from the block that confirmed it. Nobody
+can shorten the wait.
+
+<Steps>
+
+<Step>
+
+### Read the wait on each coin
+
+Select **Coins/UTXOs**. Each confirmed coin carries a pill: `Available` once the
+first recovery path can spend it, or the time left until it can. Select a coin
+to read the blocks left, as in
+`First recovery path will be available in 144 blocks`, or
+`Recovery path is active` once that path can spend it. Liana counts 144 blocks
+for one day.
+
+<Video src="/videos/guides/recovery/inherited-a-wallet/read-coin-wait.mp4" caption="Select a coin to see whether a recovery path can already spend it. Liana shows Recovery path is active, or the number of blocks left." />
+
+</Step>
+
+<Step>
+
+### Open Recovery
+
+Select **Recovery**. Liana lists each recovery path that can spend at least one
+coin now, with the keys it needs and the amount it can recover.
+
+If Liana shows `No recovery path is currently available.`, the wait is not
+over. Open **Recovery** again later.
+
+<Figure src="/images/guides/recovery/inherited-a-wallet/recovery-path-available.webp" alt="Liana's Recovery page listing one available recovery path, 1 signature from Heir key, which can recover 3 coins totalling 1.45 BTC, with an unticked checkbox and a Next button." width={1920} height={1171} caption="Recovery lists each path that can spend now, with its key and the amount it can recover." />
+
+</Step>
+
+</Steps>
+
+<Callout type="tip" title="Recovery shows fingerprints, not names?">
+  Go to **Settings** > **Wallet**. Under **Fingerprint aliases:**, enter a name
+  next to each fingerprint, then select **Update**. **Recovery** then shows your
+  names, so you can find your own key.
+</Callout>
+
+Once **Recovery** lists a path with your key, continue with
+[Recover in Liana](/guides/recovery/spend-with-recovery-path/). Have an address
+of a wallet you control ready, because the recovery sends the coins to that one
+address.
+
+## Handle a missing piece
+
+- **No descriptor:** Look for a copy before anything else.
+  [Find the descriptor](/guides/recovery/lost-descriptor/) lists every place
+  where one can still be.
+- **A seed phrase but no signing device:** Restore the seed phrase on a signing
+  device that Liana supports, with the vendor's instructions. See
+  [Signing devices](/devices/). As a last resort, sign with the seed phrase on
+  a computer, where malware can then read your key. If the seed phrase has 12
+  words and no passphrase, enter it in Liana on **Import seed phrase**, as
+  [Restore the hot key on another computer](/devices/hot-key/#restore-the-hot-key-on-another-computer)
+  shows. For any other seed phrase, Bitcoin Core signs, as
+  [Sign with the seed phrase in Bitcoin Core](/guides/recovery/recover-with-bitcoin-core/#sign-with-the-seed-phrase-in-bitcoin-core)
+  shows.
+- **A signing device but no PIN:** Find the seed phrase of that device and
+  restore it on a new signing device, or on the same one after a reset.
+- **A wallet with no coins:** Wait until Liana no longer shows `Syncing` under
+  the balance. Then select **Transactions**. If Liana lists outgoing payments,
+  another key already moved the coins. With a Bitcoin Core that was already
+  synced, run a [rescan](/guides/rescan/) before you conclude anything.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/recovery/spend-with-recovery-path/" title="Recover in Liana">
+    Send the coins to your own wallet with the recovery key.
+  </Card>
+  <Card href="/guides/recovery/recover-with-bitcoin-core/" title="Recover without Liana">
+    Move the coins with Bitcoin Core, and a signing device or the seed phrase.
+  </Card>
+</Cards>

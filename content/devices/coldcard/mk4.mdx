@@ -1,0 +1,536 @@
+---
+title: Mk4
+description: Prepare a Coldcard Mk4, register the Liana descriptor on it, and sign over USB or from a microSD card.
+icon: DeviceColdcardMk4
+---
+
+<DevicePhoto device="coldcard" model="mk4" />
+
+## You will need
+
+- **Edge 6.6.0X or later:** The
+  [Coldcard page](/devices/coldcard/#what-is-specific-to-coldcard) explains
+  why.
+- **A USB-C data cable:** A power-only cable, such as Coinkite's magnetic one,
+  carries no data. The Mk4 has no battery, so it needs USB-C power even when
+  you sign from a microSD card.
+- **A microSD card:** To install the firmware, and for every air-gapped
+  exchange. Use FAT32, 32 GB or less.
+
+On the Mk4, **OK** is the checkmark key at the bottom right. **X** goes back.
+The screen shows five lines at a time. Press **8** and **5** to scroll down and
+up one line, **9** and **7** one screen.
+
+## Prepare the Mk4
+
+<Steps>
+
+<Step>
+
+### Install the Edge firmware
+
+Download the Edge firmware for the Mk5/Mk4 from
+[coldcard.com/downloads](https://coldcard.com/downloads). Its version ends in
+`X`, as in `6.6.1X`. Check its signature as
+[Coinkite's upgrade guide](https://coldcard.com/docs/upgrade/) describes.
+
+Copy the file to the microSD card, and insert the card in the Mk4. Go to
+**Advanced/Tools** > **Upgrade Firmware** > **From MicroSD**, and select the
+file.
+
+<Figure src="/images/devices/coldcard/upgrade-from-microsd-on-mk4.webp" alt="Coldcard Mk4 Upgrade Firmware menu with From MicroSD selected under Show Version." width={948} height={1608} caption="Select From MicroSD, then the firmware file on the card." />
+
+</Step>
+
+<Step>
+
+### Check the version
+
+Go to **Advanced/Tools** > **Upgrade Firmware** > **Show Version**. The version
+must be 6.6.0X or later.
+
+<Figure src="/images/devices/coldcard/show-version-on-mk4.webp" alt="Coldcard Mk4 screen titled Coldcard Firmware, showing the version 6.6.1X and the date 2026-08-31." width={948} height={1608} caption="The first lines of Show Version give the firmware version. It ends in X on Edge firmware." />
+
+</Step>
+
+<Step>
+
+### Create the seed phrase on the updated firmware
+
+<Callout type="error" title="Your Mk4 generated its seed phrase before 5.6.0 or Edge 6.6.0X?">
+  Generate a new seed phrase on the updated Mk4, build a new Liana wallet with
+  it, and move your coins there. The
+  [Coldcard page](/devices/coldcard/#what-is-specific-to-coldcard) explains
+  why.
+</Callout>
+
+On a Mk4 with no seed phrase yet, select **New Seed Words**, then **12 Words**
+or **24 Words**. Add the entropy the Mk4 asks for, and write the words down.
+
+<Figure src="/images/devices/coldcard/seed-entropy-on-mk4.webp" alt="Coldcard Mk4 menu listing Mash Keys, Dice Rolls, Coin Flips and View TRNG Words." width={948} height={1608} caption="After 12 Words or 24 Words, the Mk4 asks how you add your own entropy." />
+
+</Step>
+
+<Step>
+
+### Turn on the USB port
+
+To connect the Mk4 to Liana, go to **Settings** > **Hardware On/Off** >
+**USB Port** and select **Default On**, as the
+[Coldcard page](/devices/coldcard/#what-is-specific-to-coldcard) explains. Skip
+this step if you only use the microSD card.
+
+<Figure src="/images/devices/coldcard/usb-port-on-mk4.webp" alt="Coldcard Mk4 USB Port setting with Default On ticked above Disable USB." width={948} height={1608} caption="Default On keeps the USB port on after every restart." />
+
+</Step>
+
+<Step>
+
+### Match Liana's network
+
+Leave **Testnet Mode** on **Bitcoin** for a mainnet wallet. For a Liana wallet
+on signet or testnet, go to **Advanced/Tools** > **Danger Zone** >
+**Testnet Mode** and select **Testnet4**. Select **Regtest** for regtest.
+
+<Figure src="/images/devices/coldcard/testnet-mode-on-mk4.webp" alt="Coldcard Mk4 Testnet Mode setting listing Bitcoin, ticked, then Testnet4 and Regtest." width={948} height={1608} caption="Bitcoin is the setting for a mainnet wallet." />
+
+</Step>
+
+</Steps>
+
+## Connect to Liana
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Plug in the Mk4
+
+Connect the USB-C cable to the Mk4, then to the computer.
+
+</Step>
+
+<Step>
+
+### Unlock the Mk4
+
+Enter the PIN prefix and press **OK**. If the two anti-phishing words are not
+the ones you wrote down, stop and do not enter the suffix. Otherwise, press
+**OK**, enter the suffix, and press **OK**.
+
+<Figure src="/images/devices/coldcard/anti-phishing-words-on-mk4.webp" alt="Coldcard Mk4 screen asking Recognize these? above two anti-phishing words." width={948} height={1608} caption="After the PIN prefix, the Mk4 shows your two anti-phishing words. Enter the suffix only if you recognize them." />
+
+</Step>
+
+<Step>
+
+### Select the Mk4 in Liana
+
+Liana lists the Mk4 as `coldcard`, followed by its
+[fingerprint](/learn/glossary/#fingerprint). It does not tell a Mk4 from a Mk5.
+When Liana asks for a key, select it under **Detected devices**.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+Power the Mk4 from a wall adapter instead of the computer, and unlock it.
+
+<Steps>
+
+<Step>
+
+### Export the xpub from the Mk4
+
+Go to **Settings** > **Multisig/Miniscript** > **Export XPUB** and press **OK**.
+At **Account Number:**, enter `0`, the account Liana uses by default. The Mk4 writes a
+`ccxp-` file, named after its fingerprint, to the card.
+
+<Figure src="/images/devices/coldcard/export-xpub-written-on-mk4.webp" alt="Coldcard Mk4 screen reading Multisig XPUB file written: ccxp-0F056943.json." width={948} height={1608} caption="The Mk4 names the file after its fingerprint, here 0F056943." />
+
+</Step>
+
+<Step>
+
+### Import the file into Liana
+
+When Liana asks for a key, open **Other options** and select
+**Import extended public key file (xpub)**. Select the `ccxp-` file.
+<MinVersion v="14.0" />
+
+<Figure src="/images/devices/coldcard/key-picker-import-xpub-file.webp" alt="Liana's key picker with Other options expanded, showing Import extended public key file (xpub)." width={1430} height={1224} caption="Open Other options and select Import extended public key file (xpub) to load the ccxp file." />
+
+</Step>
+
+</Steps>
+
+Every later exchange is a file on the card. The
+[Sign air-gapped](/guides/air-gapped-signing/) guide covers the files in
+detail.
+
+</Tab>
+
+</Tabs>
+
+## Register the descriptor
+
+Register the descriptor on every Coldcard of the wallet, including one that
+holds only a recovery key. The Mk4 signs for a Miniscript wallet only once you
+have registered it. [The Signing devices page](/devices/) explains why.
+
+<Steps>
+
+<Step>
+
+### Send the descriptor to the Mk4
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+During wallet creation, select the Mk4 in the **Register descriptor** step.
+For a wallet that already exists, go to **Settings** > **Wallet**, select
+**Register on device**, then select the Mk4.
+
+</Tab>
+
+<Tab value="SD card">
+
+In Liana, go to **Settings** > **Import/export** and select
+**Descriptor only - plain-text**. Liana suggests the name
+`liana-<checksum>.txt`. Save it as `Liana-<checksum>.txt`, with a capital L, at
+the top of the card, as
+[Known limitations](/devices/coldcard/#known-limitations) explains.
+
+The file holds the descriptor in plain text, for the Mk4 to read. Wizardsardine
+does not recommend keeping it as a backup, for privacy. Whoever reads it sees
+your balance, your history and your timelocks, as
+[The descriptor is private, not secret](/learn/descriptors/#the-descriptor-is-private-not-secret)
+explains.
+
+On the Mk4, go to **Settings** > **Multisig/Miniscript** > **Import**, and
+select the file.
+
+<Figure src="/images/devices/coldcard/import-descriptor-file-on-mk4.webp" alt="Coldcard Mk4 file list showing Liana-h5md234p.txt, selected." width={948} height={1608} caption="Select the descriptor file. The Mk4 names the wallet after it." />
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Read the policy on the Mk4
+
+The Mk4 asks **Create new miniscript wallet?** and shows the wallet name, the
+script type and the policy. Check the timelock in `older(…)` and the number of
+keys (`@0`, `@1`) against the wallet you built. Press **1** to compare each
+key's fingerprint.
+
+<Figure src="/images/devices/coldcard/register-on-mk4.webp" alt="Coldcard Mk4 screen reading miniscript wallet?, then Wallet Name: Liana-h5md234p." width={948} height={1608} caption="The Mk4 asks to create the miniscript wallet and shows its name. Press 9 to read the policy to the end, 1 to check the keys, then OK." />
+
+</Step>
+
+<Step>
+
+### Approve on the Mk4
+
+Press **OK**. The Mk4 shows **Saved.** and lists the wallet under
+**Settings** > **Multisig/Miniscript**. In the installer, over USB, Liana puts
+a check mark next to the Mk4.
+
+<Figure src="/images/devices/coldcard/wallet-saved-on-mk4.webp" alt="Coldcard Mk4 Multisig/Miniscript menu with the wallet Liana-h5md234p at the top, above Import and Export XPUB." width={948} height={1608} caption="The registered wallet heads the Multisig/Miniscript menu." />
+
+</Step>
+
+<Step>
+
+### Tell Liana you are done
+
+During wallet creation, tick
+**I have registered the descriptor on my device(s)** and select **Next**. A Mk4
+you use only by microSD card cannot register during wallet creation. Tick the
+box anyway, then register from the file before you receive bitcoin.
+
+</Step>
+
+</Steps>
+
+## Verify an address
+
+Check each new address on the Mk4 before you share it.
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Ask the Mk4 to display the address
+
+Generate an address as in [Receive your first bitcoin](/get-started/receive/),
+then select **Verify on signing device**. Under
+**Select device to verify address on:**, select the Mk4.
+
+</Step>
+
+<Step>
+
+### Compare the two addresses
+
+Under **Address:**, the Mk4 shows the address, then **Wallet:**, **Index:** and
+**Change:**. Check that the address matches the one in Liana, and that the index
+matches the **Derivation index:** that Liana shows. Press **OK** to close.
+
+<Figure src="/images/devices/coldcard/address-on-mk4.webp" alt="Coldcard Mk4 screen titled Address:, with the start of a bc1q address in groups of four characters." width={948} height={1608} caption="The Mk4 shows the address in groups of four characters. Press 9 to read the rest of it, then the wallet and the index." />
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+<Steps>
+
+<Step>
+
+### Note the derivation index
+
+Generate an address in Liana and select **Verify on signing device**. Liana
+shows the address and its **Derivation index:**, even with no device connected.
+
+</Step>
+
+<Step>
+
+### Find the address on the Mk4
+
+On the Mk4, open **Address Explorer**. If the Mk4 shows a notice, press **4**.
+Select the wallet (`Liana-<checksum>`). The Mk4 lists its addresses ten at a
+time: press **8** to scroll to the index Liana showed, and **9** to load the
+next ten. Check that the address matches the one in Liana.
+
+<Figure src="/images/devices/coldcard/address-explorer-on-mk4.webp" alt="Coldcard Mk4 Address Explorer for the wallet, reading Addresses 0⋯9: and the start of the address at index 0." width={948} height={1608} caption="Address Explorer lists the wallet addresses ten at a time, from index 0. Press 8 to scroll down, and 9 for the next ten." />
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## Sign a transaction
+
+<Tabs groupId="connection" persist items={['USB', 'SD card']}>
+
+<Tab value="USB">
+
+<Steps>
+
+<Step>
+
+### Send the PSBT to the Mk4
+
+Build the transaction as in [Send bitcoin](/guides/send/) and select **Sign**.
+Under **Select signing device to sign with:**, select the Mk4.
+
+</Step>
+
+<Step>
+
+### Check the transaction on the Mk4
+
+The Mk4 asks **OK TO SEND?** and shows the amount, the network fee and each
+destination. Scroll to the end and compare them with the payment you intended.
+Press **2** to explore the transaction.
+
+<Figure src="/images/devices/coldcard/sign-on-mk4.webp" alt="Coldcard Mk4 screen titled OK TO SEND?, with Wallet: Liana-h5md234p." width={948} height={1608} caption="Before you press OK, press 9 to read OK TO SEND? to the end and check every destination and the change." />
+
+</Step>
+
+<Step>
+
+### Approve on the Mk4
+
+Press **OK**, or **X** to abort. The Mk4 sends the signature back. Liana adds
+the signature to the draft. Its **Signatures** count reaches the threshold, such
+as `2 of 2`, once the path has every signature it needs.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+<Tab value="SD card">
+
+<Steps>
+
+<Step>
+
+### Export the PSBT
+
+Save the draft, then select **Export** in its **Signatures** card. Save
+`psbt.psbt` at the top of the microSD card.
+
+</Step>
+
+<Step>
+
+### Sign on the Mk4
+
+Insert the card into the Mk4 and select **Ready To Sign**. Check the
+transaction under **OK TO SEND?**, then press **OK**. The Mk4 writes
+`psbt-part.psbt` next to the original, even when the transaction has all its
+signatures. Only a Taproot wallet signed by its single primary key gets
+`psbt-signed.psbt`.
+
+<Figure src="/images/devices/coldcard/psbt-signed-on-mk4.webp" alt="Coldcard Mk4 screen reading PSBT Signed, Updated PSBT is: psbt-part.psbt." width={948} height={1608} caption="The Mk4 names the file it wrote to the card. Import that file into Liana." />
+
+</Step>
+
+<Step>
+
+### Import the signed PSBT
+
+In the draft's **Signatures** card, select **Import** and select the `.psbt`
+file. Liana cannot import a `psbt-final.txn` file, which the Mk4 writes only
+next to `psbt-signed.psbt`.
+
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+If the spending path needs more signatures, sign with the next device.
+
+## Sign with a recovery path
+
+Once a recovery path is available, build the transaction in **Recovery**, as
+in [Recover in Liana](/guides/recovery/spend-with-recovery-path/). Then sign as
+above, with the Coldcard that holds a key of that path. The registration you
+already made covers every path of the descriptor.
+
+On the review screen, the Mk4 lists the wait under **TX LOCKTIMES**, as
+`Block height RTL`, for example `maximum 52596 blocks`. Liana shows
+`This signing device is not part of this spending path.` next to a device that
+holds a key of this wallet but none of that path.
+
+<Figure src="/images/devices/coldcard/recovery-locktimes-on-mk4.webp" alt="Coldcard Mk4 transaction review scrolled to TX LOCKTIMES, reading Block height RTL: 1 input(s), maximum 52596." width={948} height={1608} caption="On a recovery transaction, the Mk4 lists the relative timelock under TX LOCKTIMES." />
+
+## Use the Mk4 as a refresh-only key
+
+Coldcard's Single Signer Spending Policy (SSSP) makes the Mk4 refuse any
+transaction that breaks rules you set. Whitelist one of your own addresses,
+and the Mk4 signs a [refresh](/guides/refresh-coins/) but refuses any payment
+out of the wallet. It accepts your own addresses as change, whether or not they
+are on the list.
+
+<Figure
+  src="/images/devices/coldcard/sssp-refresh-only-key-on-mk4.webp"
+  alt="The Coldcard Mk4 sits on the edge of your wallet, with one of your own addresses on its whitelist. It signs a refresh that returns to your own address and refuses a payment to an outside address."
+  width={1920}
+  height={1000}
+  caption="A refresh pays back into your wallet, so the Mk4 signs it. A payment to an outside address leaves the wallet, so the Mk4 refuses it."
+/>
+
+Register the descriptor first, and read the
+[spending policy limits](/devices/coldcard/#known-limitations) before you
+start.
+
+<Steps>
+
+<Step>
+
+### Set the Policy Unlock PIN
+
+Go to **Advanced/Tools** > **Spending Policy** > **Single-Signer**, read the
+screen, and press **OK**. Enter a new PIN, in two parts like the main PIN. This
+PIN is the only way to edit or leave the policy later. Your main PIN keeps
+working.
+
+<Figure src="/images/devices/coldcard/sssp-pin-prefix-on-mk4.webp" alt="Coldcard Mk4 screen titled Spending Policy, asking Enter PIN Prefix." width={948} height={1608} caption="The Mk4 asks for the Policy Unlock PIN in two parts, prefix first, under the Spending Policy title." />
+
+</Step>
+
+<Step>
+
+### Whitelist one of your own addresses
+
+Generate an address in Liana and [verify it](#verify-an-address) on the Mk4.
+Put the address in a `.txt` file on the microSD card. On the Mk4, open
+**Edit Policy...** > **Whitelist**, select **Import from File**, and select
+the file.
+
+<Figure src="/images/devices/coldcard/sssp-whitelist-added-on-mk4.webp" alt="Coldcard Mk4 screen reading Added new address to whitelist: and the start of a bc1q address." width={948} height={1608} caption="The Mk4 shows each address it adds. Check that it is one of your own." />
+
+Leave **Limit Velocity** off. Liana sometimes dates a transaction up to 100
+blocks back, which a velocity rule can refuse.
+
+</Step>
+
+<Step>
+
+### Test drive the policy
+
+Select **Test Drive**. Sign a refresh from Liana, then a payment to an outside
+address. The Mk4 must refuse the payment with **Spending Policy violation.**
+Leave with **EXIT TEST DRIVE**.
+
+<Figure src="/images/devices/coldcard/sssp-policy-violation-on-mk4.webp" alt="Coldcard Mk4 screen titled Failure, reading Spending Policy violation." width={948} height={1608} caption="In Test Drive, a payment to an address off the whitelist ends on Spending Policy violation." />
+
+</Step>
+
+<Step>
+
+### Delete the Policy Unlock PIN
+
+<Callout type="error" title="Other keys must be able to spend without this Mk4">
+  Without the Policy Unlock PIN, the Mk4 never signs a payment out of the
+  wallet again, on any path. The only way back is to destroy its seed and
+  restore the seed phrase. Delete the PIN only if other keys of the wallet can
+  move your coins out.
+</Callout>
+
+Go to **Settings** > **Login Settings** > **Trick PINs** and select the Policy
+Unlock PIN, listed by its digits. Select **Delete Trick** and confirm twice.
+Skip this step to keep a way out, and keep the PIN away from the Mk4.
+
+</Step>
+
+<Step>
+
+### Activate the policy
+
+Go back to **Advanced/Tools** > **Spending Policy** > **Single-Signer**, select
+**ACTIVATE**, and confirm. The Mk4 switches to its reduced menus and enforces
+the policy after every restart.
+
+<Figure src="/images/devices/coldcard/sssp-activate-on-mk4.webp" alt="Coldcard Mk4 Single-Signer menu with ACTIVATE selected under Remove Policy and Test Drive." width={948} height={1608} caption="ACTIVATE is the last entry of the Single-Signer menu." />
+
+</Step>
+
+</Steps>
+
+<Cards>
+  <Card href="/devices/coldcard/" title="Coldcard">
+    Supported models, known limitations and fixes for common problems.
+  </Card>
+</Cards>

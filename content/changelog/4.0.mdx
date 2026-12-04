@@ -1,0 +1,75 @@
+---
+title: Liana 4.0
+description: Automated coin selection, fee bumping and cancelling of unconfirmed transactions, and deposit address verification on a signing device.
+version: '4.0'
+summary: 'Fee bumping and cancelling (RBF)'
+date: 2023-12-15
+release: https://github.com/wizardsardine/liana/releases/tag/v4.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/4.0/sardine-fee-rocket.webp"
+  alt="The sardine witch rides a rocket with a transaction strapped to its side, blasting out of a queue of grey waiting transactions toward a big block marked with the bitcoin sign."
+  width={1920}
+  height={960}
+  caption="Liana 4.0 can bump the fees of an unconfirmed transaction, to help it get into a block."
+  priority
+/>
+
+## Upgrading
+
+The upstream release notes record no breaking change for this release.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Liana
+
+- Made the `outpoints` parameter of the `createspend` command optional. When you
+  leave it out, Liana selects coins automatically.
+- Added a `listaddresses` command.
+- Added an `rbfpsbt` command.
+- Added an optional `change_address` parameter to the `createspend` command, which
+  makes it possible to create a transaction that sweeps all the coins from the
+  wallet.
+
+### Liana GUI
+
+- Pre-selected the coins to be spent when creating a Spend transaction. Liana
+  updates the selection as the recipients and the feerate change, and leaves it
+  alone once you have changed it by hand.
+- Added verification of deposit addresses on a signing device. The verification
+  modal also shows the derivation index. On a device that Liana cannot ask over
+  USB to display an address, use that index to reach the address with the
+  device's own controls.
+- Added a **Bump fee** button in the transaction details, reachable from the list
+  of transactions, to raise the fees of an unconfirmed transaction.
+- Added a **Cancel transaction** button in the same place, which uses RBF to
+  double spend the outgoing transaction with one paying back to the wallet.
+  Cancelling is best effort and is not guaranteed to work.
+- Added deletion of a wallet for a specific network from the launcher.
+- Greyed out signing devices that are unrelated to the wallet, or that do not
+  support a particular method such as displaying an address.
+- Bumped the managed Bitcoin Core version to 26.0.
+
+## Fixes
+
+### Liana
+
+- Fixed assigning the wrong spending transaction to a coin when a transaction
+  spending it had been replaced by fee.
+
+### Liana GUI
+
+- Fixed a crash when setting a feerate larger than `2^64` while creating a Spend.
+- Fixed a crash when displaying a PSBT whose inputs had disappeared after being
+  double-spent.
+
+## Contributors
+
+Fee bumping and cancelling rest on a coin selection implementation that
+@jp1ac4 integrated. Thanks to Lloyd Fournier and Evan Lin, who worked closely
+with Wizardsardine and made that implementation available as a crate
+independent of BDK. Thanks also to @pythcoiner for his testing.

@@ -1,0 +1,116 @@
+---
+title: Liana 5.0
+description: Adds experimental Taproot support and the Coldcard signing device, and keeps a spend draft when you leave the screen.
+version: '5.0'
+summary: 'Taproot (experimental), Coldcard'
+date: 2024-04-01
+release: https://github.com/wizardsardine/liana/releases/tag/v5.0
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/5.0/sardine-taproot-tree.webp"
+  alt="The sardine witch swims up the leaning trunk of a tree on a floating clod of earth, her wand reaching for the coins in its crown, while the tree's single deep taproot plunges through the soil to a glowing tip."
+  width={1920}
+  height={960}
+  caption="Liana 5.0 adds experimental Taproot support, so the installer can create a Taproot descriptor."
+  priority
+/>
+
+## Upgrading
+
+The upstream release notes record no breaking change. Still, 5.0 migrates the
+wallet database. The migration is one-way, so 4.0 and earlier refuse a database
+that 5.0 has opened. Copy your data directory somewhere safe before you install
+it.
+
+Taproot support is experimental. Signing devices were uneven on Taproot
+Miniscript when 5.0 shipped. Ledger supported it from Bitcoin app 2.2.1.
+Coldcard supported it in beta, in the Edge firmware only, and only for a
+descriptor whose primary path is a single key. BitBox02 and Specter DIY had no
+released support.
+
+Using a Coldcard with Liana requires the Edge firmware, the only Coldcard
+firmware with Miniscript support when 5.0 shipped.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+### Lianad
+
+- Added experimental support for Taproot.
+- Made it possible to configure the connection to `bitcoind` with a user and a
+  password in place of the cookie file.
+- Added the descriptor's timestamp (the oldest date at which Liana scanned the
+  blockchain for coins) to the `getinfo` result.
+- Stopped `createspend` failing with an `InsufficientFunds` error. It now
+  returns the missing amount in its result.
+- Added an optional parameter to the `listspendtxs` command to filter the result
+  by txid.
+
+### Liana GUI
+
+- Added support for the Coldcard.
+- Added the choice of creating a Taproot descriptor in the installer.
+- Added a **MAX** option next to each recipient when creating a Spend with
+  automated coin selection. It sweeps all the coins in the wallet to that
+  recipient, minus the amounts set for the other recipients.
+- Made **MAX** sweep only the selected coins, minus the amounts set for the other
+  recipients, when you use manual coin selection.
+- Made automated coin selection consider unconfirmed coins, restricted to change
+  coins from your own transactions. Liana raises the fee of the new transaction
+  so that it and its unconfirmed parent together reach the target feerate.
+- Kept the Spend transaction draft when changing screen, instead of clearing it on
+  leaving the **Send** menu.
+- Added warnings when creating a Spend transaction, for instance when the change
+  output was too small and Liana added it to the fees.
+- Labeled RBF transactions automatically.
+- Stopped hiding the transaction details while a signing device signs the
+  transaction.
+- Made payments available on the home page immediately after broadcasting a
+  transaction.
+- Moved the QR code for a deposit address into a pop-up, which makes it available
+  for every new address you generate on the **Receive** screen.
+- Added the derivation index to the URI behind an address QR code.
+- Added warnings for two cases: replacing by fee a transaction whose change
+  output a later transaction spends, and broadcasting a spend whose inputs
+  another transaction spends.
+- Opened the installer directly when Liana starts on a new data directory.
+- Added a `--version` command line argument.
+- Added `<Tab>` navigation between text inputs across the GUI.
+
+<Figure
+  src="/images/changelog/5.0/cpfp-self-transfer.webp"
+  alt="Liana Send panel drafting a self-transfer that spends an unconfirmed input, with a notice that the fee was raised by 1704 sats to bring the package to the selected feerate"
+  width={1414}
+  height={1024}
+  caption="A self-transfer that spends an unconfirmed coin also pays for its parent, which speeds up an incoming payment you cannot replace by fee yourself."
+/>
+
+## Fixes
+
+### Lianad
+
+- Disallowed rescanning from a timestamp before the genesis block on test networks
+  too.
+- Fixed a potential crash when an immature coinbase transaction contains an output
+  paying to one of the wallet's change addresses.
+- Fixed an off-by-one in address usage detection.
+
+### Liana GUI
+
+- Used a user and a password to connect to `bitcoind` in the installer, removing
+  the flakiness of having to detect the `.cookie` file.
+- Fixed a crash in the installer when you changed the network in step 1 after the
+  managed `bitcoind` had started in step 4.
+- Displayed errors correctly when triggering a rescan.
+- Updated the details for connecting to `bitcoind` in step 4 of the installer
+  when you change the network in step 1.
+- Fixed the alignment of labels in the list of PSBTs.
+
+## Contributors
+
+Thanks to Andrej Virgovic, who led the Miniscript work on the Coldcard firmware
+and was quick to fix what came up while Wizardsardine wrote Liana's support for
+it.

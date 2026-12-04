@@ -1,0 +1,313 @@
+---
+title: Liana Connect
+description: "A backend that Wizardsardine runs for you: what its servers keep about your wallet, and what you still hold yourself."
+icon: Cloud
+---
+
+Liana Connect is the backend for a wallet without a node of your own. With
+Bitcoin Core or an Electrum server, a machine you run follows the wallet. With
+Liana Connect, Wizardsardine's servers do it, so you install no node and wait
+for no initial sync. Wizardsardine also keeps your labels and PSBTs in sync
+between your computers and the people you invite. The downside is that
+Wizardsardine sees your wallet. Liana Connect is built into Liana, with no separate download. It is
+free, for any number of wallets and invited people.
+
+## Wizardsardine's servers do the work of `lianad`
+
+Liana Connect works on mainnet and signet. You sign in with your email address
+and a token the service emails you. No `lianad` runs on your computer then.
+Wizardsardine's servers do its work:
+
+- **Wallet:** Wizardsardine stores the descriptor and derives your addresses.
+- **Coins:** Wizardsardine tracks your coins and transactions.
+- **Transactions:** Wizardsardine builds the [PSBTs](/learn/psbts/) of your
+  payments and recoveries, and broadcasts them once signed.
+- **Shared data:** Wizardsardine keeps your labels, saved PSBTs, key names and Ledger
+  proofs of registration. Liana shows each person of the wallet only their own
+  key names.
+
+<Figure src="/images/guides/change-backend/liana-connect-login.webp" alt="Liana's Login screen for Liana Connect, with the line Enter the email associated with your account, an email address entered in Email, and the active Send token button." width={1920} height={800} caption="On a first sign-in, Liana Connect asks for your email address, then for the token it sends there." />
+
+## Your keys never leave your side
+
+Your signing devices sign on your side. The seed phrase of a hot key stays on
+your computer. Liana Connect receives no private key, so it cannot spend.
+
+## Your keys and descriptor spend without the service
+
+Liana needs the service to open the wallet, build a transaction and broadcast
+it. If the service stops answering, your keys and your descriptor still spend
+your coins through another backend.
+
+<Figure
+  src="/images/services/liana-connect/liana-connect-what-stays-local.webp"
+  alt="With Liana Connect, a boundary separates your side, where your computer keeps Liana and the seed phrase of a hot key and your signing devices keep the private keys, from Wizardsardine's servers, which hold the descriptor, your addresses, your coins and transactions, your PSBTs and your shared data, all tied to your email address."
+  width={1920}
+  height={1290}
+/>
+
+## You will need
+
+- **An email address:** One whose inbox you can open during the setup. You
+  need no account beforehand. Liana Connect opens your account with the first
+  token it emails to this address.
+- **Your signing devices:** Set up, with their seed phrases written down, as
+  [Create your first wallet](/get-started/first-wallet/#you-will-need) lists.
+
+## Create a wallet on Liana Connect
+
+<Steps>
+
+<Step>
+
+### Start a new wallet
+
+In the launcher, select **Add wallet** if the launcher already lists wallets.
+Then click **Select** under **Create a new Liana wallet**.
+
+</Step>
+
+<Step>
+
+### Add the keys and set the timelock
+
+Select a template, add a key for each spending path, and set the timelock, as
+[Create your first wallet](/get-started/first-wallet/#build-the-wallet-in-the-installer)
+shows. Then select **Next** on **Set keys**.
+
+<Figure src="/images/services/liana-connect/set-keys.webp" alt="Liana's Set keys screen for Simple inheritance, with My Ledger as the primary key, Heir key as the inheritance key available after inactivity of about 1y, and the active Next button." width={1920} height={1080} caption="Add a key for each spending path, then select Next. In this example, My Ledger spends on the primary path, and Heir key after about one year of inactivity." />
+
+</Step>
+
+<Step>
+
+### Back up the seed phrase of a hot key
+
+Skip this step if no key of the wallet is a hot key
+([not recommended for a wallet that holds real bitcoin](/devices/hot-key/#before-you-start)).
+Otherwise, on **Back up your seed phrase**, back up its 12 words as
+[Back up the seed phrase](/devices/hot-key/#back-up-the-seed-phrase) shows.
+
+</Step>
+
+<Step>
+
+### Back up the descriptor
+
+On **Back up your wallet configuration (descriptor)**, select
+**Back up descriptor** and save the encrypted descriptor backup, as
+[Back up the descriptor](/get-started/back-up/#back-up-the-descriptor) shows.
+
+<Callout type="error" title="Keep your own copy of the descriptor">
+  Do not count on the copy on Liana Connect alone. Without the service and
+  without your own copy, the seed phrases alone cannot restore the wallet.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Register the descriptor on your signing devices
+
+Liana shows **Register descriptor** when a key of the wallet comes from a
+connected signing device.
+Register the descriptor on each device, as
+[Register the descriptor on your signing devices](/get-started/back-up/#register-the-descriptor-on-your-signing-devices)
+shows.
+
+</Step>
+
+<Step>
+
+### Select Liana Connect
+
+On **Choose backend**, click **Select** under **Use Liana Connect**.
+
+<Video src="/videos/services/liana-connect/sign-in-to-liana-connect.mp4" caption="Select Use Liana Connect, enter your email address, then select Send token. In this example, I sign in with you@example.com." />
+
+</Step>
+
+<Step>
+
+### Request a sign-in token
+
+On **Login**, enter your email address in **Email**, then select
+**Send token**. If Liana shows **Select an account to continue** instead,
+select your address there and skip the next step.
+
+</Step>
+
+<Step>
+
+### Enter the token
+
+Open the email from Liana Connect, then enter its six-digit token in
+**Token**. Liana signs in as soon as you enter the sixth digit. If no email
+arrives, check your spam folder before you select **Resend token**.
+
+<Figure src="/images/services/liana-connect/enter-token.webp" alt="Liana's Login screen for Liana Connect, with the line An authentication token has been emailed to you@example.com, the empty Token field, and the Change email and Resend token buttons." width={1920} height={800} caption="Enter in Token the six digits that Liana Connect emails you." />
+
+</Step>
+
+<Step>
+
+### Name the wallet
+
+On **Give your wallet an alias**, replace the suggested name in
+**Wallet alias:**, for example with `Family savings`, then select **Next**. Liana shows
+**Finalize installation**, then opens the wallet.
+
+<Callout type="tip" title="Liana shows User has already a wallet with the same descriptor?">
+  This wallet is already on your Liana Connect account. Add it from the
+  launcher instead, as
+  [Open the wallet on another computer](#open-the-wallet-on-another-computer)
+  shows.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Wait for the first sync
+
+Liana opens the wallet on **Dashboard**. Wait until `Syncing` disappears under
+the balance, then
+[receive your first bitcoin](/get-started/receive/).
+
+<Figure src="/images/services/liana-connect/dashboard.webp" alt="Liana's Dashboard of the new wallet Family savings on Liana Connect, with a balance of 0.00 000 000 BTC, no Syncing line, and an empty Payment history." width={1920} height={800} caption="Once Syncing disappears from Dashboard, the wallet is ready to receive." />
+
+</Step>
+
+</Steps>
+
+## Open the wallet on another computer
+
+Install Liana on the other computer first, as
+[Install Liana](/get-started/install/) shows.
+
+<Steps>
+
+<Step>
+
+### Add an existing wallet
+
+In the launcher, select **Add wallet** if the launcher already lists wallets.
+Then click **Select** under **Add an existing Liana wallet**.
+
+</Step>
+
+<Step>
+
+### Sign in to Liana Connect
+
+On **Choose backend**, click **Select** under **Use Liana Connect**. Then sign
+in with the email address of your account, as in
+[Request a sign-in token](#request-a-sign-in-token) and
+[Enter the token](#enter-the-token).
+
+<Video src="/videos/services/liana-connect/sign-in-existing-wallet.mp4" caption="Select Use Liana Connect, enter your email address, then the six-digit token that Liana Connect emails you. In this example, I sign in with you@example.com." />
+
+</Step>
+
+<Step>
+
+### Select the wallet
+
+On **Add wallet**, select the wallet under **Load a previously used wallet**.
+
+<Figure src="/images/services/liana-connect/add-wallet.webp" alt="Liana's Add wallet screen, with you@example.com signed in at the top right, the wallet Family savings under Load a previously used wallet, and Other options below." width={1920} height={700} caption="Select the wallet under Load a previously used wallet." />
+
+</Step>
+
+<Step>
+
+### Skip the seed phrase
+
+On **Import seed phrase**, select **Skip**. If the wallet has a hot key, select
+the **Import seed phrase** entry instead, enter its 12 words, then select
+**Next**.
+
+</Step>
+
+<Step>
+
+### Register the descriptor
+
+On **Register descriptor**, select **Next** if you registered every signing
+device during the setup. To register one now, select it in the list and
+approve on the device before you select **Next**.
+
+</Step>
+
+<Step>
+
+### Confirm the name of the wallet
+
+On **Give your wallet an alias**, Liana fills in the name of the wallet. Select
+**Next**. Liana opens the wallet.
+
+</Step>
+
+</Steps>
+
+## Share the wallet with another person
+
+<Steps>
+
+<Step>
+
+### Send the invitation
+
+<Callout type="warn" title="An invitation cannot be taken back in Liana">
+  Liana has no setting that removes a person from the wallet. The person you
+  invite sees the descriptor, so the balance, the history and the timelocks of
+  the wallet.
+</Callout>
+
+Go to **Settings** > **Backend**. Enter the other person's email address in
+**User email**, then select **Send invitation**. Liana shows
+**Invitation was sent**.
+
+<Figure src="/images/services/liana-connect/invite.webp" alt="Liana's Settings > Backend screen of a Liana Connect wallet, with Grant access to wallet to another user, partner@example.com entered in User email, the Send invitation button, and the link I want to connect to my own node." width={1920} height={800} caption="Enter the other person's email address in User email, then select Send invitation." />
+
+</Step>
+
+<Step>
+
+### Have the other person accept it
+
+The other person adds an existing wallet in their Liana and signs in to Liana
+Connect with the invited address, as
+[Open the wallet on another computer](#open-the-wallet-on-another-computer)
+shows. On **Add wallet**, they select **Other options** >
+**Load a shared wallet**. They enter the token of the invitation email in
+**Invitation token**, then select **Next** and **Accept**. Liana lists the
+wallet under **Load a previously used wallet**, where they select it.
+
+</Step>
+
+<Step>
+
+### Have the other person finish the setup
+
+The other person finishes as in [Skip the seed phrase](#skip-the-seed-phrase)
+and the steps after it. Their signing device has never received the
+descriptor, so they register it on **Register descriptor**.
+
+</Step>
+
+</Steps>
+
+## Move, recover or delete the wallet
+
+- **Move the wallet to your own node:** See
+  [Move the wallet to another backend](/guides/change-backend/#move-the-wallet-to-another-backend).
+- **Delete the wallet, or leave it on Liana Connect:** See
+  [Decide what happens on Liana Connect](/guides/multiple-wallets/#decide-what-happens-on-liana-connect).
+- **Get the descriptor back:** See
+  [Get it back from Liana Connect](/guides/recovery/lost-descriptor/#get-it-back-from-liana-connect).
+- **Fix a sign-in or connection problem:** See
+  [Fix a Liana Connect wallet](/guides/troubleshooting/wallet-not-syncing/#fix-a-liana-connect-wallet).
+
+[The Privacy page](/learn/privacy/) compares what Liana Connect and the other
+backends learn about your wallet.

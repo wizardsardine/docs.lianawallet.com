@@ -1,0 +1,343 @@
+---
+title: Send bitcoin
+description: Build a payment in Liana, sign it with your primary spending path, and broadcast it.
+icon: Send
+---
+
+You need a key of your [primary spending path](/learn/spending-paths/) on a
+signing device at hand.
+
+## Build the transaction
+
+<Steps>
+
+<Step>
+
+### Open Send
+
+Select **Send** in the sidebar.
+
+<Callout type="tip" title="Moving coins to your own wallet?">
+  Select **Self-transfer** instead, then follow
+  [Refresh coins](/guides/refresh-coins/).
+</Callout>
+
+</Step>
+
+<Step>
+
+### Enter the recipient's address
+
+Paste the address into **Address**.
+
+</Step>
+
+<Step>
+
+### Describe the payment
+
+Enter who you pay and why in **Payment label**, for example `Roof repair`.
+
+<Figure src="/images/guides/send/address-and-label.webp" alt="Liana's Send screen with an address in Address, Roof repair in Payment label, and an empty Amount (BTC) field next to MAX, above the Add payment button and an empty Feerate field." width={1920} height={1171} caption="Paste the address, then enter the payment label under it. The amount comes next." />
+
+</Step>
+
+<Step>
+
+### Enter the amount
+
+Enter the amount in **Amount (BTC)**, for example `0.25`.
+
+To send everything your coins can pay after the fee, tick **MAX** instead.
+
+<Callout type="tip" title="Want to enter the amount in your own currency?">
+  With **Fiat price:** turned on in **Settings** > **General**, you can also
+  enter the amount in the currency you set there.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Set the feerate
+
+Enter a [feerate](/learn/glossary/#feerate) in **Feerate:**, in sats/vbyte.
+Look up the current rates on a mempool explorer, for example
+[mempool.space](https://mempool.space/) or your own self-hosted instance.
+
+<Callout type="tip" title="Using Liana Connect?">
+  With **Fiat price:** turned on, Liana starts on **Smart select** with
+  **Low** selected. Select **Medium** or **High** to confirm faster, or select
+  **Manual** to enter your own feerate.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Check the coins
+
+Under **Coins selection**, Liana ticks the coins it picked to pay the amount
+and the fee. To pick them yourself, see
+[Use coin control](/guides/coin-control/).
+
+<Video src="/videos/guides/send/enter-payment.mp4" caption="Enter the amount and the feerate. Liana ticks the coins it needs and shows the fee." />
+
+</Step>
+
+<Step>
+
+### Select Next
+
+Select **Next** to build the draft of the transaction. If it stays inactive,
+fix what the message under it names.
+
+<Figure src="/images/guides/send/next-inactive.webp" alt="The bottom of the Send screen with 0.25 BTC entered as the amount, an empty Feerate field, no coin ticked under Coins selection, and an inactive Next button above the line The feerate is missing or invalid." width={1920} height={1171} caption="With no feerate, Next stays inactive and Liana says under it what is missing." />
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="Next stays inactive?">
+
+| Message | Fix |
+| --- | --- |
+| `A recipient address is missing or invalid` | Paste the address again. Check that it is for this network. |
+| `Payment description is missing or invalid` | Enter a **Payment label** for each recipient. Keep every label to 80 bytes. |
+| `A recipient amount is missing or invalid` | Enter at least 0.000005 BTC, more for an address that starts with `1` or `3`. |
+| `Select or add more funds.` | **MAX** would pay less than 500 sats. Tick more coins, or add bitcoin to the wallet. |
+| `The feerate is missing or invalid` | Enter a whole number from 1 to 1,000. |
+| `Select at least one coin.` | Tick a coin under **Coins selection**. |
+| `left to select`, or `Select coins to cover the amount` | The coins do not cover the payment and the fee. Tick more coins, or lower the amount. |
+
+</Accordion>
+</Accordions>
+
+## Review the draft
+
+Read the amount and the **Miner fee:** at the top of the draft. Expand the
+payments row, such as `1 payment`, and check each address before you sign.
+
+<Figure src="/images/guides/send/review-draft.webp" alt="The Unsigned draft of a 0.25 BTC payment labelled Roof repair, with a miner fee of 284 sats at about 2 sats/vbyte, and the Signatures 0 of 1 card that requires 1 more signature from My Ledger, with its Sign button." width={1920} height={1171} caption="Liana shows the amount, the miner fee, and in the Signatures card the signature the draft still needs." />
+
+<Callout type="tip" title="Signing later or on another computer?">
+  Select **Save**, then **Save** again in the **Save this transaction** window.
+  Liana keeps the draft under **Drafts & approvals**.
+  [Sign air-gapped](/guides/air-gapped-signing/) covers signing from a file.
+</Callout>
+
+<Accordions>
+<Accordion title="The draft shows a warning?">
+
+- `Dust UTXO`: The leftover is too small to be worth a change coin, so Liana
+  adds it to the fee. To keep it, select **Previous** and tick a larger
+  coin.
+- `CPFP`: You spend an unconfirmed coin, so Liana raises the fee to pay for the
+  transaction that created it. To avoid it, select **Previous**, untick the
+  coin marked `Unconfirmed`, and tick a confirmed one.
+
+</Accordion>
+</Accordions>
+
+## Sign the transaction
+
+<Callout type="error" title="Read the payment on the signing device">
+  Malware on your computer can change the address, the amount or the fee that
+  Liana shows. Before you approve, read the address and the amount of each
+  payment, and the fee, on the signing device's screen. If the device sums up
+  the payments, open its full view. If anything differs from what you meant to
+  send, reject on the device. A hot signer has no screen, so it cannot catch
+  this. See [Threat model](/learn/threat-model/).
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Select Sign
+
+Liana opens the **Select signing device to sign with:** window.
+
+</Step>
+
+<Step>
+
+### Select your key
+
+Select your signing device by its name and fingerprint, then confirm on its
+own screen. Liana closes the window and shows `Processing...` and
+`Please check your device` until the device signs.
+
+The page of your model covers the confirmation:
+[Ledger](/devices/ledger/), [Coldcard](/devices/coldcard/),
+[BitBox](/devices/bitbox/), [Blockstream Jade](/devices/jade/),
+[Specter DIY](/devices/specter-diy/build/#sign-a-transaction), or
+[Krux](/devices/krux/maix-amigo/#sign-a-transaction).
+
+</Step>
+
+<Step>
+
+### Check the Signatures card
+
+If the window is still open, select outside it to close it. Once the signatures
+satisfy the primary spending path, the **Signatures** count reaches the
+threshold, such as `1 of 1`, and `Signed by` lists the keys that signed.
+
+<Video src="/videos/guides/send/sign-with-signing-device.mp4" caption="In this example, I select My Ledger in the signing window. Liana shows Processing until I sign on the Ledger. Then the draft turns to To broadcast and Liana offers Broadcast." />
+
+</Step>
+
+</Steps>
+
+<Accordions>
+<Accordion title="Several keys have to sign?">
+
+Select **Sign** again for each key. Until the signatures satisfy the path, the
+**Signatures** card shows `Requires 1 more signature from`, or
+`Requires 2 more signatures from`, followed by the keys that can still sign. For
+a cosigner on another computer, select **Export** and follow
+[Sign air-gapped](/guides/air-gapped-signing/).
+
+</Accordion>
+</Accordions>
+
+## Broadcast the transaction
+
+<Steps>
+
+<Step>
+
+### Select Broadcast
+
+Once the **Signatures** count reaches the threshold, Liana shows **Broadcast**
+in place of **Sign**. Select it.
+
+</Step>
+
+<Step>
+
+### Confirm the broadcast
+
+Select **Broadcast** in the **Broadcast the transaction** window. Liana passes
+the transaction to your backend and shows `Transaction is broadcast`.
+
+<Figure src="/images/guides/send/broadcast-window.webp" alt="The Broadcast the transaction window with its Broadcast button, over the draft labelled Roof repair, To broadcast, signed by My Ledger." width={1920} height={1171} caption="Liana asks you to confirm before it passes the transaction to your backend." />
+
+</Step>
+
+</Steps>
+
+Liana lists the transaction at the top of **Transactions**, with an
+`Unconfirmed` pill, until a block confirms it. Until then, you can raise its
+fee or try to cancel it.
+
+<Figure src="/images/guides/send/transactions-unconfirmed.webp" alt="Liana's Transactions list with Roof repair at the top, marked Unconfirmed, for 0.25 BTC sent, above the transactions the wallet received on Nov 9, 2026." width={1920} height={1171} caption="An unconfirmed transaction shows Unconfirmed in place of a date." />
+
+## Pay several recipients in one transaction
+
+Select **Add payment** for each extra recipient. Fill in its **Address**,
+**Payment label**, and **Amount (BTC)**. To label the transaction as a whole,
+enter a **Transaction label** at the top.
+
+<Figure src="/images/guides/send/several-recipients.webp" alt="Liana's Send screen with an empty Transaction label field at the top, then two payments in their own cards, each with a cross in the corner: Roof repair for 0.25 BTC, and a second address labelled Gutter cleaning." width={1920} height={1171} caption="Each payment has its own card and cross. Transaction label, at the top, names the whole transaction." />
+
+- Select the cross in the corner of a recipient to remove it.
+- Two recipients with the same address make Liana show
+  `Two payment addresses are the same`. Merge them into one.
+
+## Speed up or cancel an unconfirmed transaction
+
+Open an unconfirmed transaction that spends your coins to find **Bump fee** and
+**Cancel transaction**.
+
+| | **Bump fee** | **Cancel transaction** |
+| --- | --- | --- |
+| Payments | Liana keeps them unchanged. | Liana removes them. Your coins stay in your wallet. |
+| Feerate | You set it, higher than the original's. | Liana sets the lowest one that can replace the original. |
+| Coins | All coins of the original, plus others if the fee needs them. | At least one coin of the original, plus others if needed. |
+
+<Callout type="warn" title="A cancel can arrive too late">
+  Liana cannot stop a miner from confirming the original first. The payment
+  then goes through as you sent it. Treat a payment as final from the moment
+  you broadcast it.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Open Transactions
+
+Select **Transactions** in the sidebar.
+
+</Step>
+
+<Step>
+
+### Open the unconfirmed transaction
+
+Select the transaction marked `Unconfirmed`. Liana shows **Bump fee** and
+**Cancel transaction** under its amount and **Miner fee:**.
+
+</Step>
+
+<Step>
+
+### Select Bump fee or Cancel transaction
+
+Liana opens the **Transaction replacement** window.
+
+</Step>
+
+<Step>
+
+### Set the feerate of a fee bump
+
+Liana fills in **Feerate** with the lowest value it accepts, 1 sat/vbyte above
+the original. Enter a higher value to confirm faster.
+
+</Step>
+
+<Step>
+
+### Select Confirm
+
+Liana builds the replacement and shows
+`Replacement PSBT created successfully and ready to be signed`.
+
+</Step>
+
+<Step>
+
+### Select Go to replacement
+
+Liana opens the replacement under **Drafts & approvals**. Sign and broadcast it
+like any draft.
+
+<Video src="/videos/guides/send/bump-fee.mp4" caption="Select Bump fee, enter a higher feerate, and select Confirm. Liana builds a replacement for you to sign." />
+
+</Step>
+
+</Steps>
+
+When you broadcast the replacement, Liana warns
+`WARNING: Broadcasting this transaction will invalidate a pending payment.` and
+names the original. That pending payment is the transaction you are
+replacing, so select **Broadcast**.
+
+If a later payment already spends the change of the original, the
+**Transaction replacement** window warns that the replacement drops it. Make
+that payment again once the replacement confirms.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/coin-control/" title="Use coin control">
+    Pick the coins a payment spends, instead of Liana.
+  </Card>
+  <Card href="/guides/air-gapped-signing/" title="Sign air-gapped">
+    Sign a draft on a device that never connects to Liana.
+  </Card>
+</Cards>

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://fumadocs.dev/schemas/meta.json",
+  "title": "Services",
+  "description": "Services that work with Liana, from Wizardsardine and from third parties.",
+  "icon": "Handshake",
+  "root": true,
+  "pages": ["index", "liana-connect", "liana-business"]
+}

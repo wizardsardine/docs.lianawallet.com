@@ -1,0 +1,46 @@
+---
+title: Liana 0.1
+description: The first, beta release of Liana, a wallet whose recovery key only becomes usable after a configurable delay.
+version: '0.1'
+summary: 'The first release, in beta'
+date: 2022-12-21
+release: https://github.com/wizardsardine/liana/releases/tag/0.1
+icon: Tag
+---
+
+<Figure
+  src="/images/changelog/0.1/sardine-hourglass.webp"
+  alt="The sardine witch tips a giant hourglass over with her wand to start its sand, beside a treasure chest whose aqua padlock is already open and whose purple padlock, marked with a small hourglass, stays shut."
+  width={1920}
+  height={960}
+  caption="Liana 0.1 gives all your coins a timelocked recovery path, usable only after a configurable delay."
+  priority
+/>
+
+## Upgrading
+
+This is the first release, so there is nothing to migrate from. It shipped as a
+beta. The [announcement](https://wizardsardine.com/blog/liana-announcement/)
+says the user experience was not a priority for this version.
+
+[Verify your download](/get-started/verify-your-download/) before you install it.
+
+## Features
+
+There is no `CHANGELOG.md` section for this release. What follows comes from the
+announcement and the README at the tag.
+
+- Shipped Liana. A primary key can spend a coin at any time. A recovery key can
+  also spend it once a configurable delay has passed since the coin arrived.
+- Used relative timelocks, measured from the moment each coin arrives rather than
+  from a calendar date, so coins received at different times become recoverable at
+  different dates.
+- Allowed a single key in each spending path. Several keys per path arrived in
+  [0.2](/changelog/0.2/).
+
+## Contributors
+
+Thanks to the Ledger developers, Salvatore Ingala in particular, and to the
+Specter developers, Stepan Snigirev in particular, for integrating Miniscript
+into their signing devices. That integration is what makes a Liana descriptor
+signable without keys on the computer.
