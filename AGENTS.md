@@ -75,6 +75,14 @@ If a term is obscure, link it to the [glossary](content/learn/glossary.mdx) on f
 
 Never use the noun "funds" for a user's money or balance. Write "bitcoin", "sats", or "coins" (Liana's own word for the outputs of a wallet): "loss of bitcoin", not "loss of funds". The verb "to fund" is fine ("fund your wallet").
 
+### One fact, one place
+
+A fact lives in one section of one page. Another page that needs it gives at most the short sentence its reader needs there, with a link to that section, never a second explanation: not in a paragraph, a callout, a list item or a table row.
+
+- Before you write a fact, search `content/` for two or three of its distinctive words. If a page already states it, link to that section.
+- If the page you are writing is the better home, move the fact there and turn every other copy into a link.
+- [Descriptor backups](#descriptor-backups) and [Hot key](#hot-key) name the home of their facts.
+
 ### Descriptor backups
 
 - Two forms, two terms: the "encrypted descriptor backup", the `liana.bip138` file, and the "plain-text descriptor". Use these terms on every page.
