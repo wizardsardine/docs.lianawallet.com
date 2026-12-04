@@ -1,5 +1,5 @@
 name: Site problem
-description: The documentation site itself misbehaves: layout, search, navigation, accessibility.
+description: 'The documentation site itself misbehaves: layout, search, navigation, accessibility.'
 labels: ['site']
 body:
   - type: textarea
