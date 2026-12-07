@@ -122,7 +122,7 @@ The reading color, bold, with a 1 px underline in the same color. The hover chan
 
 ### Cards
 
-No fill, a hairline border, the petal radius, a bare 24 px accent icon, and a title and description at the same size. Hover moves the border to the accent and nothing else. One card per screen may be accented, with an accent border and a faint accent wash: on the home page it is Get started. It takes the whole first line of its grid, so the six other sections pair up below it and no card stands alone on the last line. On the Services overview, the two services share one line, and the Liana Business card takes the business accent.
+No fill, a hairline border, the petal radius, a bare 24 px accent icon, and a title and description at the same size. Hover moves the border to the accent and nothing else. One card per screen may be accented, with an accent border and a faint accent wash: on the home page it is Get started. It takes the whole first line of its grid, so the six other sections pair up below it and no card stands alone on the last line. On the Services overview, Partners and Liana Connect share the first line in the order of the sidebar, and the Liana Business card takes the whole line below with the business accent (`className="liana-card--wide"`).
 
 ### Code
 
