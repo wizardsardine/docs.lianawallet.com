@@ -9,7 +9,7 @@ ways to spend it. Liana has to understand that script before you sign.
 
 ## What Script cannot tell you
 
-Take the smallest [SegWit (P2WSH)](/learn/script-types/) Liana wallet. Key `A` can spend
+Take the smallest [Segwit (P2WSH)](/learn/script-types/) Liana wallet. Key `A` can spend
 a coin at any time. Key `B` can spend it once a [timelock](/learn/timelocks/) of
 52,596 blocks (about 1 year) has run since the coin confirmed. Behind each
 address sits a script, a short program every node runs at spend time:
@@ -146,7 +146,7 @@ A Liana policy holds only keys, thresholds and relative timelocks, so its
 Miniscript never contains a hash lock or `after()`. Larger policies bring in a
 few more fragments:
 
-- `multi(k,…)` and `multi_a(k,…)`: `k` of the listed keys sign, in SegWit
+- `multi(k,…)` and `multi_a(k,…)`: `k` of the listed keys sign, in Segwit
   (P2WSH) and Taproot (P2TR) respectively.
 - `thresh(k,…)`: `k` of the listed conditions hold.
 - `or_i(X,Z)`: `X` or `Z`, as chosen by a 1 or a 0 in the witness.
@@ -183,7 +183,7 @@ explains these checks.
   height={1040}
 />
 
-[The Signing devices page](/devices/) shows which devices support Miniscript, for SegWit
+[The Signing devices page](/devices/) shows which devices support Miniscript, for Segwit
 (P2WSH) and for Taproot (P2TR).
 
 ## Next steps

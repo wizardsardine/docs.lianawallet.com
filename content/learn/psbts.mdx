@@ -50,7 +50,7 @@ back into Liana's version 0 copy.
 What `lianad` adds for the signer depends on the
 [script type](/learn/script-types/):
 
-| PSBT map | SegWit (P2WSH) wallet | Taproot (P2TR) wallet |
+| PSBT map | Segwit (P2WSH) wallet | Taproot (P2TR) wallet |
 | --- | --- | --- |
 | Each input | The coin's amount and script, the previous transaction that created it, the witness script, the [fingerprint](/learn/glossary/#fingerprint) and [derivation path](/learn/glossary/#derivation-path) of each key | The coin's amount and script, the internal key, the Merkle root, each leaf script with its control block, the fingerprint and derivation path of each key |
 | Each output to your wallet | The fingerprint and derivation path of each key | The internal key, the script tree, the fingerprint and derivation path of each key |
@@ -63,7 +63,7 @@ input, so `lianad` leaves that transaction out.
 
 <Figure
   src="/images/learn/psbts/fake-amount-fee-attack.webp"
-  alt="A signing device in a SegWit (P2WSH) wallet tricked into paying 1.5 BTC in fees over two signings, the previous transaction that stops it, and a Taproot (P2TR) wallet where the same lie invalidates every signature."
+  alt="A signing device in a Segwit (P2WSH) wallet tricked into paying 1.5 BTC in fees over two signings, the previous transaction that stops it, and a Taproot (P2TR) wallet where the same lie invalidates every signature."
   width={1920}
   height={1090}
 />
@@ -94,7 +94,7 @@ in each input. Liana does not store the PSBT yet.
 
 When you select **Save**, or sign for the first time, Liana stores the PSBT
 under **Drafts & approvals**. `lianad` keeps it in `lianad.sqlite3`, indexed by
-its txid. SegWit keeps signatures out of the data the txid hashes, so the
+its txid. Segwit keeps signatures out of the data the txid hashes, so the
 draft's txid, under **Tx ID:**, stays the same through signing and on-chain.
 
 ### Each signing device adds its signatures

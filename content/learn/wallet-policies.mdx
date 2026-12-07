@@ -17,7 +17,7 @@ has one, its [timelock](/learn/timelocks/).
 
 Take the smallest policy. Your key can spend a coin at any time. Your heir's key
 can spend it once it has stayed unspent for 52,596 blocks (about 1 year). Under
-SegWit (P2WSH), Liana writes that policy as one Miniscript expression:
+Segwit (P2WSH), Liana writes that policy as one Miniscript expression:
 
 ```txt title="Simple inheritance with the default timelock, keys named"
 or_d(pk(<Primary key>),and_v(v:pkh(<Inheritance key>),older(52596)))

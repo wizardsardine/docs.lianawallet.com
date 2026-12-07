@@ -100,7 +100,7 @@ tests that need Taproot mode or `OLD_LIANAD_PATH`.
 ## Run the functional tests on Taproot descriptors
 
 With `USE_TAPROOT=1`, the suite builds Taproot (P2TR) descriptors, `tr(...)`,
-instead of SegWit (P2WSH) descriptors, `wsh(...)`. This mode needs Bitcoin Core
+instead of Segwit (P2WSH) descriptors, `wsh(...)`. This mode needs Bitcoin Core
 26.0 or later.
 
 The suite signs Taproot PSBTs with a helper program. Build it, then run the
@@ -208,7 +208,7 @@ every `cargo fuzz` command to override it.
 
 - **`descriptor_parse`:** Parses its input as a Liana descriptor, then checks
   that the descriptor survives a round trip through its string form.
-- **`descriptors`:** Builds Liana policies, SegWit (P2WSH) and Taproot (P2TR),
+- **`descriptors`:** Builds Liana policies, Segwit (P2WSH) and Taproot (P2TR),
   then calls the descriptor and PSBT methods of the `liana` crate on them.
 
 This command prints the same two names:

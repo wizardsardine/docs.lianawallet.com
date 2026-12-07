@@ -49,7 +49,7 @@ Use the correct form (left column) instead of common mistakes (right column). Wh
 | PSBT | psbt, Psbt |
 | xpub | XPUB |
 | Miniscript | miniscript, MiniScript |
-| Taproot, SegWit | taproot, segwit |
+| Taproot, Segwit | taproot, segwit, SegWit |
 | Liana Connect | Liana Lite, the hosted backend |
 | Bitcoin Core | Core, your node |
 | an Electrum server | Electrum (when the server is meant) |
@@ -59,9 +59,9 @@ Use the correct form (left column) instead of common mistakes (right column). Wh
 
 "hardware wallet" is acceptable only inside a name that uses it, such as the `async-hwi` crate. "UTXO" is acceptable on Developers and Learn pages. "mnemonic" is acceptable only in code font, such as the `mnemonics` folder or a Liana error message, in the label of another product, such as Krux's **Load Mnemonic**, and where BIP 39 itself is meant. The changelog page of an earlier release keeps the word that release used.
 
-SegWit and Taproot are standards, P2WSH and P2TR their script types. Never set one kind against the other. Where a page names both or compares them (tabs, table headings, headings, captions, alt text, diagrams), and at the first mention of each on a page, write "SegWit (P2WSH)" and "Taproot (P2TR)". Further on, "SegWit", "P2WSH", "Taproot" or "P2TR" alone is fine. Never "SegWit v0" or "SegWit v1". Liana's own option keeps its label, **Segwit**.
+Segwit and Taproot are standards, P2WSH and P2TR their script types. Never set one kind against the other. Where a page names both or compares them (tabs, table headings, headings, captions, alt text, diagrams), and at the first mention of each on a page, write "Segwit (P2WSH)" and "Taproot (P2TR)". Further on, "Segwit", "P2WSH", "Taproot" or "P2TR" alone is fine. Never "Segwit v0" or "Segwit v1". Write "Segwit" with a lowercase w, as Liana's own option **Segwit** does.
 
-- Correct: tabs `SegWit (P2WSH)` and `Taproot (P2TR)`.
+- Correct: tabs `Segwit (P2WSH)` and `Taproot (P2TR)`.
 - Incorrect: tabs `P2WSH` and `Taproot`.
 
 If a term is obscure, link it to the [glossary](content/learn/glossary.mdx) on first use. Never replace it with something friendlier.
@@ -74,6 +74,14 @@ If a term is obscure, link it to the [glossary](content/learn/glossary.mdx) on f
 ### Bitcoin vs funds
 
 Never use the noun "funds" for a user's money or balance. Write "bitcoin", "sats", or "coins" (Liana's own word for the outputs of a wallet): "loss of bitcoin", not "loss of funds". The verb "to fund" is fine ("fund your wallet").
+
+### One fact, one place
+
+A fact lives in one section of one page. Another page that needs it gives at most the short sentence its reader needs there, with a link to that section, never a second explanation: not in a paragraph, a callout, a list item or a table row.
+
+- Before you write a fact, search `content/` for two or three of its distinctive words. If a page already states it, link to that section.
+- If the page you are writing is the better home, move the fact there and turn every other copy into a link.
+- [Descriptor backups](#descriptor-backups) and [Hot key](#hot-key) name the home of their facts.
 
 ### Descriptor backups
 

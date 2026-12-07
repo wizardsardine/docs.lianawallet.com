@@ -63,7 +63,7 @@ export function DeviceMatrix() {
         <tr>
           <th>Device</th>
           <th>Models</th>
-          <th>SegWit (P2WSH)</th>
+          <th>Segwit (P2WSH)</th>
           <th>Taproot (P2TR)</th>
           <th>Connection</th>
           <th>Liana</th>
@@ -217,7 +217,7 @@ export function DeviceFirmware({ device: slug }: { device: string }) {
         </tr>
         <tr>
           <td>
-            <strong>For a SegWit (P2WSH) wallet</strong>
+            <strong>For a Segwit (P2WSH) wallet</strong>
           </td>
           <td>{firmwareLabel(device.p2wsh)}</td>
         </tr>
