@@ -105,19 +105,6 @@ A fact lives in one section of one page. Another page that needs it gives at mos
 
 When a page has the reader compare two values (an address, an xpub, a fingerprint, a descriptor, a hash shown on a device), it only asks to check that they match or are identical: "Check that the address matches the one in Liana." It never prescribes how to compare: no "whole", no "character by character", no "last eight characters", no "first and last characters", no checksum.
 
-### Examples in the first person
-
-An example shows the author's own setup. It tells what I do there. An instruction tells the reader what to do. A sentence is one or the other, never both.
-
-- After "In this example,", or any other words that announce an example ("For example,", "For instance,", "Here,"), tell the example in the first person singular. What Liana and the signing device do stays in the third person. An imperative never follows.
-  - Correct: "In this example, I select My Ledger in the signing window. Liana shows Processing until I sign on the Ledger."
-  - Incorrect: "In this example, select My Ledger in the signing window. Liana shows Processing until you sign on the Ledger."
-- An instruction is an imperative with no "In this example,": "Select your signing device in the signing window."
-- A caption or a paragraph that holds both gives the instruction first and the example last: "Check the name and the delay of each key, then tick the box and select Next. In this example, My Ledger spends on the primary path."
-- An example with no action of mine stays a plain description: "In this example, they are in `~/Downloads`."
-- A value given after an instruction is part of the instruction: "Enter a label in **Payment label**, for example `Roof repair`."
-- The changelog page of an earlier release keeps its text.
-
 ### Liana references
 
 - Use "Liana" (capitalized) in prose. Liana speaks of itself in the third person: "Liana lets you…".
