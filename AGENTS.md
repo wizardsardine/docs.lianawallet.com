@@ -105,17 +105,6 @@ A fact lives in one section of one page. Another page that needs it gives at mos
 
 When a page has the reader compare two values (an address, an xpub, a fingerprint, a descriptor, a hash shown on a device), it only asks to check that they match or are identical: "Check that the address matches the one in Liana." It never prescribes how to compare: no "whole", no "character by character", no "last eight characters", no "first and last characters", no checksum.
 
-### The example in Get started
-
-- Get started walks through one setup: Simple inheritance, the primary key on a Ledger, the inheritance key on the heir's Specter DIY, the default timelock, Bitcoin Core installed by Liana, and the names `My Ledger`, `Heir key`, `Family savings` and `Exchange withdrawal`.
-- Each passage first gives the instruction for any setup, with no brand and no value: "Connect and unlock your signing device", "Decide how long a coin must stay inactive before your heir can spend it."
-- The example is announced with "In this example,": in captions, and in running text only where the reader needs it to act or to recognize the next screens ("In this example, they are in `~/Downloads`." before `cd ~/Downloads`), not at each choice. A sentence that only reports a value of the walkthrough, such as an amount, a label or a displayed duration, is cut.
-- Never a general instruction followed by a bare choice, such as "Keep the default" or "Select **Simple inheritance**". It reads as advice that the next line takes back. Tell the choice of the walkthrough as an example: "In this example, I select Simple inheritance." [Examples in the first person](#examples-in-the-first-person) gives the form.
-- The gestures of one device model (its app, its buttons, its screens) live on that device's page in `content/devices/`, never in Get started, not even after "In this example,". A device step in Get started gives only the steps that work on every signing device, then links to the device pages. Before you remove a model's gesture from Get started, check that its device page has it.
-- What only some devices need is said in general terms with no model name: "Some signing devices appear under **Detected devices** only after a step of their own". What one model cannot do, such as display an address, lives on its device page and its card only.
-- A device passage ends with a sentence that sends every reader to their device's page, such as "Your device's page below shows its screens and how to approve.", then one card per device. Never "For another device, follow its page below.": the example's device has its steps on its page too.
-- The same holds on every other page: a general instruction says "signing device", never a model. A model name stays where the sentence holds for that model only, and a caption that shows one model under a general step names it after "In this example,".
-
 ### Examples in the first person
 
 An example shows the author's own setup. It tells what I do there. An instruction tells the reader what to do. A sentence is one or the other, never both.
