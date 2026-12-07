@@ -1946,6 +1946,14 @@ a.liana-card--accent:hover {
   grid-column: 1 / -1;
 }
 
+/* The same line for a card of an MDX grid that would otherwise stand alone:
+   on the Services overview, Liana Business takes the whole last line under
+   the two cards above it. On a phone the grid is one column and nothing
+   changes. */
+.liana-cards > .liana-card--wide {
+  grid-column: 1 / -1;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
    12b. MODEL PHOTOS (src/components/mdx/devices.tsx, DESIGN.md "Model photos")
    `<DeviceModels>`: the models of a device, a row of small cards. A card is a
