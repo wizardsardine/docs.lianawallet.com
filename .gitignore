@@ -8,6 +8,10 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
+# Nix build output
+result
+result-*
+
 # Playwright
 playwright-report/
 test-results/
