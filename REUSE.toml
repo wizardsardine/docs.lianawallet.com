@@ -34,9 +34,15 @@ SPDX-License-Identifier = "CC-BY-SA-4.0 AND BSD-3-Clause"
 # Helvetica Neue: proprietary, served under Wizardsardine's licence for
 # lianawallet.com. See LICENSES/LicenseRef-Helvetica-Neue.txt.
 [[annotations]]
-path = "src/app/fonts/*.woff2"
+path = "src/app/fonts/HelveticaNeue-*.woff2"
 SPDX-FileCopyrightText = "Monotype Imaging Inc."
 SPDX-License-Identifier = "LicenseRef-Helvetica-Neue"
+
+# IBM Plex Mono, from the @ibm/plex-mono 2.5.0 package. See LICENSES/OFL-1.1.txt.
+[[annotations]]
+path = "src/app/fonts/IBMPlexMono-*.woff2"
+SPDX-FileCopyrightText = "2017 IBM Corp. with Reserved Font Name \"Plex\""
+SPDX-License-Identifier = "OFL-1.1"
 
 # Logos and the favicon: trademarks of Wizardsardine, not licensed.
 # See LICENSES/LicenseRef-Liana-Brand.txt.

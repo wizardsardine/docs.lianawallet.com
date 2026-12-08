@@ -107,5 +107,8 @@ Four kinds of files are under neither license and stay with their owners:
 - **Other marks:** The marks of other companies drawn in `src/components/` are
   trademarks of their owners.
 
+The IBM Plex Mono files in `src/app/fonts/` are under the
+[SIL Open Font License 1.1](LICENSES/OFL-1.1.txt), copyright IBM Corp.
+
 [REUSE.toml](REUSE.toml) gives the license of every file, and
 [LICENSES/](LICENSES/) holds the texts and the notices of these exceptions.

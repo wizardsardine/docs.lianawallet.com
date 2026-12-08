@@ -76,7 +76,7 @@ The swap is a scope, never a color written into a component. `liana.tokens.css` 
 
 ## Typography
 
-The typeface is Helvetica Neue, the one lianawallet.com uses, loaded from the files in `src/app/fonts/` through `next/font/local`. Code is IBM Plex Mono, which `next/font/google` downloads at build time, so the site serves it itself. The application's own fonts are not used here.
+The typeface is Helvetica Neue, the one lianawallet.com uses, loaded from the files in `src/app/fonts/` through `next/font/local`. Code is IBM Plex Mono, from the files in `src/app/fonts/` too. The application's own fonts are not used here.
 
 | Element | Desktop | Below 768 px |
 |---|---|---|
