@@ -76,6 +76,7 @@ const lines = [
   `charset_types ${charsetTypes.join(' ')};`,
   '',
   'gzip on;',
+  'gzip_vary on;',
   `gzip_types ${gzipTypes.join(' ')};`,
   '',
   '# The path a Location repeats, which nginx escapes again: none when it holds',
