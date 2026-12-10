@@ -6,6 +6,7 @@ import {
   getLineup,
   getModel,
   modelPhotoSrc,
+  sourceLabel,
 } from '@/lib/devices';
 
 /**
@@ -77,6 +78,7 @@ function deviceFirmware(slug: string): string {
       ['**For a Segwit (P2WSH) wallet**', firmwareText(device.p2wsh)],
       ['**For a Taproot (P2TR) wallet**', firmwareText(device.taproot)],
       ['**Supported since**', `[Liana ${device.since}](/changelog/${device.since}/)`],
+      ['**Source code**', `[${sourceLabel(device)}](${device.source})`],
     ],
   );
 }
