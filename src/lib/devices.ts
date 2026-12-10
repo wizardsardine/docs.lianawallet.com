@@ -68,6 +68,9 @@ export type Device = {
   /** The same fact with its caveat, for the device's own page. Falls back to
    *  `connection` when there is nothing to add. */
   connectionDetail?: string;
+  /** The manufacturer's repository of the firmware, or of the Bitcoin app on
+   *  a Ledger, on GitHub. */
+  source: string;
   p2wsh: Firmware;
   taproot: Firmware;
   /** A way to lose bitcoin on firmware that meets the two floors above. The
@@ -145,6 +148,8 @@ export const devices: Device[] = [
       },
     ],
     connection: 'USB',
+    // The Bitcoin app's repository, formerly LedgerHQ/app-bitcoin-new.
+    source: 'https://github.com/LedgerHQ/app-bitcoin',
     // The Bitcoin *application*, not the device firmware: the distinction
     // matters, because Ledger Wallet updates them separately.
     // `doc/SIGNING_DEVICES.md` and Liana's own check say 2.1.0; async-hwi says
@@ -207,6 +212,7 @@ export const devices: Device[] = [
       },
     ],
     connection: 'USB, SD card',
+    source: 'https://github.com/Coldcard/firmware',
     connectionDetail: 'USB, or SD card from Liana 11.0',
     // Edge is Coldcard's pre-release branch. Miniscript is not in the stable
     // channel, which is why the version reads the way it does. Liana refuses
@@ -258,6 +264,7 @@ export const devices: Device[] = [
       },
     ],
     connection: 'USB',
+    source: 'https://github.com/BitBoxSwiss/bitbox02-firmware',
     // The Nova needs Liana 12.0 ("Update library dependency to support
     // Bitbox02 Nova"). The device page says so.
     p2wsh: { version: '9.15.0' },
@@ -308,6 +315,7 @@ export const devices: Device[] = [
     // the Jade. See /devices/jade/. The trap concerns the models with a camera
     // (Jade Classic, Jade Plus); the Jade Core has no QR mode.
     connection: 'USB',
+    source: 'https://github.com/Blockstream/Jade',
     p2wsh: { version: '1.0.30' },
     // `doc/SIGNING_DEVICES.md`: Taproot support "is not yet available in the
     // firmware". Liana's list of Taproot-capable devices in `hw.rs` has no Jade,
@@ -331,6 +339,7 @@ export const devices: Device[] = [
       },
     ],
     connection: 'USB',
+    source: 'https://github.com/cryptoadvance/specter-diy',
     // `doc/SIGNING_DEVICES.md` says 1.5.0; async-hwi says 1.8.0. The higher
     // number is the tested one.
     p2wsh: { version: '1.8.0' },
@@ -356,6 +365,7 @@ export const devices: Device[] = [
       },
     ],
     connection: 'SD card',
+    source: 'https://github.com/selfcustody/krux',
     connectionDetail: 'SD card only. Liana does not detect a Krux.',
     // `doc/SIGNING_DEVICES.md`: Miniscript "was introduced in v25.03.0", for
     // P2WSH and Taproot alike. Krux's changelog agrees ("Taproot and WSH
@@ -372,6 +382,11 @@ export function firmwareLabel(firmware: Firmware): string {
   if (firmware.unsupported) return 'Not supported';
   if (!firmware.version) return 'Not published';
   return firmware.of ? `${firmware.of} ${firmware.version}+` : `${firmware.version}+`;
+}
+
+/** Link text of a source repository: its owner and name, as GitHub writes them. */
+export function sourceLabel(device: Device): string {
+  return device.source.replace('https://github.com/', '');
 }
 
 export function getDevice(slug: string): Device {

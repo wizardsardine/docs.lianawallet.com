@@ -354,6 +354,10 @@ of that payment, which [`getlabels`](#getlabels) returns.
 
 The item's own label is not in `default_label`. Ask
 [`getlabels`](#getlabels) for it.
+
+`lianad` stores the default labels of a transaction and of its coins when it
+first sees the transaction, then updates them as
+[`updatelabels`](#updatelabels) describes.
 [Labels](/guides/labels/#read-a-default-label) lists which item gives which
 default.
 

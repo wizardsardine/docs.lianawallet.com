@@ -7,6 +7,7 @@ import {
   getLineup,
   getModel,
   modelPhotoSrc,
+  sourceLabel,
 } from '@/lib/devices';
 
 /**
@@ -233,6 +234,14 @@ export function DeviceFirmware({ device: slug }: { device: string }) {
           </td>
           <td>
             <Link href={`/changelog/${device.since}/`}>Liana {device.since}</Link>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Source code</strong>
+          </td>
+          <td>
+            <Link href={device.source}>{sourceLabel(device)}</Link>
           </td>
         </tr>
       </tbody>
