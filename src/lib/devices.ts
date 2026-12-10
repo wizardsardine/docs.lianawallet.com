@@ -155,6 +155,12 @@ export const devices: Device[] = [
     // `doc/SIGNING_DEVICES.md` and Liana's own check say 2.1.0; async-hwi says
     // 2.1.2, and Ledger's changelog for 2.1.2 fixes wrong Miniscript addresses
     // (policies with an `a:` fragment) in 2.1.0 and 2.1.1. The higher number.
+    // From Liana, a Ledger on 2.1.0 or 2.1.1 never gets to show such an address:
+    // ledger_bitcoin_client (paranoid_client, on by default) checks the address
+    // the app derives right after registration, so the registration of those
+    // wallets fails with "Invalid address. Please update your Bitcoin app." and
+    // Liana keeps no HMAC, without which it asks the Ledger for no address and no
+    // signature (the Ledger page's Fix common problems table).
     p2wsh: { version: '2.1.2', of: 'Bitcoin app' },
     // DISCREPANCY: Liana's code enforces 2.2.0 (`DEVICES_COMPATIBLE_WITH_TAPMINISCRIPT`
     // in `liana-gui/src/hw.rs`, used by the installer's Taproot check), and
