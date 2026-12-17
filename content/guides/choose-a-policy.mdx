@@ -67,15 +67,6 @@ new wallet. Select the arrow next to it to see both options:
 - **Segwit:** A P2WSH wallet. It needs no Taproot support from your signing
   devices.
 
-<Callout type="error" title="A key comes from a Ledger?">
-  Under **Taproot (recommended)**, update its Bitcoin app to 2.6.0 or later
-  before it signs for this wallet. Older versions can leak the key through
-  Taproot signatures. If the Ledger already signed for a Taproot wallet with
-  one, give this wallet a key from an account it has never used, as
-  [the Ledger page](/devices/ledger/#move-your-coins-off-an-exposed-key)
-  explains.
-</Callout>
-
 Under **Taproot (recommended)**, Liana keeps **Next** unavailable while a key
 comes from a device that cannot sign for it. The key's card shows why:
 
