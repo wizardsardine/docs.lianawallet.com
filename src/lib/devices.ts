@@ -168,17 +168,39 @@ export const devices: Device[] = [
     p2wsh: { version: '2.1.2', of: 'Bitcoin app' },
     // DISCREPANCY: Liana's code enforces 2.2.0 (`DEVICES_COMPATIBLE_WITH_TAPMINISCRIPT`
     // in `liana-gui/src/hw.rs`, used by the installer's Taproot check), and
-    // `doc/SIGNING_DEVICES.md` says 2.2.1. We show 2.2.1: the documented floor,
-    // and the release that fixes a Taproot signing failure of 2.1.2 to 2.2.0
-    // (Ledger's changelog limits it to key paths not ending in `/**` or
-    // `/<0;1>/*`). Liana's installer writes `/<0;1>/*` for the first use of a
+    // `doc/SIGNING_DEVICES.md` says 2.2.1: the documented floor, and the
+    // release that fixes a Taproot signing failure of 2.1.2 to 2.2.0 (Ledger's
+    // changelog limits it to key paths not ending in `/**` or `/<0;1>/*`).
+    // Liana's installer writes `/<0;1>/*` for the first use of a
     // master fingerprint in the descriptor and `/<2;3>/*`, `/<4;5>/*` for each
     // later use (`liana-gui/src/installer/step/descriptor/editor/mod.rs` and
     // `editor/key.rs`). A key reused in a recovery path is therefore in the
     // affected class on 2.2.0: replayed on Speculos, 2.2.0 returns an invalid
     // signature for that path and 2.2.1 a valid one. A recovery key on a device
-    // of its own stays on `/<0;1>/*`. The Business page shows 2.2.1 too.
-    taproot: { version: '2.2.1', of: 'Bitcoin app' },
+    // of its own stays on `/<0;1>/*`.
+    // We show 2.6.0, above both: before it, the app drew the nonce of each
+    // Taproot (BIP-340) signature from a biased random value, and enough
+    // signatures by one key reveal it. 2.6.0 derives the nonce as BIP-340
+    // recommends (LedgerHQ/app-bitcoin#574, in the 2.6.0 tag, whose
+    // `ledger_app.toml` targets nanox, nanos+, stax, flex and apex_p).
+    // Ledger's technical report lists as affected "app version 2.5.1 and
+    // earlier on all our products except Ledger Nano S, and version 2.2.9 on
+    // Ledger Nano S"; its advisory asks for 2.6.0, and 2.2.10 on the Nano S.
+    // https://www.ledger.com/blog-os-randomness-signatures-technical-report
+    // https://support.ledger.com/article/Ledger-security-update-Bitcoin-Taproot
+    // https://wizardsardine.com/blog/ledger-taproot-nonce-flaw/
+    // Segwit uses ECDSA with RFC 6979 nonces, so the P2WSH floor stays.
+    // The Business page shows this floor too (`<TaprootDevices />`).
+    taproot: { version: '2.6.0', of: 'Bitcoin app' },
+    // An update protects the next signatures, not a key that already signed:
+    // its signatures stay on the blockchain. The Ledger page holds the detail.
+    caution: {
+      lines: ['Exposed keys', 'before 2.6.0'],
+      detail:
+        'A Ledger that signed for a Taproot wallet with a Bitcoin app older than 2.6.0 may have exposed its key. An update does not repair it.',
+      href: '/devices/ledger/#taproot-signatures-before-bitcoin-app-260',
+      only: 'taproot',
+    },
     since: '0.1',
   },
   {
