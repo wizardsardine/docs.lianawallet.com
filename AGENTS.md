@@ -302,7 +302,7 @@ The current Liana release is set in one place: `lianaRelease.version` in `src/li
 
 ## Branching
 
-Never commit to `main`. Every change goes through a branch and a pull request. Create the branch from an up-to-date `main`, named `type/short-description` in kebab-case, with the same type as the commit:
+Never commit to `master`. Every change goes through a branch and a pull request. Create the branch from an up-to-date `master`, named `type/short-description` in kebab-case, with the same type as the commit:
 
 - `docs/` - Content additions or edits
 - `fix/` - Correcting errors
