@@ -42,6 +42,15 @@ no longer exists, you can still recover it with Bitcoin Core.
   shows.
 </Callout>
 
+<Callout type="tip" title="Want to recover with other wallet software?">
+  [Nunchuk](https://nunchuk.io/) for desktop, version 2.9.6 or later, imports
+  the descriptor and spends from the primary spending path and the recovery
+  paths. This holds for Segwit (P2WSH) wallets, and for Taproot (P2TR) wallets
+  whose primary path has a single key. It does not import a Taproot wallet
+  whose primary path needs several keys. Recover that wallet with the steps
+  below.
+</Callout>
+
 The commands run on mainnet, in a Linux or macOS terminal. To rehearse on
 signet, add `-signet` after `bitcoin-cli`.
 
