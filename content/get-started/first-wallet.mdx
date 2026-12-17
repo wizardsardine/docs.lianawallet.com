@@ -74,6 +74,14 @@ On the **Set keys** screen, select **Set** next to a key. In the
   **Generate hot key stored on this computer**
   ([not recommended for a wallet that holds real bitcoin](/devices/hot-key/#before-you-start)).
 
+<Callout type="error" title="Your signing device is a Ledger?">
+  Update its Bitcoin app to 2.6.0 or later before its first signature. Liana
+  creates a Taproot (P2TR) wallet by default, and older versions of the app can
+  leak the key through Taproot signatures, as
+  [the Ledger page](/devices/ledger/#taproot-signatures-before-bitcoin-app-260)
+  explains.
+</Callout>
+
 Enter a name of 24 characters at most in **Key name (alias):**, then select
 **Apply**. Repeat for each key of the template.
 

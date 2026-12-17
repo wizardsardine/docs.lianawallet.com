@@ -165,6 +165,13 @@ Liana opens the **Select signing device to sign with:** window.
 
 ### Select your key
 
+<Callout type="error" title="Signing with a Ledger for a Taproot (P2TR) wallet?">
+  Check first that its Bitcoin app is 2.6.0 or later. Older versions can leak
+  the key through Taproot signatures, as
+  [the Ledger page](/devices/ledger/#taproot-signatures-before-bitcoin-app-260)
+  explains.
+</Callout>
+
 Select your signing device by its name and fingerprint, then confirm on its
 own screen. Liana closes the window and shows `Processing...` and
 `Please check your device` until the device signs.
@@ -314,7 +321,7 @@ Liana builds the replacement and shows
 ### Select Go to replacement
 
 Liana opens the replacement under **Drafts & approvals**. Sign and broadcast it
-like any draft.
+like any draft, as in [Sign the transaction](#sign-the-transaction).
 
 <Video src="/videos/guides/send/bump-fee.mp4" caption="Select Bump fee, enter a higher feerate, and select Confirm. Liana builds a replacement for you to sign." />
 
