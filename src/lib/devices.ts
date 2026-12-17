@@ -73,9 +73,10 @@ export type Device = {
   source: string;
   p2wsh: Firmware;
   taproot: Firmware;
-  /** A way to lose bitcoin on firmware that meets the two floors above. The
-   *  matrix shows it in red under each of them, as a link to the page that
-   *  explains it. The floors stay what Liana accepts. */
+  /** A way to lose bitcoin on firmware that meets the two floors above, such
+   *  as a key that older firmware already weakened. The matrix shows it in red
+   *  under each of them, or under the one `only` names, as a link to the page
+   *  that explains it. */
   caution?: {
     /** What the cell shows: two lines, each short enough to stay whole in a
      *  firmware cell of the matrix, about 80 px wide. */
@@ -83,6 +84,9 @@ export type Device = {
     /** The whole fact, for the tooltip and for assistive technology. */
     detail: string;
     href: string;
+    /** Set when the risk concerns one script type only: the matrix then
+     *  shows the caution under that floor alone. */
+    only?: 'p2wsh' | 'taproot';
   };
   /** The Liana release that added support, for the "since" column. */
   since: string;
