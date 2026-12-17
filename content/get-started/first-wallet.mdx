@@ -6,12 +6,9 @@ icon: Wallet
 
 ## You will need
 
-- **Your signing device:** Set up, with its seed phrase written down.
-  Each model has its page under [Signing devices](/devices/).
-- **Your heir's signing device:** A second device, set up the same way, and
-  with you during the setup. If your heir keeps it,
-  [Set up inheritance](/guides/inheritance/#get-your-heirs-key) explains how to
-  use its xpub instead.
+- **Your signing devices:** The ones you got in
+  [Get your signing devices](/get-started/get-signing-devices/), set up, with
+  their seed phrases written down.
 
 ## Build the wallet in the installer
 
@@ -30,28 +27,11 @@ On the **Welcome** screen, under **Create a new Liana wallet**, click
 
 ### Select a template
 
-The **Choose wallet type** screen offers three templates:
-
-- **Simple inheritance:** Your primary key spends at any time. An inheritance
-  key can spend after the timelock, so your heir can recover without you.
-- **Expanding multisig:** Two primary keys spend together at any time. After
-  the timelock, any two of three keys can spend, so you survive losing one.
-- **Build your own:** More keys and recovery paths, each path with its own
-  timelock, for a policy no template covers.
-
-Select the template that matches the loss you want to survive, then select
-**Next** on the **Introduction** screen.
+On **Choose wallet type**, select the template you picked in
+[Choose a template](/get-started/choose-a-template/), then select **Next** on
+the **Introduction** screen.
 
 <Video src="/videos/get-started/select-simple-inheritance.mp4" caption="In this example, I start a new wallet and select Simple inheritance." />
-
-<Cards>
-  <Card href="/guides/choose-a-policy/" title="Choose a policy">
-    Match a template to the loss you want to survive.
-  </Card>
-  <Card href="/learn/wallet-policies/" title="Wallet policies">
-    See what each template fixes and what it leaves to you.
-  </Card>
-</Cards>
 
 </Step>
 
@@ -116,14 +96,14 @@ below gives that step.
 
 ### Set the timelock
 
-Decide how long a coin must stay inactive before your heir can spend it. Liana
-shows this [timelock](/learn/glossary/#timelock) of the recovery path next to
+Decide how long a coin must stay inactive before the keys of the recovery path
+can spend it. Liana shows this [timelock](/learn/glossary/#timelock) next to
 **Available after inactivity of ~**. The default is `1y`, 52,596 blocks
 (about 1 year).
 
 To change it, select the duration, then move the slider or enter a number of
 **blocks** from 1 to 65,535 (about 1 year and 3 months). Select **Apply**. A
-shorter timelock lets your heir spend sooner. It also means refreshing your
+shorter timelock opens the recovery path sooner. It also means refreshing your
 coins more often.
 
 <Figure src="/images/get-started/keys-set.webp" alt="The Set keys screen with Primary key My Ledger, Inheritance key Heir key, and 1y next to Available after inactivity of ~." width={1920} height={1171} caption="Both keys carry a check mark. In this example, the inheritance key keeps the default timelock of 1y." />
