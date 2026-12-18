@@ -97,7 +97,7 @@ the [Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
 
 Liana looks for devices every two seconds. In the installer's
 **Select key source** window, it lists the Stax under **Detected devices** as
-a Ledger with the version of the Bitcoin app, such as `Ledger 2.5.1`. Select it
+a Ledger with the version of the Bitcoin app, such as `Ledger 2.6.0`. Select it
 to add its key. Liana reads the key without asking you to confirm on the Stax.
 
 In the windows where you register, verify, and sign, Liana lists the Stax
@@ -262,6 +262,14 @@ now. To refuse, tap **Cancel** at the bottom left.
 </Steps>
 
 ## Sign a transaction
+
+<Callout type="error" title="Bitcoin app older than 2.6.0?">
+  Update it before the Stax signs for a Taproot wallet, as
+  [Update the Bitcoin app](#update-the-bitcoin-app) shows. Older versions can
+  leak the key through Taproot signatures. If this Stax already signed for a
+  Taproot wallet with one, see
+  [Taproot signatures before Bitcoin app 2.6.0](/devices/ledger/#taproot-signatures-before-bitcoin-app-260).
+</Callout>
 
 <Steps>
 

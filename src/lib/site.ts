@@ -86,7 +86,7 @@ export const lianaRelease = {
 export const docsRepo = {
   owner: 'wizardsardine',
   name: 'docs.lianawallet.com',
-  branch: 'main',
+  branch: 'master',
   /** Path prefix of the MDX tree inside the repository. */
   contentDir: 'content',
 } as const;

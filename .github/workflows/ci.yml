@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -82,12 +82,15 @@ jobs:
             echo "::warning::Search index is over 500 KB compressed"
           fi
 
+      # The artifact is a convenience for reviewers. A full storage quota must
+      # not turn a passing build red.
       - name: Upload the build
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: out-${{ github.sha }}
           path: out/
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: error
 
   licences:

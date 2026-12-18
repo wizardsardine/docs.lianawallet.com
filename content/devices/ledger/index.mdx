@@ -28,15 +28,77 @@ icon: BrandLedger
   checksum, such as `Liana-9vd7f8xn`. Liana keeps the proof of registration
   with the wallet.
 
+## Taproot signatures before Bitcoin app 2.6.0
+
+Before version 2.6.0, the Bitcoin app could leak the key of a Taproot (P2TR)
+wallet through its signatures. Each signature leaks a little information about
+the key, and enough signatures by one key reveal it. Segwit (P2WSH) signatures
+are not affected, and neither is the seed phrase.
+[Wizardsardine's article on the Ledger flaw](https://wizardsardine.com/blog/ledger-taproot-nonce-flaw/)
+gives the detail.
+
+<Callout type="error" title="Update the Bitcoin app before the Ledger signs for a Taproot wallet">
+  Update the Bitcoin app to 2.6.0 or later, as your model's page shows, before
+  the Ledger signs a payment, a [refresh](/guides/refresh-coins/) or a fee bump
+  of a Taproot wallet. If Ledger Wallet asks for a Ledger OS update before it
+  offers that version, install the update first.
+</Callout>
+
+The original Nano S does not get version 2.6.0. Ledger's fix for it is version
+2.2.10. We recommend moving to a signing device that still gets security
+updates, as the article explains.
+
+### Find out whether a Ledger key is exposed
+
+A Ledger key is exposed when both of these hold:
+
+- **The wallet is Taproot:** Its descriptor starts with `tr(`, and its
+  addresses with `bc1p`.
+- **The Ledger signed for it before 2.6.0:** With an older Bitcoin app (older
+  than 2.2.10 on the original Nano S), it signed any transaction of this
+  wallet: a payment, a refresh, a fee bump, a recovery transaction, or a PSBT
+  you passed on, even one that was never broadcast.
+
+The update does not repair an exposed key, since its past signatures stay
+public. The Ledger gives the same key to every wallet that uses the same account
+under **Key path account:**, Segwit wallets included. Count a key exposed in one
+of them as exposed in each of them.
+
+### Move your coins off an exposed key
+
+Update the Bitcoin app of every Ledger of the wallet first, since they sign
+the refresh and the move. How soon you move then depends on what the exposed
+Ledger keys of the wallet can spend together:
+
+| The exposed Ledger keys | What to do |
+| --- | --- |
+| Satisfy the primary spending path, as the primary key of a Simple inheritance wallet does | Move your coins as urgently as your case requires, which depends on how many spends these keys signed and on who holds the descriptor. With many spends and a plain-text descriptor that may have leaked, move them today. [Wizardsardine's article](https://wizardsardine.com/blog/ledger-taproot-nonce-flaw/#when-should-you-migrate) gives the other levels. |
+| Satisfy a recovery path only | [Refresh](/guides/refresh-coins/) every coin, right away if a timelock has already expired. Then move your coins before the new timelocks expire. If you can no longer sign with the primary path, move them through the recovery path as soon as its timelock has expired. |
+| Satisfy no path on their own, as in a [multi-vendor multisig (MVMS)](/learn/threat-model/#a-multi-vendor-multisig-mvms-contains-the-risk) | Nobody can spend with them alone. Move your coins when you have time. |
+
+Follow [Change a policy](/guides/add-recovery-path/), and give the new wallet
+keys that have never signed with an older app:
+
+- **Another account of the same Ledger:** Under **Key path account:**, select
+  an account that this seed phrase has never used, in Liana or in other wallet
+  software.
+- **Another seed phrase:** Set it up on another signing device. Keep the old
+  Ledger as it is until the move is complete, since it signs the move.
+
+Once the move is complete, give out no address of the old wallet, since its
+key stays exposed. Move a coin that still arrives there right away, as
+[Keep the old wallet in Liana for late payments](/guides/add-recovery-path/#keep-the-old-wallet-in-liana-for-late-payments)
+shows.
+
 ## Known limitations
 
 - Liana connects to a Ledger over USB only, never over Bluetooth or NFC. Keep
   the cable connected for every registration, address check, and signature.
 - Liana shows every Ledger model as `ledger` with its fingerprint. With several
   Ledgers, tell them apart by fingerprint or by the alias you gave the key.
-- The Bitcoin app accepts at most 15 different keys in one wallet, and 10
-  before its version 2.4.0.
-- Bitcoin app 2.5.1 reserves 1,024 bytes for the wallet policy on the Nano X,
+- The Bitcoin app accepts at most 20 different keys in one wallet, 15 before
+  its version 2.6.0, and 10 before 2.4.0.
+- Bitcoin app 2.6.0 reserves 1,024 bytes for the wallet policy on the Nano X,
   against 1,536 on the other models. Ledger's code notes that this "might
   reject some very large policies". Register the descriptor on a Nano X before
   you send bitcoin to the wallet, so a refusal shows up while you can still

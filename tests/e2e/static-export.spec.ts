@@ -341,6 +341,12 @@ test.describe('the current Liana release', () => {
     ).text();
     expect(business).toContain('| Signing device | Firmware |');
     expect(business).toContain('[Specter DIY](/devices/specter-diy/)');
+
+    // A caution limited to one script type shows under that floor only: the
+    // Ledger's, under Taproot, appears once in its row.
+    const matrix = await (await request.get('/md/devices.md')).text();
+    const ledgerRow = matrix.split('\n').find((line) => line.startsWith('| [Ledger]')) ?? '';
+    expect(ledgerRow.match(/Exposed keys before 2\.6\.0/g)).toHaveLength(1);
   });
 
   test('the Markdown twin renders the release cards instead of their tags', async ({
