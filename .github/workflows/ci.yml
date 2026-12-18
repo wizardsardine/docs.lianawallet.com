@@ -107,6 +107,25 @@ jobs:
       # every licence named there must have its text in LICENSES/.
       - uses: fsfe/reuse-action@v6
 
+  nix:
+    name: nix build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32
+
+      # The package the server deploys. A pnpm-lock.yaml change without a new
+      # pnpmDeps.hash in nix/package.nix fails here, and the error gives the
+      # hash to write. No Nix store cache: Nix does not fetch again a pnpmDeps
+      # it already has, so the hash would go unchecked.
+      - name: Build
+        run: nix build --print-build-logs .#ws-docs
+
   e2e:
     name: end-to-end
     runs-on: ubuntu-24.04
