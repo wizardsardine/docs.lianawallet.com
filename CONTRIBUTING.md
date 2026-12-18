@@ -6,7 +6,7 @@ vulnerability through the process on
 [lianawallet.com/security](https://lianawallet.com/security/), never in a
 public issue.
 
-Every change reaches `main` through a pull request. Nobody commits to `main`
+Every change reaches `master` through a pull request. Nobody commits to `master`
 directly.
 
 ## Report a wrong page
@@ -16,7 +16,7 @@ and say what is right.
 
 ## Fix a page
 
-1. Create a branch from an up-to-date `main`, named as
+1. Create a branch from an up-to-date `master`, named as
    [Branching](AGENTS.md#branching) says.
 2. Edit the `.mdx` file under `content/`, following the style guide in
    [AGENTS.md](AGENTS.md). To add a page, follow [Pages](AGENTS.md#pages).

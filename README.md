@@ -65,7 +65,7 @@ it from any Apache 2.4 that honours `.htaccess`, over HTTPS, with `out/` as the
 site root. That root must not sit under a folder with an `.htaccess` of its own:
 Apache would apply both.
 
-1. Build from a clean `main`, with Node from `.nvmrc` and pnpm from `package.json`,
+1. Build from a clean `master`, with Node from `.nvmrc` and pnpm from `package.json`,
    then copy `out/` to the site root, set in `DOCS_DEST` as `<user>@<host>:<path>/`.
    Read the dry run before you drop `--dry-run`:
 
