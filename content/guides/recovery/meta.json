@@ -8,6 +8,7 @@
     "index",
     "spend-with-recovery-path",
     "recover-in-bitcoin-core",
+    "recover-in-nunchuk",
     "inherited-a-wallet",
     "lost-descriptor",
     "signet"

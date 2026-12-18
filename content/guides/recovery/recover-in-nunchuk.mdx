@@ -1,0 +1,254 @@
+---
+title: Recover in Nunchuk
+description: Sweep a Liana wallet from the Nunchuk app on a phone, and sign with your key's seed phrase.
+icon: BrandNunchuk
+---
+
+Recover in Nunchuk when Liana cannot run, you hold your key only as a seed
+phrase, and you have no Coldcard or Krux to restore it on.
+
+## You will need
+
+- **The plain-text descriptor, in a file on the phone:** The whole line, from
+  `wsh(` or `tr(` to the eight characters after `#`, saved as a text file such
+  as `descriptor.txt`. If you do not have it, see
+  [Find the descriptor](/guides/recovery/lost-descriptor/). We do not
+  recommend keeping this file as a backup, for privacy. Whoever reads it sees
+  your balance, your history and your timelocks, as
+  [The descriptor is private, not secret](/learn/descriptors/#the-descriptor-is-private-not-secret)
+  explains.
+- **[Nunchuk](https://nunchuk.io/) on the phone:** From the phone's app store.
+  Nunchuk needs no account for this recovery.
+- **The seed phrase of each key you sign with:** The recovery key, or as many
+  keys as the recovery path asks for, such as two of three.
+- **A destination address:** An address of a wallet you control, checked on
+  that wallet's signing device.
+
+## Check that Nunchuk can open your wallet
+
+Look at how the [descriptor](/learn/glossary/#descriptor) starts:
+
+- **`wsh(`:** A Segwit (P2WSH) wallet. Nunchuk opens it.
+- **`tr([`:** A Taproot (P2TR) wallet whose primary spending path needs one
+  key, such as a Simple inheritance wallet. Nunchuk opens it.
+- **`tr(` followed by a key with no brackets:** A Taproot wallet whose primary
+  spending path needs several keys, such as an Expanding multisig wallet. That
+  key is an [unspendable key](/learn/glossary/#unspendable-key). Nunchuk
+  cannot open this wallet. Recover it with
+  [Recover in Bitcoin Core](/guides/recovery/recover-in-bitcoin-core/) instead.
+
+## Add the wallet to Nunchuk
+
+<Steps>
+
+<Step>
+
+### Open Nunchuk as a guest
+
+Open Nunchuk and select **Continue as guest**.
+
+<Callout type="warn" title="Nunchuk's server sees your addresses">
+  Nunchuk asks Nunchuk's own Electrum server for the coins of the wallet, so
+  that server learns every address of it. To use your own Electrum server,
+  select **Profile** > **Network settings**, then enter its address in
+  **Mainnet server**. Select **Save network settings**, then **Restart**.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Add your key
+
+<Callout type="error" title="This step puts your key on the phone">
+  Nunchuk keeps the seed phrase on the phone. Malware on the phone can then
+  spend every coin that this key can spend. Remove the key once the coins have
+  moved, as [Remove the key from Nunchuk](#remove-the-key-from-nunchuk) shows.
+  If you have a Coldcard or a Krux,
+  [restore the seed phrase on it](/guides/recovery/recover-in-bitcoin-core/#restore-the-seed-phrase-on-a-coldcard-or-a-krux)
+  and sign with the device instead.
+</Callout>
+
+On **Home**, select **Add key**, then **Software**. Select
+**Recover existing key**, then **Continue** and **Recover key via seed**.
+
+Enter the words in **Your seed phrase**, then select **Continue**. Enter a name
+in **Key name**, for example `Recovery key`, then select **Continue**.
+
+If your key has no passphrase, select **I don't need a passphrase**. If it has
+one, enter it in **Passphrase** and **Confirm passphrase**, then select
+**Set passphrase**.
+
+Nunchuk opens **Key Info**. Check that the fingerprint under **Key spec**
+matches the one in brackets before your key in the descriptor, such as
+`1527e5a1`. If it differs, the words or the passphrase are not those of your
+key. Remove the key, as
+[Remove the key from Nunchuk](#remove-the-key-from-nunchuk) shows, and add it
+again.
+
+If the path needs several keys, go back to **Home**, select
+**Add another key** and add each of them the same way.
+
+</Step>
+
+<Step>
+
+### Import the descriptor
+
+On **Home**, select **Create new wallet**, then **Recover existing wallet** and
+**Recover via BSMS/descriptors**. Select the descriptor file.
+
+<Figure src="/images/guides/recovery/recover-in-nunchuk/recover-via-descriptor.webp" alt="Nunchuk's Create wallet screen under a sheet listing Recover via QR code, Recover via BSMS/descriptors, Recover group wallet and four other ways to recover a wallet." width={720} height={1524} caption="Recover via BSMS/descriptors reads the descriptor from a file." />
+
+Enter a name in **Wallet name**, then select **Continue**. If Nunchuk shows
+`-1017:Could not parse descriptor`, it cannot open this wallet. Follow
+[Recover in Bitcoin Core](/guides/recovery/recover-in-bitcoin-core/) instead.
+
+</Step>
+
+<Step>
+
+### Check the wallet
+
+Nunchuk shows **Wallet config**, with the spending paths of the descriptor.
+Check that your key appears in its path, with its fingerprint after `XFP:`.
+Close the screen. Nunchuk shows the wallet on **Home** with its balance.
+
+<Figure src="/images/guides/recovery/recover-in-nunchuk/wallet-config.webp" alt="Nunchuk's Wallet config screen for a Taproot wallet: a Key path with key 35AD1A10, then a Script path that needs Recovery key 1527E5A1 and After 1,008 blocks." width={720} height={1524} caption="In this example, my recovery key, 1527E5A1, spends on the Script path after 1,008 blocks (about 1 week)." />
+
+</Step>
+
+</Steps>
+
+## Send the coins
+
+<Steps>
+
+<Step>
+
+### Enter the amount
+
+On **Home**, select the wallet, then **Send**. Select **Send all**, then
+**Continue**.
+
+</Step>
+
+<Step>
+
+### Enter the destination address
+
+Enter the address in **Enter or scan the recipient's address**.
+
+<Callout type="error" title="Check the address before you continue">
+  The transaction sends every coin of the wallet to this one address. A
+  mistyped address, or one that malware swapped on the phone, loses all of
+  them. Check that it matches the address on the receiving wallet's signing
+  device.
+</Callout>
+
+Select **Customize transaction**.
+
+</Step>
+
+<Step>
+
+### Select your path
+
+Nunchuk lists the ways the wallet can spend. Select the one that holds your
+key, then select **Continue**.
+
+<Tabs items={['Segwit (P2WSH)', 'Taproot (P2TR)']}>
+
+<Tab value="Segwit (P2WSH)">
+
+Nunchuk shows **Select signing policy**, with one card for each way to spend.
+In each card, the keys and the timelock that the way uses are dark, and the
+others are grey. Select the card where your keys and the timelock are dark.
+
+</Tab>
+
+<Tab value="Taproot (P2TR)">
+
+Nunchuk shows **Choose signing path**. Select the **Script path** card that
+lists your key and the timelock. The **Key path** card is the primary key.
+
+<Figure src="/images/guides/recovery/recover-in-nunchuk/choose-signing-path.webp" alt="Nunchuk's Choose signing path screen with a Key path card for key 35AD1A10 and a selected Script path card that needs Recovery key 1527E5A1 and After 1,008 blocks." width={720} height={1524} caption="Select the card of your key. In this example, I select the Script path of my recovery key." />
+
+</Tab>
+
+</Tabs>
+
+</Step>
+
+<Step>
+
+### Set the feerate
+
+Tick **Manual fee rate**, then enter a [feerate](/learn/glossary/#feerate) in
+sat/vB. Look up the current rates on a mempool explorer, for example
+[mempool.space](https://mempool.space/) or your own self-hosted instance.
+
+<Figure src="/images/guides/recovery/recover-in-nunchuk/customize-transaction.webp" alt="Nunchuk's Customize transaction screen with Manual fee rate unticked under the estimated fee, and a coin of 0.18 BTC whose timelock timeline reads Unlocked." width={720} height={1524} caption="Tick Manual fee rate to set the feerate. Each coin of this example reads Unlocked." />
+
+</Step>
+
+<Step>
+
+### Check that each coin is unlocked
+
+Under **Coin selection**, each coin reads **Unlocked** once its timelock has
+expired. A coin that shows the number of blocks left cannot leave through this
+path yet. Wait until it reads **Unlocked**, then select **Continue**.
+
+</Step>
+
+<Step>
+
+### Create the transaction
+
+Nunchuk shows **Confirm transaction**. Check the address and the amount, then
+select **Confirm and create transaction**.
+
+</Step>
+
+<Step>
+
+### Sign with your key
+
+Nunchuk shows **Transaction details**, with **Pending signatures**. Select
+**Sign** next to your key. If the path needs several keys, select **Sign**
+next to each of them.
+
+</Step>
+
+<Step>
+
+### Broadcast the transaction
+
+Nunchuk shows **Ready to broadcast**. Select **Broadcast transaction**.
+
+<Figure src="/images/guides/recovery/recover-in-nunchuk/ready-to-broadcast.webp" alt="Nunchuk's Transaction details screen reading Ready to broadcast, 0.6 BTC to tb1pf…nc52, with Recovery key signed and After 1,008 blocks unlocked, above a Broadcast transaction button." width={720} height={1524} caption="Once your key has signed and the timelock reads Unlocked, select Broadcast transaction." />
+
+The wallet then lists the transaction as **Pending confirmations**, until a
+block includes it.
+
+</Step>
+
+</Steps>
+
+## Remove the key from Nunchuk
+
+Once a block includes the transaction, select **Keys**, then your key. Open the
+menu at the top right, select **Remove key**, then **Yes**. Do the same for
+each key you added.
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/recovery/recover-in-bitcoin-core/" title="Recover in Bitcoin Core">
+    Sweep or sign with Bitcoin Core when Nunchuk cannot open the wallet.
+  </Card>
+  <Card href="/guides/recovery/lost-descriptor/" title="Find the descriptor">
+    Search every place where a copy of the descriptor can be.
+  </Card>
+</Cards>
