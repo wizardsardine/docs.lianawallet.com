@@ -2,13 +2,14 @@ import { createElement, type ReactNode } from 'react';
 import type { Accent } from '@/lib/accent';
 
 /**
- * Vendor marks for the signing-device pages.
+ * Vendor marks for the signing-device pages, and for the recovery pages named
+ * after a program (Bitcoin Core, Nunchuk).
  *
  * Lucide is the documentation's icon set, and it has no brand logos: a Ledger
  * was a USB plug and a BitBox a cardboard box. A reader scanning the sidebar for
- * their device looks for its logo, so these five pages carry the vendor's own
- * mark instead, drawn in `currentColor` so it takes the grey of the entry and
- * the accent of the active one, exactly like a Lucide glyph.
+ * their device looks for its logo, so these pages carry the vendor's own mark
+ * instead, drawn in `currentColor` so it takes the grey of the entry and the
+ * accent of the active one, exactly like a Lucide glyph.
  *
  * They are trademarks of their owners, shown to identify the product and
  * nothing else.
@@ -106,6 +107,27 @@ const marks: Record<string, Mark> = {
     paths: [
       {
         d: 'M2 0h2v1h-2zM2 1h2v1h-2zM2 2h2v1h-2zM2 3h2v1h-2zM0 4h6v1h-6zM0 5h6v1h-6zM2 6h2v1h-2zM2 7h2v1h-2zM6 7h2v1h-2zM2 8h2v1h-2zM5 8h3v1h-3zM2 9h2v1h-2zM5 9h2v1h-2zM2 10h5v1h-5zM2 11h4v1h-4zM2 12h2v1h-2zM5 12h2v1h-2zM2 13h2v1h-2zM5 13h3v1h-3zM2 14h2v1h-2zM6 14h2v1h-2zM2 15h2v1h-2zM6 15h2v1h-2z',
+      },
+    ],
+  },
+  // The two recovery tools of Guides > Recovery.
+  // The Bitcoin symbol, which Bitcoin Core wears too, from Simple Icons 13.21.0
+  // (CC0, source bitcoin.org).
+  BrandBitcoin: {
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.548v-.002zm-6.35-4.613c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93h.01zm-3.01 4.22c-.404 1.64-3.157.75-4.05.53l.72-2.9c.896.23 3.757.67 3.33 2.37zm.41-4.24c-.37 1.49-2.662.735-3.405.55l.654-2.64c.744.18 3.137.524 2.75 2.084v.006z',
+      },
+    ],
+  },
+  // Nunchuk's symbol, cut from the logo in the header of nunchuk.io; the
+  // viewBox is the square around it.
+  BrandNunchuk: {
+    viewBox: '0.3 -10.9 40 40',
+    paths: [
+      {
+        d: 'M34.3397 0.770508L24.4494 10.6608C24.1607 10.9505 23.6491 10.7373 23.6514 10.3283V5.77633H17.6465C17.3923 5.77633 17.18 5.56335 17.181 5.30916V0.770508H11.432L0.5625 11.6749L6.27987 17.3956L16.0887 7.5868C16.3776 7.29989 16.8859 7.51212 16.885 7.9193V12.5461H22.9731C23.2276 12.5461 23.4403 12.7588 23.4403 13.0132V17.3873H29.1893L40.0671 6.48622L34.3397 0.770508Z',
       },
     ],
   },
