@@ -11,10 +11,18 @@ has stayed inactive for the [timelock](/learn/glossary/#timelock):
 
 - **Simple inheritance:** Your primary key spends at any time. An inheritance
   key can spend after the timelock, so your heir can recover without you.
+
+  <Figure src="/images/get-started/simple-inheritance-paths.webp" alt="Simple inheritance from the moment a coin confirms: the Primary key's path is open at once. The Inheritance key's path stays locked until the timelock." width={1920} height={630} />
+
 - **Expanding multisig:** Two primary keys spend together at any time. After
   the timelock, any two of three keys can spend, so you survive losing one.
+
+  <Figure src="/images/get-started/expanding-multisig-paths.webp" alt="Expanding multisig from the moment a coin confirms: a 2-of-2 path between the two Primary keys is open at once. A 2-of-3 path that adds the Recovery key stays locked until the timelock." width={1920} height={630} />
+
 - **Build your own:** More keys and recovery paths, each path with its own
   timelock, for a policy no template covers.
+
+  <Figure src="/images/get-started/build-your-own-paths.webp" alt="Build your own, in this example: three paths open in turn, the Primary key's at once, the Spare key's at a first timelock, the Heir key's at a later one. Dashed outlines show Add key and Add recovery path, to build another policy." width={1920} height={1000} />
 
 <Figure src="/images/get-started/three-templates.webp" alt="The three templates on Liana's Choose wallet type screen: Simple inheritance, Expanding multisig and Build your own, each with a one-line description." width={1920} height={1080} caption="Liana shows these three templates on Choose wallet type. In this example, I pick Simple inheritance." />
 
