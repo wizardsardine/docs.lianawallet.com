@@ -82,7 +82,10 @@ jobs:
             echo "::warning::Search index is over 500 KB compressed"
           fi
 
+      # The artifact is a convenience for reviewers. A full storage quota must
+      # not turn a passing build red.
       - name: Upload the build
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: out-${{ github.sha }}
