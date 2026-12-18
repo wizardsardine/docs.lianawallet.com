@@ -101,6 +101,23 @@ export const redirects = [
   { from: '/developers/signet', to: '/guides/recovery/signet/', status: 301 },
   { from: '/md/developers/signet.md', to: '/md/guides/recovery/signet.md', status: 301 },
 
+  // Recover without Liana became Recover in Bitcoin Core.
+  {
+    from: '/guides/recovery/recover-with-bitcoin-core/',
+    to: '/guides/recovery/recover-in-bitcoin-core/',
+    status: 301,
+  },
+  {
+    from: '/guides/recovery/recover-with-bitcoin-core',
+    to: '/guides/recovery/recover-in-bitcoin-core/',
+    status: 301,
+  },
+  {
+    from: '/md/guides/recovery/recover-with-bitcoin-core.md',
+    to: '/md/guides/recovery/recover-in-bitcoin-core.md',
+    status: 301,
+  },
+
   // Liana Business moved from its own space into Services.
   { from: '/business/', to: '/services/liana-business/', status: 301 },
   { from: '/business', to: '/services/liana-business/', status: 301 },

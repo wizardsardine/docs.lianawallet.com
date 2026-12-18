@@ -7,7 +7,7 @@
   "pages": [
     "index",
     "spend-with-recovery-path",
-    "recover-with-bitcoin-core",
+    "recover-in-bitcoin-core",
     "inherited-a-wallet",
     "lost-descriptor",
     "signet"

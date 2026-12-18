@@ -1,7 +1,7 @@
 ---
-title: Recover without Liana
+title: Recover in Bitcoin Core
 description: Sweep a Liana wallet with Bitcoin Core, and sign it with a Coldcard, a Krux or your key's seed phrase.
-icon: Terminal
+icon: BrandBitcoin
 status: advanced
 ---
 
@@ -358,7 +358,7 @@ explains.
 - **A Coldcard with no seed phrase:** Select **Import Existing**, then
   **12 Words**, **18 Words** or **24 Words**, and enter the words.
 
-  <Figure src="/images/guides/recovery/recover-with-bitcoin-core/coldcard-import-existing.webp" alt="A Coldcard Q menu with 12 Words selected, above 18 Words, 24 Words and other ways to import a key." width={1036} height={992} caption="Import Existing opens on 12 Words, 18 Words and 24 Words. In this example, the Coldcard is a Q." />
+  <Figure src="/images/guides/recovery/recover-in-bitcoin-core/coldcard-import-existing.webp" alt="A Coldcard Q menu with 12 Words selected, above 18 Words, 24 Words and other ways to import a key." width={1036} height={992} caption="Import Existing opens on 12 Words, 18 Words and 24 Words. In this example, the Coldcard is a Q." />
 
 - **A Coldcard that holds another seed phrase:** Go to **Advanced/Tools** >
   **Temporary Seed**. If the Coldcard shows a warning, read it to its end and
@@ -366,7 +366,7 @@ explains.
   and enter them. The main menu then shows the fingerprint of your key at the
   top, in brackets.
 
-  <Figure src="/images/guides/recovery/recover-with-bitcoin-core/coldcard-temporary-seed.webp" alt="A Coldcard Q main menu with [73C5DA0A] selected at the top, above Ready To Sign, and TMP.SEED 73C5DA0A in the status bar." width={1036} height={992} caption="With a temporary seed phrase, the fingerprint of your key heads the main menu. In this example, it is 73C5DA0A." />
+  <Figure src="/images/guides/recovery/recover-in-bitcoin-core/coldcard-temporary-seed.webp" alt="A Coldcard Q main menu with [73C5DA0A] selected at the top, above Ready To Sign, and TMP.SEED 73C5DA0A in the status bar." width={1036} height={992} caption="With a temporary seed phrase, the fingerprint of your key heads the main menu. In this example, it is 73C5DA0A." />
 
 If your key has a passphrase, select **Passphrase** on the main menu, enter it
 and apply it. The Coldcard shows the fingerprint of the key with this
@@ -401,7 +401,7 @@ see
    at **Proceed?**. Tap **Derivation Path**, erase the path shown with **\<**,
    enter yours, and tap **Go**, then **\< Back**.
 
-   <Figure src="/images/guides/recovery/recover-with-bitcoin-core/krux-derivation-path.webp" alt="A Krux screen on a Maix Amigo titled Derivation Path, showing m/48h/0h/1h/2h above a keypad, with Go highlighted." width={808} height={1358} caption="In this example, the path before my key in the descriptor is m/48h/0h/1h/2h. I enter it, then tap Go." />
+   <Figure src="/images/guides/recovery/recover-in-bitcoin-core/krux-derivation-path.webp" alt="A Krux screen on a Maix Amigo titled Derivation Path, showing m/48h/0h/1h/2h above a keypad, with Go highlighted." width={808} height={1358} caption="In this example, the path before my key in the descriptor is m/48h/0h/1h/2h. I enter it, then tap Go." />
 
 </Tab>
 
@@ -425,7 +425,7 @@ to read the card. Select the file, check the policy, and approve. The
 [Mk5](/devices/coldcard/mk5/#register-the-descriptor) and
 [Q](/devices/coldcard/q/#register-the-descriptor) pages show each screen.
 
-<Figure src="/images/guides/recovery/recover-with-bitcoin-core/coldcard-import-descriptor.webp" alt="A Coldcard Q screen reading Create new miniscript wallet?, Wallet Name: descriptor, Segwit P2WSH and the policy with older(52596)." width={1036} height={992} caption="The Coldcard names the wallet after the file and shows the policy. In this example, the timelock is 52,596 blocks." />
+<Figure src="/images/guides/recovery/recover-in-bitcoin-core/coldcard-import-descriptor.webp" alt="A Coldcard Q screen reading Create new miniscript wallet?, Wallet Name: descriptor, Segwit P2WSH and the policy with older(52596)." width={1036} height={992} caption="The Coldcard names the wallet after the file and shows the policy. In this example, the timelock is 52,596 blocks." />
 
 If the Coldcard shows `Failed to import miniscript.`, then a line that starts
 with `My key` and ends with `missing in descriptor.`, it does not hold your key.
@@ -442,7 +442,7 @@ Tap **Wallet**, then **Wallet Descriptor**, and load the file from the card.
 [Open the descriptor on the Amigo](/devices/krux/maix-amigo/#open-the-descriptor-on-the-amigo)
 and the steps after it show each screen.
 
-<Figure src="/images/guides/recovery/recover-with-bitcoin-core/krux-load-descriptor.webp" alt="A Krux screen on a Maix Amigo titled Miniscript, listing keys A and B with fingerprint and path, key B in color at m/48h/0h/1h/2h, then the policy with older(52596) above the Load? question." width={808} height={1358} caption="The Krux colors the key it holds. In this example, it is key B, at the path I entered." />
+<Figure src="/images/guides/recovery/recover-in-bitcoin-core/krux-load-descriptor.webp" alt="A Krux screen on a Maix Amigo titled Miniscript, listing keys A and B with fingerprint and path, key B in color at m/48h/0h/1h/2h, then the policy with older(52596) above the Load? question." width={808} height={1358} caption="The Krux colors the key it holds. In this example, it is key B, at the path I entered." />
 
 If the Krux shows `Invalid wallet:` with `xpub not a miniscript cosigner`, it
 does not hold your key. Go back to the previous step, and check the words, the
