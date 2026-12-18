@@ -42,7 +42,11 @@ For a change to the layout, the styling, the navigation or the build:
 1. Read [DESIGN.md](DESIGN.md). Take every color, size and radius from a token.
    If the value you need has no token, open an issue before you write the
    change.
-2. Run the checks, then the end-to-end tests:
+2. If you add, remove or upgrade a dependency, write the new
+   `pnpmDeps.hash` in `nix/package.nix` in the same pull request. Without
+   it, the `nix build` check fails, and its error gives the new hash on its
+   `got:` line.
+3. Run the checks, then the end-to-end tests:
 
    ```bash
    pnpm verify
