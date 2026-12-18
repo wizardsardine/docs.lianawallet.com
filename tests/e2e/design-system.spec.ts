@@ -113,7 +113,7 @@ test.describe('tokens are actually applied', () => {
     expect(await card.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
   });
 
-  test('code blocks and callouts take a plain radius and no shadow', async ({ page }) => {
+  test('code blocks: plain radius; callouts: petal; no shadow', async ({ page }) => {
     await page.goto('/learn/timelocks/');
 
     // The figure is what the reader sees: it clips the pre inside it.
@@ -122,7 +122,7 @@ test.describe('tokens are actually applied', () => {
       const c = getComputedStyle(el);
       return { radius: c.borderRadius, shadow: c.boxShadow };
     });
-    // Not a brand surface: the same plain radius as callouts and frames.
+    // Not a brand surface: the same plain radius as screenshot frames.
     expect(fig.radius).toBe('16px');
     expect(fig.shadow).toBe('none');
 
@@ -131,8 +131,8 @@ test.describe('tokens are actually applied', () => {
       const c = getComputedStyle(el);
       return { radius: c.borderRadius, shadow: c.boxShadow };
     });
-    // A callout is not a brand surface: a plain radius, like a screenshot frame.
-    expect(co.radius).toBe('16px');
+    // A callout takes the petal of the cards.
+    expect(co.radius).toBe('16px 2px');
     // DESIGN.md: no drop shadow in the dark theme, ever.
     expect(co.shadow).toBe('none');
   });
@@ -149,6 +149,43 @@ test.describe('tokens are actually applied', () => {
     await page.goto('/learn/timelocks/');
     const code = page.locator('#nd-page .prose :not(pre) > code').first();
     expect(await code.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
+  });
+
+  test('the floating copy button sits on the first line, clear of the code', async ({
+    page,
+  }) => {
+    // One block of one line, one whose lines run past the frame: the button is
+    // centred on the first line, and the scrolling code ends where its plate
+    // starts, at the start and at the end of the scroll. Both projects run it:
+    // the touch button is larger.
+    const cases: [string, string][] = [
+      ['/developers/reproducible-builds/', 'sudo -i'],
+      ['/developers/build-from-source/', 'sudo apt install build-essential'],
+    ];
+    for (const [url, text] of cases) {
+      await page.goto(url);
+      const figure = page.locator('#nd-page figure:has(pre)', { hasText: text }).first();
+      for (const end of [false, true]) {
+        const m = await figure.evaluate((f, end) => {
+          const code = f.lastElementChild as HTMLElement;
+          code.scrollLeft = end ? code.scrollWidth : 0;
+          const plate = (f.querySelector('button') as HTMLElement).parentElement as HTMLElement;
+          const line = f.querySelector('pre .line') as HTMLElement;
+          const p = plate.getBoundingClientRect();
+          const l = line.getBoundingClientRect();
+          const c = code.getBoundingClientRect();
+          const lh = Number.parseFloat(getComputedStyle(line).lineHeight);
+          return {
+            centre: p.top + p.height / 2 - (l.top + lh / 2),
+            overlap: c.left + code.clientLeft + code.clientWidth - p.left,
+          };
+        }, end);
+        expect(Math.abs(m.centre), `${text}: centred on the first line`).toBeLessThanOrEqual(
+          0.5,
+        );
+        expect(m.overlap, `${text}: no code under the button`).toBeLessThanOrEqual(0);
+      }
+    }
   });
 
   test('table cells have no radius', async ({ page }) => {

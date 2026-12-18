@@ -8,6 +8,7 @@ import type { MDXComponents } from 'mdx/types';
 import { MinVersion, Pill, Tag } from '@/components/mdx/badges';
 import { Callout } from '@/components/mdx/callout';
 import { Card, Cards } from '@/components/mdx/card';
+import { CodeBlockPre } from '@/components/mdx/code-block';
 import { Answer, Decision, Question } from '@/components/mdx/decision';
 import {
   DeviceFirmware,
@@ -45,6 +46,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     Callout,
     Card,
     Cards,
+
+    // fumadocs' frame with our copy button: see components/mdx/code-block.tsx.
+    pre: CodeBlockPre,
 
     // Platform variants (Linux / macOS / Windows) and command alternatives.
     // Not for sequential content: that is what Steps is for.

@@ -97,8 +97,8 @@ Everything inside the article reads at the body size: a step, a callout, a tab p
 
 The **petal** is Liana's signature: an asymmetric radius with two opposite corners rounded and two nearly square, `border-radius: 16px 2px`. It marks brand surfaces, and only those:
 
-- **Petal:** navigation cards, buttons, the previous and next links (mirrored).
-- **Plain 16 px radius:** callouts, code blocks, screenshot frames, drawers. On a screenshot the petal would cut a corner off someone else's interface, and on a box of advice it reads as a rendering fault.
+- **Petal:** navigation cards, buttons, callouts, the previous and next links (mirrored). A callout takes the cards' `16px 2px`, so its border, fill and size stay as they were and only two corners sharpen.
+- **Plain 16 px radius:** code blocks, screenshot frames, drawers. On a screenshot the petal would cut a corner off someone else's interface.
 - **Small symmetric radius:** inline code (6 px), sidebar entries (8 px).
 - **No radius:** tables. A radius breaks the grid alignment.
 
@@ -126,7 +126,7 @@ No fill, a hairline border, the petal radius, a bare 24 px accent icon, and a ti
 
 ### Code
 
-Neutral. A block is a 16 px frame with a hairline border, a 4% white fill, 13 px mono text, and a copy button. A `title=` becomes a bar above the code. Inline code is a grey chip. Syntax highlighting uses a neutral GitHub theme, so a keyword is never painted in the accent. In a block with no title the copy button floats over the code, on an opaque plate of the frame's color, and each line ends 48 px short of the frame so its last character scrolls clear of the button. In a callout that plate is the frame's color there: the code plane over the callout's fill. An inline chip that wraps keeps its radius and padding on each line.
+Neutral. A block is a 16 px frame with a hairline border, a 4% white fill, 13 px mono text, and a copy button. A `title=` becomes a bar above the code. Inline code is a grey chip. Syntax highlighting uses a neutral GitHub theme, so a keyword is never painted in the accent. In a block with no title the copy button stands in a gutter of its own at the right of the code, on an opaque 40 px plate of the frame's color, centred on the first line: the code scrolls in the space to its left and never passes under it, a line that runs on fades out over its last 16 px at the gutter, and a block of one line has the button centred on it. In a callout that plate is the frame's color there: the code plane over the callout's fill. An inline chip that wraps keeps its radius and padding on each line.
 
 ### Steps
 
@@ -190,7 +190,7 @@ Everything that reacts to a click shows the pointer cursor.
 
 ## Motion
 
-Transitions change a color, a border or the thickness of an underline, in 200 ms. Two of them move a shape instead: the underline of a header tab grows in 300 ms, and the skip link slides in over 150 ms. The focus ring appears at once, without a fade. `prefers-reduced-motion` turns transitions off.
+Transitions change a color, a border or the thickness of an underline, in 200 ms. Three of them move a shape instead: the underline of a header tab grows in 300 ms, the skip link slides in over 150 ms, and the copy button of a code block crosses its clipboard over to a check in 200 ms, the check growing in from half its size, then back 1.5 s later. The focus ring appears at once, without a fade. `prefers-reduced-motion` turns transitions off.
 
 ## Brand assets
 
