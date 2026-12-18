@@ -384,19 +384,34 @@ test.describe('signing devices', () => {
     const ledger = rows.first();
     await expect(ledger).toContainText('Ledger');
     await expect(ledger).toContainText('2.1.2');
-    await expect(ledger).toContainText('2.2.1');
+    await expect(ledger).toContainText('2.6.0');
 
     // Jade is the one device no firmware fixes, and saying so is the point of
     // the column.
     await expect(rows.nth(3)).toContainText('Not supported');
 
+    const cautions = page.locator('#nd-page table .liana-device-caution');
+    await expect(cautions).toHaveCount(3);
+
+    // A Ledger key that signed for a Taproot wallet before Bitcoin app 2.6.0
+    // stays exposed after the update. The flaw is Taproot only, so the caution
+    // sits under the Taproot floor (the fourth cell) and not under Segwit.
+    const ledgerCautions = ledger.locator('.liana-device-caution');
+    await expect(ledgerCautions).toHaveCount(1);
+    await expect(ledger.locator('td').nth(3).locator('.liana-device-caution')).toHaveCount(1);
+    await expect(ledgerCautions).toHaveText('Exposed keys before 2.6.0');
+    await expect(ledgerCautions).toHaveAttribute('title', /does not repair/);
+    await expect(ledgerCautions).toHaveAttribute(
+      'href',
+      /\/devices\/ledger\/#taproot-signatures-before-bitcoin-app-260$/,
+    );
+
     // Coldcard's floors sit below the firmware that fixes its seed generation.
     // The matrix says so under each of the two, and links to the reason. The
     // tooltip holds the whole fact, an update that repairs nothing included.
-    const cautions = page.locator('#nd-page table .liana-device-caution');
-    await expect(cautions).toHaveCount(2);
-    await expect(rows.nth(1).locator('.liana-device-caution')).toHaveCount(2);
-    for (const caution of await cautions.all()) {
+    const coldcardCautions = rows.nth(1).locator('.liana-device-caution');
+    await expect(coldcardCautions).toHaveCount(2);
+    for (const caution of await coldcardCautions.all()) {
       await expect(caution).toHaveText('Weak seeds before 6.6.0');
       await expect(caution).toHaveAttribute('title', /does not repair/);
       await expect(caution).toHaveAttribute(
@@ -410,7 +425,7 @@ test.describe('signing devices', () => {
     await page.goto('/devices/ledger/');
     const table = page.locator('#nd-page table').first();
     await expect(table).toContainText('Bitcoin app 2.1.2+');
-    await expect(table).toContainText('Bitcoin app 2.2.1+');
+    await expect(table).toContainText('Bitcoin app 2.6.0+');
   });
 
   test('a device page shows each model as a photo that leads to its page', async ({ page }) => {

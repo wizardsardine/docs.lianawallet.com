@@ -27,9 +27,9 @@ function firmwareText(value: Firmware): string {
   return `${value.of ? `${value.of} ` : ''}${value.version} or later`;
 }
 
-function cautionText(device: Device): string {
+function cautionText(device: Device, floor: 'p2wsh' | 'taproot'): string {
   const caution = device.caution;
-  if (!caution) return '';
+  if (!caution || (caution.only && caution.only !== floor)) return '';
   return ` ([${caution.lines.join(' ')}](${caution.href}))`;
 }
 
@@ -48,8 +48,8 @@ function deviceMatrix(): string {
     devices.map((device) => [
       deviceLink(device),
       device.models,
-      firmwareText(device.p2wsh) + cautionText(device),
-      firmwareText(device.taproot) + cautionText(device),
+      firmwareText(device.p2wsh) + cautionText(device, 'p2wsh'),
+      firmwareText(device.taproot) + cautionText(device, 'taproot'),
       device.connection,
       `[${device.since}](/changelog/${device.since}/)`,
     ]),

@@ -43,12 +43,13 @@ function FirmwareCell({ value }: { value: Device['p2wsh'] }) {
 
 /**
  * The caution of a device, under each of its two firmware floors in the
- * matrix. Its two lines stay whole, so the cell shows two lines of it and no
- * more. The `title` holds the whole fact: a tooltip for the pointer, and the
- * description a screen reader gives after the link's own words.
+ * matrix, or under the one its `only` names. Its two lines stay whole, so the
+ * cell shows two lines of it and no more. The `title` holds the whole fact: a
+ * tooltip for the pointer, and the description a screen reader gives after
+ * the link's own words.
  */
-function Caution({ value }: { value: Device['caution'] }) {
-  if (!value) return null;
+function Caution({ value, floor }: { value: Device['caution']; floor: 'p2wsh' | 'taproot' }) {
+  if (!value || (value.only && value.only !== floor)) return null;
   return (
     <Link href={value.href} className="liana-device-caution" title={value.detail}>
       <span>{value.lines[0]} </span>
@@ -79,11 +80,11 @@ export function DeviceMatrix() {
             <td>{device.models}</td>
             <td>
               <FirmwareCell value={device.p2wsh} />
-              <Caution value={device.caution} />
+              <Caution value={device.caution} floor="p2wsh" />
             </td>
             <td>
               <FirmwareCell value={device.taproot} />
-              <Caution value={device.caution} />
+              <Caution value={device.caution} floor="taproot" />
             </td>
             <td>{device.connection}</td>
             <td>

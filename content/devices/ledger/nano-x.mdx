@@ -105,7 +105,7 @@ the [Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
 
 Liana looks for devices every two seconds. In the installer's
 **Select key source** window, it lists the Nano X under **Detected devices**
-as a Ledger with the version of the Bitcoin app, such as `Ledger 2.5.1`.
+as a Ledger with the version of the Bitcoin app, such as `Ledger 2.6.0`.
 Select it to add its key. Liana reads the key without asking you to confirm on
 the Nano X.
 
@@ -285,6 +285,14 @@ Share the address only now. To refuse, press the right button once more to
 </Steps>
 
 ## Sign a transaction
+
+<Callout type="error" title="Bitcoin app older than 2.6.0?">
+  Update it before the Nano X signs for a Taproot wallet, as
+  [Update the Bitcoin app](#update-the-bitcoin-app) shows. Older versions can
+  leak the key through Taproot signatures. If this Nano X already signed for a
+  Taproot wallet with one, see
+  [Taproot signatures before Bitcoin app 2.6.0](/devices/ledger/#taproot-signatures-before-bitcoin-app-260).
+</Callout>
 
 <Steps>
 
