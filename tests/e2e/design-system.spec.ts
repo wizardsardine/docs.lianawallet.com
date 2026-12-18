@@ -113,7 +113,7 @@ test.describe('tokens are actually applied', () => {
     expect(await card.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
   });
 
-  test('code blocks and callouts take a plain radius and no shadow', async ({ page }) => {
+  test('code blocks: plain radius; callouts: petal; no shadow', async ({ page }) => {
     await page.goto('/learn/timelocks/');
 
     // The figure is what the reader sees: it clips the pre inside it.
@@ -122,7 +122,7 @@ test.describe('tokens are actually applied', () => {
       const c = getComputedStyle(el);
       return { radius: c.borderRadius, shadow: c.boxShadow };
     });
-    // Not a brand surface: the same plain radius as callouts and frames.
+    // Not a brand surface: the same plain radius as screenshot frames.
     expect(fig.radius).toBe('16px');
     expect(fig.shadow).toBe('none');
 
@@ -131,8 +131,8 @@ test.describe('tokens are actually applied', () => {
       const c = getComputedStyle(el);
       return { radius: c.borderRadius, shadow: c.boxShadow };
     });
-    // A callout is not a brand surface: a plain radius, like a screenshot frame.
-    expect(co.radius).toBe('16px');
+    // A callout takes the petal of the cards.
+    expect(co.radius).toBe('16px 2px');
     // DESIGN.md: no drop shadow in the dark theme, ever.
     expect(co.shadow).toBe('none');
   });

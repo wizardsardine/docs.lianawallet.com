@@ -97,8 +97,8 @@ Everything inside the article reads at the body size: a step, a callout, a tab p
 
 The **petal** is Liana's signature: an asymmetric radius with two opposite corners rounded and two nearly square, `border-radius: 16px 2px`. It marks brand surfaces, and only those:
 
-- **Petal:** navigation cards, buttons, the previous and next links (mirrored).
-- **Plain 16 px radius:** callouts, code blocks, screenshot frames, drawers. On a screenshot the petal would cut a corner off someone else's interface, and on a box of advice it reads as a rendering fault.
+- **Petal:** navigation cards, buttons, callouts, the previous and next links (mirrored). A callout takes the cards' `16px 2px`, so its border, fill and size stay as they were and only two corners sharpen.
+- **Plain 16 px radius:** code blocks, screenshot frames, drawers. On a screenshot the petal would cut a corner off someone else's interface.
 - **Small symmetric radius:** inline code (6 px), sidebar entries (8 px).
 - **No radius:** tables. A radius breaks the grid alignment.
 
