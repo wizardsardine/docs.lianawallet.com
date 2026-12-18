@@ -1,12 +1,12 @@
 ---
-title: Choose a template
-description: Compare the three wallet templates of Liana, and pick one before you get the signing devices it needs.
+title: Choose your wallet setup
+description: Decide the keys, thresholds and timelocks of your wallet, with a template or on your own.
 icon: Signpost
 ---
 
-## Compare the three templates
+## Compare the setups
 
-Each template sets who can spend at any time, and who can spend once a coin
+Each option sets who can spend at any time, and who can spend once a coin
 has stayed inactive for the [timelock](/learn/glossary/#timelock):
 
 - **Simple inheritance:** Your primary key spends at any time. An inheritance
@@ -20,16 +20,18 @@ has stayed inactive for the [timelock](/learn/glossary/#timelock):
   <Figure src="/images/get-started/expanding-multisig-paths.webp" alt="Expanding multisig from the moment a coin confirms: a 2-of-2 path between the two Primary keys is open at once. A 2-of-3 path that adds the Recovery key stays locked until the timelock." width={1920} height={630} />
 
 - **Build your own:** More keys and recovery paths, each path with its own
-  timelock, for a policy no template covers.
+  timelock, for a setup no template covers.
 
   <Figure src="/images/get-started/build-your-own-paths.webp" alt="Build your own: you can add more keys, change the thresholds and timelocks, and add more recovery paths. In this example, three paths open in turn, the Primary key's at once, the Spare key's at a first timelock, the Heir key's at a later one." width={1920} height={1000} />
 
-## Pick your template
+## Pick your setup
 
-Pick the template that matches the loss you want to survive. You select it in
-Liana when you [create your first wallet](/get-started/first-wallet/).
+Pick the template that matches the loss you want to survive. If neither does,
+pick **Build your own**. You select your choice in Liana when you
+[create your first wallet](/get-started/first-wallet/), then set its keys and
+timelocks.
 
-<Figure src="/images/get-started/three-templates.webp" alt="The three templates on Liana's Choose wallet type screen: Simple inheritance, Expanding multisig and Build your own, each with a one-line description." width={1920} height={1080} caption="Liana shows these three templates on Choose wallet type." />
+<Figure src="/images/get-started/three-templates.webp" alt="Liana's Choose wallet type screen with its three options: Simple inheritance, Expanding multisig and Build your own, each with a one-line description." width={1920} height={1080} caption="Liana shows the two templates and Build your own on Choose wallet type." />
 
 <Callout type="tip" title="Holding bitcoin for an organization?">
   [Liana Business](/services/liana-business/) is a Wizardsardine service for an
@@ -50,6 +52,6 @@ Liana when you [create your first wallet](/get-started/first-wallet/).
 
 <Cards>
   <Card href="/get-started/get-signing-devices/" title="Get your signing devices">
-    Get a signing device for each key of your template.
+    Get a signing device for each key of your setup.
   </Card>
 </Cards>
