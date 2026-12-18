@@ -521,6 +521,29 @@
     padding: 2px;
   }
 }
+/* The copy button's two icons share one cell (components/mdx/code-block.tsx).
+   A click fades the clipboard out as the check grows in from half its size;
+   after 1.5 s they cross back. A transition runs on a change only, so nothing
+   moves when a page loads, and reduced motion makes the swap instant. */
+#nd-page .liana-copy-code__icons {
+  display: grid;
+}
+#nd-page .liana-copy-code__icons > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--liana-duration-base) var(--liana-ease),
+    transform var(--liana-duration-base) var(--liana-ease-out);
+}
+#nd-page .liana-copy-code__icons > svg:last-child,
+#nd-page .liana-copy-code[data-checked] .liana-copy-code__icons > svg:first-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+#nd-page .liana-copy-code[data-checked] .liana-copy-code__icons > svg:last-child {
+  opacity: 1;
+  transform: none;
+}
+
 /* The title bar above the code, when a fence carries `title=`. */
 #nd-page figure:has(pre) figcaption {
   border-color: var(--l-doc-edge);

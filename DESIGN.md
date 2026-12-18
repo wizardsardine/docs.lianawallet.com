@@ -190,7 +190,7 @@ Everything that reacts to a click shows the pointer cursor.
 
 ## Motion
 
-Transitions change a color, a border or the thickness of an underline, in 200 ms. Two of them move a shape instead: the underline of a header tab grows in 300 ms, and the skip link slides in over 150 ms. The focus ring appears at once, without a fade. `prefers-reduced-motion` turns transitions off.
+Transitions change a color, a border or the thickness of an underline, in 200 ms. Three of them move a shape instead: the underline of a header tab grows in 300 ms, the skip link slides in over 150 ms, and the copy button of a code block crosses its clipboard over to a check in 200 ms, the check growing in from half its size, then back 1.5 s later. The focus ring appears at once, without a fade. `prefers-reduced-motion` turns transitions off.
 
 ## Brand assets
 
