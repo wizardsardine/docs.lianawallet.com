@@ -64,6 +64,11 @@ Segwit and Taproot are standards, P2WSH and P2TR their script types. Never set o
 - Correct: tabs `Segwit (P2WSH)` and `Taproot (P2TR)`.
 - Incorrect: tabs `P2WSH` and `Taproot`.
 
+A wallet setup is what the user decides for one wallet: its keys, its thresholds and its timelocks. A template is a setup that Liana proposes ready-made: Simple inheritance or Expanding multisig. Build your own is not a template: it is the option to build a setup without one. A user can keep a template as it is, adjust it, or use none, so name the step after the setup and keep "template" for the two ready-made ones.
+
+- Correct: "Choose your wallet setup" for the step, "choose a template" where the user picks Simple inheritance or Expanding multisig.
+- Incorrect: "the three templates", "the Build your own template".
+
 If a term is obscure, link it to the [glossary](content/learn/glossary.mdx) on first use. Never replace it with something friendlier.
 
 ### Bitcoin and bitcoin
