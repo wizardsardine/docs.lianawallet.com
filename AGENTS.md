@@ -20,6 +20,7 @@ Liana is a self-custodial Bitcoin wallet by Wizardsardine. Its distinguishing fe
 - `public/videos/<section>/` - Short silent clips.
 - `hosting.config.mjs` - The headers, the content types and the redirect of every page that moved, which the build turns into `out/.htaccess`. A moved page keeps its old address with a 301.
 - `scripts/` and `tests/e2e/` - The checks that `pnpm verify` runs, and the Playwright tests.
+- `flake.nix` and `nix/` - The Nix package of the site and its NixOS module. Every change to `pnpm-lock.yaml` needs a new `pnpmDeps.hash` in `nix/package.nix`, or the `nix build` check fails: see [Change the site](CONTRIBUTING.md#change-the-site).
 
 See [README.md](README.md) for installation and [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution flow.
 
