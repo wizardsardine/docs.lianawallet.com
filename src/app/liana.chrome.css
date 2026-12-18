@@ -144,9 +144,9 @@
   --l-doc-text-h2: 1.375rem; /* 22px */
   --l-doc-text-h2-sm: 1.25rem; /* 20px */
 
-  /* Frames and callouts take a plain radius. The petal is for brand surfaces
-     (cards, buttons). On a screenshot it clips a corner of
-     someone else's interface, and on a callout it reads as a rendering fault. */
+  /* Frames take a plain radius. The petal is for brand surfaces (cards,
+     buttons, callouts). On a screenshot it clips a corner of someone else's
+     interface. */
   --l-doc-radius: 16px;
   --l-doc-radius-inner: 10px;
 
@@ -548,7 +548,8 @@
   margin-block: var(--liana-space-6);
   padding: var(--liana-space-5) var(--liana-space-6);
   border: 1px solid var(--l-callout-edge);
-  border-radius: var(--l-doc-radius);
+  /* The petal of the cards: 16 px top-left and bottom-right, 2 px elsewhere. */
+  border-radius: var(--liana-petal-md);
   background: var(--l-callout-fill);
   box-shadow: none;
   color: var(--l-callout-ink);
