@@ -490,18 +490,43 @@
   backdrop-filter: none;
   background: var(--l-doc-plane-solid);
 }
-/* The floating button, the one with no title bar: 4 px of the frame's colour
-   around it, so the code stops short of the icon instead of touching it. */
+/* The floating button, the one with no title bar, has a gutter of its own at
+   the right of the code. The code scrolls in the space to its left and never
+   passes under it, at any scroll position or width. The button is centred on
+   the first line of code, so a block of one line has it centred on the block.
+   The plate is a fixed 40 px square: the button and a rim of the frame's
+   colour, 4 px with a mouse and 2 px around the larger touch button. */
+#nd-page figure:has(pre):has(> div:first-child > button) {
+  --l-copy-plate: var(--liana-space-10);
+  --l-copy-inset: var(--liana-space-2);
+  /* fumadocs' own `py-3.5` on the scrolling code, and one line of code. */
+  --l-code-pad-block: 0.875rem;
+  --l-code-line: calc(var(--liana-text-sm) * var(--liana-leading-code));
+}
 #nd-page figure:has(pre) > div:first-child:has(> button) {
-  top: var(--liana-space-2);
-  right: var(--liana-space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--l-copy-plate);
+  min-width: var(--l-copy-plate);
+  top: calc(var(--l-code-pad-block) + (var(--l-code-line) - var(--l-copy-plate)) / 2);
+  right: var(--l-copy-inset);
   padding: var(--liana-space-1);
 }
-/* The plate is always there, so a line that ran to the frame's edge would
-   end under it for good. Each line of such a block ends 48 px short, and its
-   last character scrolls clear of the button. */
-#nd-page figure:has(pre):has(> div:first-child > button) pre .line {
-  padding-inline-end: var(--liana-space-12);
+/* A line that runs on fades out over its last 16 px at the gutter instead of
+   being cut through a letter. Every line ends on 20 px of padding, so a line
+   that fits, or the end of a long one scrolled into view, never fades. The
+   strip of the scrollbar, under the code, stays opaque. The mask only reads
+   alpha: `black` is opaque, not a color of the page. */
+#nd-page figure:has(pre):has(> div:first-child > button) > div:last-child {
+  margin-inline-end: calc(var(--l-copy-inset) + var(--l-copy-plate));
+  -webkit-mask:
+    linear-gradient(to left, transparent, black var(--liana-space-4)),
+    linear-gradient(black, black) bottom / 100% var(--l-code-pad-block) no-repeat;
+  mask:
+    linear-gradient(to left, transparent, black var(--liana-space-4)),
+    linear-gradient(black, black) bottom / 100% var(--l-code-pad-block) no-repeat;
 }
 /* A finger needs more than 24 px: the icon keeps its size on a 36 px button,
    and the button's target reaches 44 px. */
@@ -515,9 +540,10 @@
     position: absolute;
     inset: -4px;
   }
+  #nd-page figure:has(pre):has(> div:first-child > button) {
+    --l-copy-inset: var(--liana-space-1);
+  }
   #nd-page figure:has(pre) > div:first-child:has(> button) {
-    top: var(--liana-space-1);
-    right: var(--liana-space-1);
     padding: 2px;
   }
 }

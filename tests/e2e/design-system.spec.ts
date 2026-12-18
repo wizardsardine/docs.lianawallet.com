@@ -151,6 +151,43 @@ test.describe('tokens are actually applied', () => {
     expect(await code.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('6px');
   });
 
+  test('the floating copy button sits on the first line, clear of the code', async ({
+    page,
+  }) => {
+    // One block of one line, one whose lines run past the frame: the button is
+    // centred on the first line, and the scrolling code ends where its plate
+    // starts, at the start and at the end of the scroll. Both projects run it:
+    // the touch button is larger.
+    const cases: [string, string][] = [
+      ['/developers/reproducible-builds/', 'sudo -i'],
+      ['/developers/build-from-source/', 'sudo apt install build-essential'],
+    ];
+    for (const [url, text] of cases) {
+      await page.goto(url);
+      const figure = page.locator('#nd-page figure:has(pre)', { hasText: text }).first();
+      for (const end of [false, true]) {
+        const m = await figure.evaluate((f, end) => {
+          const code = f.lastElementChild as HTMLElement;
+          code.scrollLeft = end ? code.scrollWidth : 0;
+          const plate = (f.querySelector('button') as HTMLElement).parentElement as HTMLElement;
+          const line = f.querySelector('pre .line') as HTMLElement;
+          const p = plate.getBoundingClientRect();
+          const l = line.getBoundingClientRect();
+          const c = code.getBoundingClientRect();
+          const lh = Number.parseFloat(getComputedStyle(line).lineHeight);
+          return {
+            centre: p.top + p.height / 2 - (l.top + lh / 2),
+            overlap: c.left + code.clientLeft + code.clientWidth - p.left,
+          };
+        }, end);
+        expect(Math.abs(m.centre), `${text}: centred on the first line`).toBeLessThanOrEqual(
+          0.5,
+        );
+        expect(m.overlap, `${text}: no code under the button`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
   test('table cells have no radius', async ({ page }) => {
     await page.goto('/learn/timelocks/');
     const cell = page.locator('#nd-page table td').first();
