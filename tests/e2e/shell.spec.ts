@@ -421,6 +421,23 @@ test.describe('signing devices', () => {
     }
   });
 
+  test('every column of the matrix can be reached', async ({ page }) => {
+    // The matrix is wider than a phone. As a bare table it was cut off at the
+    // edge of the column, and the Taproot floors were out of reach.
+    await page.goto('/devices/');
+
+    const last = page.locator('#nd-page table th').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const reached = await last.evaluate((th) => {
+      const frame = th.closest('table')?.parentElement?.getBoundingClientRect();
+      return th.getBoundingClientRect().right <= (frame?.right ?? 0) + 1;
+    });
+    expect(reached).toBe(true);
+    // And the names of the devices stay on screen beside it.
+    await expect(page.locator('#nd-page table th').first()).toBeInViewport({ ratio: 1 });
+  });
+
   test('a device page states the same floors as the matrix', async ({ page }) => {
     await page.goto('/devices/ledger/');
     const table = page.locator('#nd-page table').first();
@@ -736,6 +753,12 @@ test.describe('documentation page', () => {
     // points the way it goes.
     expect(radii[0]).toBe('2px 16px');
     expect(radii[1]).toBe('16px 2px');
+  });
+
+  test('a field of the API shows its type at every width', async ({ page }) => {
+    await page.goto('/developers/json-rpc-api/');
+    const field = page.locator('#nd-page button', { hasText: 'block_height' }).first();
+    await expect(field.getByText('integer')).toBeVisible();
   });
 
   test('renders MDX components from the registry', async ({ page }) => {

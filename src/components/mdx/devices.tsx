@@ -1,4 +1,5 @@
 import Link from 'fumadocs-core/link';
+import defaultMdxComponents from 'fumadocs-ui/mdx';
 import {
   type Device,
   devices,
@@ -22,9 +23,12 @@ import {
  * `<DevicePhoto device="ledger" model="nano-x" />`: one of those photos, at
  * the top of the model's page.
  *
- * The first two are ordinary tables, so they inherit the table styling in
- * liana.chrome.css and scroll inside their own container on a narrow screen.
+ * The tables inherit the table styling in liana.chrome.css. The matrix has six
+ * columns, so it also takes the frame that a Markdown table gets, and scrolls
+ * inside it on a narrow screen. A bare `<table>` has no frame: its last columns
+ * were cut off below the full 640 px column, with no way to reach them.
  */
+const ScrollingTable = defaultMdxComponents.table;
 
 function FirmwareCell({ value }: { value: Device['p2wsh'] }) {
   if (value.unsupported) {
@@ -58,9 +62,20 @@ function Caution({ value, floor }: { value: Device['caution']; floor: 'p2wsh' | 
   );
 }
 
+/**
+ * The models of a device, each name kept on one line by no-break spaces. In a
+ * narrow cell "Nano S" over "Plus" reads as two devices.
+ */
+function modelNames(device: Device) {
+  return getLineup(device).reduce(
+    (text, { name }) => text.replace(name, name.replaceAll(' ', '\u00a0')),
+    device.models,
+  );
+}
+
 export function DeviceMatrix() {
   return (
-    <table>
+    <ScrollingTable className="liana-device-matrix">
       <thead>
         <tr>
           <th>Device</th>
@@ -77,7 +92,7 @@ export function DeviceMatrix() {
             <td>
               <Link href={`/devices/${device.slug}/`}>{device.name}</Link>
             </td>
-            <td>{device.models}</td>
+            <td>{modelNames(device)}</td>
             <td>
               <FirmwareCell value={device.p2wsh} />
               <Caution value={device.caution} floor="p2wsh" />
@@ -93,7 +108,7 @@ export function DeviceMatrix() {
           </tr>
         ))}
       </tbody>
-    </table>
+    </ScrollingTable>
   );
 }
 

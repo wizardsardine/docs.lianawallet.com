@@ -318,6 +318,20 @@
   border-radius: 0;
 }
 
+/* The type of a field, at the end of its row, where the column is narrow.
+   fumadocs hides it under 36rem and shows it nowhere else, not even in the
+   opened row: a phone or a tablet read the API with no types. The chevron
+   sits over the last 24 px of the row. */
+@container (max-width: 36rem) {
+  #nd-page .prose button > code + :is(span, a),
+  #nd-page .prose p.w-1\/4 + p {
+    display: block;
+    margin-inline-start: auto;
+    padding-inline: var(--liana-space-2) var(--liana-space-6);
+    text-align: end;
+  }
+}
+
 /* Quote: an accent hairline, and no italics, because the product uses none. */
 #nd-page .prose blockquote {
   font-style: normal;
@@ -358,10 +372,47 @@
   border-color: var(--l-doc-edge);
   color: var(--l-text);
 }
+/* On a phone, 16 px on both sides of three columns took a quarter of the width:
+   a sentence ran three words a line, and the short cells floated in the middle
+   of a tall row. 8 px, and every cell starts at the top of its row. */
+@media (max-width: 767px) {
+  #nd-page :is(th, td) {
+    padding-inline: var(--liana-space-2);
+    vertical-align: top;
+  }
+}
 /* Amounts, block heights, timelocks: digits must line up column-wise. */
 #nd-page :is(th, td) code,
 #nd-page td[align='right'] {
   font-variant-numeric: tabular-nums;
+}
+
+/* The device matrix is wider than a phone and scrolls in its frame. The name of
+   the device stays in place, or the firmware floors scroll by with nothing to
+   say whose they are. The cell takes an opaque ground, with the stripe of its
+   row over it, and draws the rule that the next cell takes away as it slides
+   under. `overflow` is for the table itself: hidden, it would hold the cell. */
+@media (max-width: 767px) {
+  #nd-page .liana-device-matrix {
+    overflow: visible;
+  }
+  #nd-page .liana-device-matrix :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--l-bg);
+  }
+  #nd-page .liana-device-matrix :is(thead th, tr:nth-child(even) td):first-child {
+    background-image: linear-gradient(var(--l-table-stripe), var(--l-table-stripe));
+  }
+  #nd-page .liana-device-matrix :is(th, td):first-child::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -1px;
+    width: 1px;
+    background: var(--l-doc-edge);
+  }
 }
 
 /* The caution in a firmware cell of the device matrix (`<DeviceMatrix />`).
@@ -398,6 +449,15 @@
 }
 #nd-page .prose a.liana-device-caution > span {
   display: block;
+}
+
+/* Six columns share 640 px. With 12 px beside the text instead of 16, each model
+   name of the matrix stays whole on its line and the table is a quarter
+   shorter. */
+@media (min-width: 768px) {
+  #nd-page .liana-device-matrix :is(th, td) {
+    padding-inline: var(--liana-space-3);
+  }
 }
 
 /* ── Landing on a page, at the top of it ──────────────────────────────────
