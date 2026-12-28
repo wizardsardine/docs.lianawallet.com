@@ -62,6 +62,17 @@ function Caution({ value, floor }: { value: Device['caution']; floor: 'p2wsh' | 
   );
 }
 
+/**
+ * The models of a device, each name kept on one line by no-break spaces. In a
+ * narrow cell "Nano S" over "Plus" reads as two devices.
+ */
+function modelNames(device: Device) {
+  return getLineup(device).reduce(
+    (text, { name }) => text.replace(name, name.replaceAll(' ', '\u00a0')),
+    device.models,
+  );
+}
+
 export function DeviceMatrix() {
   return (
     <ScrollingTable className="liana-device-matrix">
@@ -81,7 +92,7 @@ export function DeviceMatrix() {
             <td>
               <Link href={`/devices/${device.slug}/`}>{device.name}</Link>
             </td>
-            <td>{device.models}</td>
+            <td>{modelNames(device)}</td>
             <td>
               <FirmwareCell value={device.p2wsh} />
               <Caution value={device.caution} floor="p2wsh" />

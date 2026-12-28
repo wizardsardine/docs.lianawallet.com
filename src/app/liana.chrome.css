@@ -428,6 +428,15 @@
   display: block;
 }
 
+/* Six columns share 640 px. With 12 px beside the text instead of 16, each model
+   name of the matrix stays whole on its line and the table is a quarter
+   shorter. */
+@media (min-width: 768px) {
+  #nd-page .liana-device-matrix :is(th, td) {
+    padding-inline: var(--liana-space-3);
+  }
+}
+
 /* ── Landing on a page, at the top of it ──────────────────────────────────
    After a client-side navigation Next focuses the page container so a screen
    reader starts reading in the right place. Focusing an element scrolls it into
