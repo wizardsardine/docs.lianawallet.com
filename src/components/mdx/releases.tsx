@@ -14,8 +14,12 @@ import { allReleases, type Picture } from '@/lib/releases';
 /**
  * The picture of a card. Its `alt` is empty: the version, the date and the
  * words of the card are the link's name, and the drawing repeats them.
+ *
+ * Always lazy, the large one at the top included. An eager image is preloaded
+ * by every page that links to the changelog, which is all of them, through the
+ * header: 131 KB for a drawing the reader does not see.
  */
-function Thumbnail({ picture, eager }: { picture: Picture; eager?: boolean }) {
+function Thumbnail({ picture }: { picture: Picture }) {
   return (
     // biome-ignore lint/performance/noImgElement: static export, no image server
     <img
@@ -24,7 +28,7 @@ function Thumbnail({ picture, eager }: { picture: Picture; eager?: boolean }) {
       alt=""
       width={picture.width}
       height={picture.height}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       decoding="async"
     />
   );
@@ -37,7 +41,7 @@ export async function LatestRelease() {
 
   return (
     <Link href={latest.url} data-card className="liana-release liana-release--latest not-prose">
-      {latest.picture ? <Thumbnail picture={latest.picture} eager /> : null}
+      {latest.picture ? <Thumbnail picture={latest.picture} /> : null}
       <span className="liana-release__text">
         <span className="liana-release__title">Liana {latest.version}</span>{' '}
         <time className="liana-release__date" dateTime={latest.date}>
