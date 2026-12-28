@@ -367,12 +367,16 @@ both copies, each with its alias.
 
 <Tab value="Bitcoin Core">
 
-On Bitcoin Core, the new copy shows no older transaction until you rescan.
+On a Bitcoin Core that was already synced, the new copy shows no older
+transaction until you rescan.
 
 - **After a backup file:** The **Dashboard** shows a card that starts with
   `As this wallet was restored from a backup`. Select **Go to rescan**.
 - **After a pasted descriptor:** The card starts with
   `As this wallet was imported from a descriptor`. Select **Go to rescan**.
+
+A node that Liana installs during these steps finds past transactions during its
+first sync, so dismiss the rescan card.
 
 [Rescan the blockchain](/guides/rescan/) gives the date to enter and the limits
 of a pruned node.

@@ -76,8 +76,9 @@ If the error stays, check these two cases:
   [Backends](/learn/backends/).
 - **The backend's address or credentials changed:** Liana cannot open the
   wallet to update them in its settings. Add the wallet again with the new
-  details, from a backup file or its descriptor, as
-  [Change your backend](/guides/change-backend/) describes.
+  details, from its encrypted descriptor backup, as
+  [Decrypt an encrypted backup](/guides/recovery/lost-descriptor/#decrypt-an-encrypted-backup)
+  shows.
 
 ## Check a balance that stopped updating
 
@@ -125,12 +126,14 @@ Match what Liana shows:
 - **A banner that starts with HTTP error, in the wallet:** Liana Connect
   failed a request. Wait a few minutes, then restart Liana.
 - **A message that says the wallet was deleted by its creator:** Add the
-  wallet again from a backup file or its descriptor, as
-  [Change your backend](/guides/change-backend/) describes.
+  wallet again from its encrypted descriptor backup, as
+  [Decrypt an encrypted backup](/guides/recovery/lost-descriptor/#decrypt-an-encrypted-backup)
+  shows.
 
-To use the wallet while Liana Connect does not answer, add it again with
-Bitcoin Core or an Electrum server. You need its descriptor.
-[Change your backend](/guides/change-backend/) has the procedure.
+To use the wallet while Liana Connect does not answer, add it again with your
+own node, from its encrypted descriptor backup.
+[Decrypt an encrypted backup](/guides/recovery/lost-descriptor/#decrypt-an-encrypted-backup)
+has the procedure.
 
 ## Read Liana's log file
 
