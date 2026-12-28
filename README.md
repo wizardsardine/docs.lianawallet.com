@@ -45,9 +45,9 @@ pnpm exec playwright install chromium
 | `public/` | The images, the clips and the logos. |
 | `src/` | The site: layouts, components, stylesheets. |
 | `hosting.config.mjs` | The headers, the redirects and the content types the server sends. |
-| `scripts/` | The checks that `pnpm verify` runs, the `.htaccess` and `nginx.conf` generators, and the server behind `pnpm preview`. |
+| `scripts/` | The checks that `pnpm verify` runs, the `.htaccess` and `nginx.conf` generators, the server behind `pnpm preview`, and the deploy status. |
 | `flake.nix`, `nix/` | The Nix package of the site and its NixOS module. |
-| `tests/e2e/` | The Playwright tests. |
+| `tests/` | The Playwright tests, in `e2e/`, and the test of the deploy status. |
 
 ## Contribute
 
@@ -117,6 +117,17 @@ curl -fsS -r 0-99 -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/
 The canonical links, the sitemap and `robots.txt` name
 `https://docs.lianawallet.com`, and every other hostname gets `noindex`. To build
 for another origin, such as a staging copy, set `NEXT_PUBLIC_SITE_URL`.
+
+### See what is live
+
+[Deployments](../../deployments) shows the commit the site runs. After each push
+to `master` and once a day, the workflow **Deploy status** reads the Nix hash in
+the `ETag` of the site and finds the commit that builds it. A commit that does
+not change the site, such as an edit of this file, needs no deploy.
+
+When a change has waited more than 48 hours, the workflow opens an issue that
+lists what is not live yet, and closes it after the deploy. The summary of each
+run gives the current state, or says why the live commit cannot be told.
 
 ## License
 

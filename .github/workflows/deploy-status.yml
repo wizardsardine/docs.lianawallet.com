@@ -1,0 +1,38 @@
+name: Deploy status
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+# One run at a time, so two runs never open the same issue twice.
+concurrency:
+  group: deploy-status
+
+permissions:
+  contents: read
+  deployments: write
+  issues: write
+
+jobs:
+  status:
+    name: compare the live site with master
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      # Every commit, to find the one the site runs.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Compare
+        run: node scripts/deploy-status.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -52,6 +52,11 @@ jobs:
       - name: Check changelog thumbnails
         run: pnpm thumbs --check
 
+      # Not a script of package.json: the Nix package holds that file, so the
+      # line would change the build of the site.
+      - name: Test the deploy status
+        run: node --test tests/deploy-status.test.mjs
+
       - name: Build
         run: pnpm build
 
