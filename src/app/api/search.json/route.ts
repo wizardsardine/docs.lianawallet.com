@@ -18,6 +18,9 @@ import { source } from '@/lib/source';
 export const revalidate = false;
 
 export const { staticGET: GET } = createFromSource(source, {
+  // The tables that sort results by a field: nothing here sorts by one, and
+  // they were a quarter of the file.
+  sort: { enabled: false },
   language: 'english',
   buildIndex: (page) => ({
     id: page.url,

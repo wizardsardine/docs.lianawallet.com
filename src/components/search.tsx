@@ -24,10 +24,10 @@ import { rankPages } from '@/lib/search-rank';
  * open, and queries it locally. That is what lets the site be a folder of files
  * on any host.
  *
- * The trade-off is honest and worth watching: the reader pays for the index. It
- * is a few tens of kilobytes at this size. If the site ever grows to hundreds of
- * pages, the fix is to swap this one client for a hosted one: the rest of the
- * application does not change.
+ * The trade-off is honest and worth watching: the reader pays for the index,
+ * about 800 KB compressed for 112 pages. If the site ever grows to several
+ * hundred pages, the fix is to swap this one client for a hosted one: the rest
+ * of the application does not change.
  */
 function initDB() {
   return create({ schema: { _: 'string' }, language: 'english' });
