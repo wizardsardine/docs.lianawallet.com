@@ -1,6 +1,6 @@
 ---
 title: Choose a policy
-description: "Match an installer template to what you want to survive, then set its keys, thresholds, and timelocks."
+description: "Match a template, or a setup of your own, to what you want to survive, then set its keys, thresholds, and timelocks."
 icon: ListChecks
 ---
 
@@ -17,27 +17,27 @@ icon: ListChecks
 
 ## Match a template to what you want to survive
 
-| Template | Keys | It covers | It leaves open |
+| Option | Keys | It covers | It leaves open |
 | --- | --- | --- | --- |
 | **Simple inheritance** | 2 | Your death, or the loss of your key. The second key, an heir's or a spare of your own, spends after the [timelock](/learn/glossary/#timelock). | A thief who gets your primary key can spend at once. |
 | **Expanding multisig** | 3 | The theft of one key, and the loss of one key. Spending takes two keys, before and after the timelock. | Every payment needs two signing devices. |
 | **Build your own** | Your choice | What the other two do not: several heirs, staged timelocks, or a threshold you set on a recovery path. | You check every path yourself. |
 
-For a custom policy, start from the closest template anyway. On **Set keys**,
-**Customize** turns it into Build your own and keeps the keys you set.
-[The Wallet policies page](/learn/wallet-policies/) shows each template path by path.
+For a custom policy, you can start from the closest template. On **Set keys**,
+**Customize** turns it into **Build your own** and keeps the keys you set.
+[The Wallet policies page](/learn/wallet-policies/) shows each option path by path.
 [The Threat model page](/learn/threat-model/) covers each loss in turn.
 
-## Select the template
+## Build your setup
 
 <Steps>
 
 <Step>
 
-### Select a template
+### Select your setup
 
 On **Choose wallet type**, select **Simple inheritance**,
-**Expanding multisig**, or **Build your own**. Liana opens the template's
+**Expanding multisig**, or **Build your own**. Liana opens its
 **Introduction** screen.
 
 </Step>

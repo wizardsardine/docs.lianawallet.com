@@ -6,6 +6,8 @@
   "root": true,
   "pages": [
     "index",
+    "choose-a-template",
+    "get-signing-devices",
     "install",
     "verify-your-download",
     "first-wallet",
