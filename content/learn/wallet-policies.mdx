@@ -5,8 +5,9 @@ icon: Landmark
 ---
 
 A wallet policy answers one question for every coin: who can spend it, with how
-many signatures, after what wait. Liana's installer builds it from a template,
-then records it in the [descriptor](/learn/descriptors/).
+many signatures, after what wait. Liana's installer builds it from a template
+or from a setup of your own, then records it in the
+[descriptor](/learn/descriptors/).
 
 ## A policy lists paths, each with keys, a threshold and a wait
 
@@ -37,12 +38,12 @@ piece by piece.
 Every Liana policy has this shape: one primary spending path, then one or more
 recovery paths.
 
-## The installer offers three templates
+## Two templates, or your own setup
 
-On **Choose wallet type**, the first two templates fix the number of paths, keys
-and signatures. **Build your own** leaves them to you.
+On **Choose wallet type**, the two templates fix the number of paths, keys and
+signatures. **Build your own** leaves them to you.
 
-| Template | Primary spending path | Recovery path | Keys |
+| Option | Primary spending path | Recovery path | Keys |
 | --- | --- | --- | --- |
 | **Simple inheritance** | **Primary key** alone | **Inheritance key** alone | 2 |
 | **Expanding multisig** | 2-of-2: **Primary key #1**, **Primary key #2** | 2-of-3: both Primary keys and **Recovery key** | 3 |
@@ -85,7 +86,7 @@ spend with the other one and the **Recovery key**, as
 **Add recovery path** adds a path. A key can sit in
 several paths.
 
-On the **Set keys** screen of the two other templates, **Customize** switches to
+On the **Set keys** screen of the two templates, **Customize** switches to
 **Build your own** and keeps every key, threshold and timelock you set.
 [Choose a policy](/guides/choose-a-policy/) walks through each setting.
 
@@ -145,7 +146,7 @@ policy, you create a new wallet and send your coins to it, as
 ## Next steps
 
 [Choose a policy](/guides/choose-a-policy/) turns what you want to survive into
-a template and its timelocks.
+a setup and its timelocks.
 
 <Callout type="tip" title="Looking for the policy a signing device registers?">
   Some signing devices use "wallet policy" in the BIP 388 sense, the form of
@@ -155,7 +156,7 @@ a template and its timelocks.
 
 <Cards>
   <Card href="/learn/spending-paths/" title="Spending paths">
-    The two kinds of path that every template combines.
+    The two kinds of path that every setup combines.
   </Card>
   <Card href="/learn/timelocks/" title="Timelocks">
     What the wait counts, and why it restarts.
