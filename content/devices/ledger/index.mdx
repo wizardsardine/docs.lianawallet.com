@@ -96,8 +96,8 @@ shows.
   the cable connected for every registration, address check, and signature.
 - Liana shows every Ledger model as `ledger` with its fingerprint. With several
   Ledgers, tell them apart by fingerprint or by the alias you gave the key.
-- The Bitcoin app accepts at most 20 different keys in one wallet, 15 before
-  its version 2.6.0, and 10 before 2.4.0.
+- The Bitcoin app limits how many different keys one wallet can have: 20 in
+  version 2.6.0, 15 from 2.4.0 to 2.5.1, and 10 in 2.2.4 and 2.3.0.
 - Bitcoin app 2.6.0 reserves 1,024 bytes for the wallet policy on the Nano X,
   against 1,536 on the other models. Ledger's code notes that this "might
   reject some very large policies". Register the descriptor on a Nano X before
