@@ -247,6 +247,17 @@ test.describe('URL shape', () => {
     ).toBeVisible();
   });
 
+  test('the 404 page has the header of the site and opens the search', async ({ page }) => {
+    await page.goto('/this/does/not/exist/');
+    // One row of 48 px. A second shell, copied for this page, kept fumadocs'
+    // two rows after the header of the site had changed.
+    const header = await page.locator('#nd-subnav').boundingBox();
+    expect(Math.round(header?.height ?? 0)).toBe(48);
+
+    await page.getByRole('button', { name: 'Search the documentation' }).click();
+    await expect(page.getByPlaceholder('Search')).toBeVisible();
+  });
+
   test('every internal link on the landing page resolves', async ({
     page,
     request,

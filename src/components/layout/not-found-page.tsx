@@ -5,6 +5,7 @@ import {
   DocsTitle,
 } from 'fumadocs-ui/layouts/notebook/page';
 import Link from 'next/link';
+import { SearchButton } from '@/components/layout/search-trigger';
 
 /**
  * The body of the 404, without a shell around it.
@@ -32,13 +33,13 @@ export function NotFoundPage() {
       </DocsDescription>
 
       <DocsBody>
-        <p>
-          Search is the fastest way back: press <kbd className="liana-kbd">Ctrl</kbd>{' '}
-          <kbd className="liana-kbd">K</kbd>, or start from one of these.
-        </p>
+        <p>Search is the fastest way back, or start from one of these.</p>
 
         <div className="not-prose mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/" className="liana-btn liana-btn-primary">
+          <div className="w-full">
+            <SearchButton />
+          </div>
+          <Link href="/" className="liana-btn liana-btn-secondary">
             Documentation home
           </Link>
           <Link href="/get-started/" className="liana-btn liana-btn-secondary">
