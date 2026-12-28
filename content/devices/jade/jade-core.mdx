@@ -102,7 +102,8 @@ finish, because it turns off as soon as you unplug it.
 ### Enter the PIN on the Jade Core
 
 The first time, set a PIN under **Enter New PIN**. After that, enter it under
-**Unlock Jade**. Liana relays the check to the PIN server.
+**Unlock Jade**. From Jade 1.0.42, both titles end with `(USB)`. Liana relays
+the check to the PIN server.
 
 <Figure src="/images/devices/jade/unlock-jade-pin-jade-core.webp" alt="The Jade Core's Unlock Jade screen, with two digits entered as asterisks and the third digit highlighted." width={640} height={340} caption="Press the left or right button to change the highlighted digit, then press the Select button to enter it. Each digit you enter turns into an asterisk." />
 
@@ -271,7 +272,7 @@ with the address after **To:** and the amount in BTC. It skips the change output
 it recognizes from the registered descriptor. Compare each address and amount
 with the payment you intended, then select the next arrow.
 
-To refuse, select the X on any **Output** screen or on **Send Transaction**.
+To refuse, select the X on any **Output** screen or on the last screen.
 
 </Step>
 
@@ -279,11 +280,12 @@ To refuse, select the X on any **Output** screen or on **Send Transaction**.
 
 ### Check the fee and confirm
 
-The last screen, **Send Transaction**, shows the fee. Select the tick. Liana
-adds the signature to the draft. Its **Signatures** count reaches the threshold,
-such as `2 of 2`, once the path has every signature it needs.
+The last screen, **Sign Transaction** (**Send Transaction** before Jade 1.0.42),
+shows the fee. Select the tick. Liana adds the signature to the draft. Its
+**Signatures** count reaches the threshold, such as `2 of 2`, once the path has
+every signature it needs.
 
-<Video src="/videos/devices/jade/sign-on-jade-core.mp4" caption="The Jade Core shows each recipient on an Output screen, skips the change, then shows the fee on Send Transaction." />
+<Video src="/videos/devices/jade/sign-on-jade-core.mp4" caption="The Jade Core shows each recipient on an Output screen, skips the change, then shows the fee on the last screen." />
 
 </Step>
 
@@ -325,7 +327,7 @@ With the Jade Core plugged in, and before you unlock it with its PIN, go to
 
 Enter the seed phrase of the key your signet wallet uses.
 
-<Figure src="/images/devices/jade/temporary-signer-insert-word-jade-core.webp" alt="The Jade Core's Insert word 1 screen, a keyboard of the letters A to Z with a backspace key." width={640} height={340} caption="After you select 12 Words or 24 Words, the Jade Core asks for each word on its own screen, starting with Insert word 1." />
+<Figure src="/images/devices/jade/temporary-signer-insert-word-jade-core.webp" alt="The Jade Core's Insert word 1 screen, a keyboard of the letters A to Z with a backspace key." width={640} height={340} caption="After 12 Words or 24 Words, select Word if the Jade Core shows Entry Method. It then asks for each word on its own screen, starting with Insert word 1." />
 
 </Step>
 
