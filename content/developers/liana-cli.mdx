@@ -15,8 +15,8 @@ liana-cli --conf /home/user/lianad.toml getinfo
 
 Pass the file `lianad` runs on, so that `liana-cli` connects to the same
 [socket](/developers/json-rpc-api/#find-the-socket).
-[Start lianad](/developers/run-lianad/#start-lianad) gives the file each uses
-without `--conf`.
+Without `--conf`, `liana-cli` reads the same default file as `lianad`, given in
+[Start lianad](/developers/run-lianad/#start-lianad).
 
 Put `--conf` and `--raw` before the command. `liana-cli` sends every word
 after the command to `lianad` as a parameter.
