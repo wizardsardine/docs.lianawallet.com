@@ -358,6 +358,15 @@
   border-color: var(--l-doc-edge);
   color: var(--l-text);
 }
+/* On a phone, 16 px on both sides of three columns took a quarter of the width:
+   a sentence ran three words a line, and the short cells floated in the middle
+   of a tall row. 8 px, and every cell starts at the top of its row. */
+@media (max-width: 767px) {
+  #nd-page :is(th, td) {
+    padding-inline: var(--liana-space-2);
+    vertical-align: top;
+  }
+}
 /* Amounts, block heights, timelocks: digits must line up column-wise. */
 #nd-page :is(th, td) code,
 #nd-page td[align='right'] {
