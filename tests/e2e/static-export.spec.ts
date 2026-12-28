@@ -40,6 +40,26 @@ test.describe('search runs in the browser', () => {
     await expect(page.locator('#nd-page')).toContainText(/timelock/i);
   });
 
+  test('puts the page a question is about first', async ({ page }) => {
+    // Questions in a reader's words. The search used to open on the FAQ of
+    // Liana Business, Create your first wallet and Manage several wallets.
+    const questions = [
+      ['recover my bitcoin', '/guides/recovery/'],
+      ['device not detected', '/guides/troubleshooting/device-not-detected/'],
+      ['install', '/get-started/install/'],
+    ] as const;
+
+    for (const [question, path] of questions) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(question);
+      const first = page.getByRole('option').first();
+      await expect(first).toBeVisible({ timeout: 10_000 });
+      await first.click();
+      await expect.poll(() => new URL(page.url()).pathname, question).toContain(path);
+    }
+  });
+
   test('says so when nothing matches, instead of showing an empty list', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('ControlOrMeta+k');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useDocsSearch } from 'fumadocs-core/search/client';
+import { type SearchClient, useDocsSearch } from 'fumadocs-core/search/client';
 import { staticClient } from 'fumadocs-core/search/client/orama-static';
 import {
   SearchDialog,
@@ -14,6 +14,7 @@ import {
   type SharedProps,
 } from 'fumadocs-ui/components/dialog/search';
 import { create } from 'zbsearch';
+import { rankPages } from '@/lib/search-rank';
 
 /**
  * Search, running entirely in the reader's browser.
@@ -32,16 +33,24 @@ function initDB() {
   return create({ schema: { _: 'string' }, language: 'english' });
 }
 
+const index = staticClient({
+  initDB,
+  // Matches the route file name, `app/api/search.json/route.ts`. The `.json`
+  // extension is deliberate: under a static export the handler becomes a
+  // real file, and an extensionless one gets served as octet-stream.
+  from: '/api/search.json',
+  // Enough passages for the right page to be among them. `rankPages` sorts the
+  // pages and keeps the first ones.
+  search: { limit: 400 },
+});
+
+const client: SearchClient = {
+  ...index,
+  search: async (query) => rankPages(await index.search(query), query),
+};
+
 export default function LianaSearchDialog(props: SharedProps) {
-  const { search, setSearch, query } = useDocsSearch({
-    client: staticClient({
-      initDB,
-      // Matches the route file name, `app/api/search.json/route.ts`. The `.json`
-      // extension is deliberate: under a static export the handler becomes a
-      // real file, and an extensionless one gets served as octet-stream.
-      from: '/api/search.json',
-    }),
-  });
+  const { search, setSearch, query } = useDocsSearch({ client });
 
   return (
     <SearchDialog
