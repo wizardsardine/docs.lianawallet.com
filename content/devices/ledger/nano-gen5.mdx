@@ -93,10 +93,13 @@ the [Ledger page](/devices/ledger/#what-is-specific-to-ledger) explains.
 ### Find the Nano Gen5 in Liana
 
 Liana looks for devices every two seconds. In the installer's
-**Select key source** window, it lists the Nano Gen5 under
-**Detected devices** as a Ledger with the version of the Bitcoin app, such as
-`Ledger 2.6.0`. Select it to add its key. Liana reads the key without asking
-you to confirm on the Nano Gen5.
+**Select key source** window, it lists the Nano Gen5 under **Detected devices**
+as a Ledger with the version of the Bitcoin app, such as `Ledger 2.6.0`. Select
+it to add its key. Liana reads the key without asking you to confirm on the Nano
+Gen5. If its seed phrase has already served another wallet, in Liana or
+elsewhere, select an account that it has never used under **Key path account:**
+in the next window. The key of a used account
+[may be exposed](/devices/ledger/#find-out-whether-a-ledger-key-is-exposed).
 
 In the windows where you register, verify, and sign, Liana lists the Nano Gen5
 under the name of its key, with its type and
