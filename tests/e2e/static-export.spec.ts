@@ -60,6 +60,29 @@ test.describe('search runs in the browser', () => {
     }
   });
 
+  test('finds a setting of lianad and a field of the API', async ({ page }) => {
+    // They are rows of a `<TypeTable>`, which Fumadocs leaves out of the index.
+    const fields = [
+      [
+        'poll_interval_secs',
+        '/developers/configuration/#set-the-network-and-the-polling-interval',
+      ],
+      ['spend_info', '/developers/json-rpc-api/#listcoins'],
+    ] as const;
+
+    for (const [field, target] of fields) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(field);
+      const passage = page.getByRole('option').nth(1);
+      await expect(passage).toContainText(field, { timeout: 10_000 });
+      await passage.click();
+      await expect
+        .poll(() => new URL(page.url()).pathname + new URL(page.url()).hash)
+        .toBe(target);
+    }
+  });
+
   test('says so when nothing matches, instead of showing an empty list', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('ControlOrMeta+k');
