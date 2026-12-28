@@ -3,6 +3,7 @@ import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { z } from 'zod';
 import { rehypeStepsToc } from './src/lib/rehype-steps-toc';
 import { fillPlaceholders, remarkLianaVersion } from './src/lib/remark-liana-version';
+import { remarkSearchFields } from './src/lib/remark-search-fields';
 
 /**
  * Fills `{{LIANA_VERSION}}` in a frontmatter field. A bad placeholder becomes a
@@ -93,8 +94,10 @@ export default defineConfig({
      * src/lib/site.ts. First in the list, ahead of the Fumadocs presets, so the
      * anchors, the search index and the Markdown twin of each page only ever
      * see the number. See the plugin's own comment.
+     *
+     * Then the fields of each `<TypeTable>`, which the search index would miss.
      */
-    remarkPlugins: (presets) => [remarkLianaVersion, ...presets],
+    remarkPlugins: (presets) => [remarkLianaVersion, remarkSearchFields, ...presets],
 
     /** Step titles stay out of the outline. See the plugin's own comment. */
     rehypePlugins: [rehypeStepsToc],

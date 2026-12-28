@@ -194,6 +194,26 @@ test.describe('tokens are actually applied', () => {
     expect(await cell.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px');
   });
 
+  test('a search result has the style of DESIGN.md, not the default one', async ({ page }) => {
+    // The rules follow the markup of fumadocs' dialog, and 16.19 changed it:
+    // they matched nothing any more, and the matched words turned green and
+    // underlined, like links. This fails the next time the markup moves.
+    await page.goto('/');
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.getByPlaceholder('Search').fill('coldcard');
+    const passage = page.locator('#fd-search-list [role="option"] .prose p').nth(2);
+    await expect(passage).toBeVisible({ timeout: 10_000 });
+
+    const style = await passage.evaluate((el) => {
+      const match = getComputedStyle(el, '::highlight(fd-search)');
+      const lines = getComputedStyle(el).webkitLineClamp;
+      return { lines, color: match.color, underline: match.textDecorationLine };
+    });
+    expect(['3', '4']).toContain(style.lines);
+    expect(style.color).toBe('rgb(255, 255, 255)');
+    expect(style.underline).toBe('none');
+  });
+
   test('the accent is rare', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'measured once is enough');
     await page.goto('/learn/timelocks/');

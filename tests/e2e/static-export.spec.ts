@@ -40,6 +40,68 @@ test.describe('search runs in the browser', () => {
     await expect(page.locator('#nd-page')).toContainText(/timelock/i);
   });
 
+  test('puts the page a question is about first', async ({ page }) => {
+    // Questions in a reader's words. The search used to open on the FAQ of
+    // Liana Business, Create your first wallet and Manage several wallets.
+    const questions = [
+      ['recover my bitcoin', '/guides/recovery/'],
+      ['device not detected', '/guides/troubleshooting/device-not-detected/'],
+      ['install', '/get-started/install/'],
+    ] as const;
+
+    for (const [question, path] of questions) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(question);
+      const first = page.getByRole('option').first();
+      await expect(first).toBeVisible({ timeout: 10_000 });
+      await first.click();
+      await expect.poll(() => new URL(page.url()).pathname, question).toContain(path);
+    }
+  });
+
+  test('finds a setting of lianad and a field of the API', async ({ page }) => {
+    // They are rows of a `<TypeTable>`, which Fumadocs leaves out of the index.
+    const fields = [
+      [
+        'poll_interval_secs',
+        '/developers/configuration/#set-the-network-and-the-polling-interval',
+      ],
+      ['spend_info', '/developers/json-rpc-api/#listcoins'],
+    ] as const;
+
+    for (const [field, target] of fields) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(field);
+      const passage = page.getByRole('option').nth(1);
+      await expect(passage).toContainText(field, { timeout: 10_000 });
+      await passage.click();
+      await expect
+        .poll(() => new URL(page.url()).pathname + new URL(page.url()).hash)
+        .toBe(target);
+    }
+  });
+
+  test('answers a loss with the section that says what to do', async ({ page }) => {
+    // Readers type "lost", the headings say "You lose a key".
+    const questions = [
+      ['i lost my key', '#you-lose-a-key'],
+      ['lost recovery key', '#you-lose-a-key'],
+      ['lost seed', '#you-lose-a-seed-phrase-backup'],
+    ] as const;
+
+    for (const [question, hash] of questions) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(question);
+      const results = page.getByRole('option');
+      await expect(results.first()).toContainText('Threat model', { timeout: 10_000 });
+      await results.nth(1).click();
+      await expect.poll(() => new URL(page.url()).hash, question).toBe(hash);
+    }
+  });
+
   test('says so when nothing matches, instead of showing an empty list', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('ControlOrMeta+k');
@@ -55,6 +117,14 @@ test.describe('search runs in the browser', () => {
     await expect(page.getByPlaceholder('Search')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByPlaceholder('Search')).toBeHidden();
+  });
+
+  test('lists words, never the tag of a component nor its picture', async ({ request }) => {
+    const index = await (await request.get('/api/search.json')).json();
+    const texts = Object.values<{ content: string }>(index.docs.docs).map((d) => d.content);
+    expect(texts.length).toBeGreaterThan(1000);
+    // `<Tab>` in backticks is a key of the keyboard, in a release note.
+    expect(texts.filter((text) => /(?<!`)<[A-Z]/.test(text))).toEqual([]);
   });
 });
 

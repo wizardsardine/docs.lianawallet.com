@@ -2727,7 +2727,8 @@ a.liana-card--accent:hover {
 
    The dialog carries no id and no data attribute of its own. It is the one
    `[role='dialog']` whose list is a direct child marked `data-empty`, and its
-   overlay is the element right before it.
+   overlay is the element right before it. The results sit in
+   `#fd-search-list`, one `[role='option']` each.
    ─────────────────────────────────────────────────────────────────────────── */
 [data-state]:has(+ [role='dialog'] > [data-empty]) {
   background: var(--l-doc-scrim);
@@ -2752,12 +2753,12 @@ a.liana-card--accent:hover {
   outline-offset: -1px;
 }
 /* The list never outgrows a short screen. */
-[role='dialog'] > [data-empty] > div {
+#fd-search-list {
   max-height: min(460px, calc(100dvh - 9rem));
 }
 /* A result under a page title: three lines of its paragraph at most, four on
    a phone, where a line holds half as many words. */
-[role='dialog'] > [data-empty] button[aria-selected] p {
+#fd-search-list [role='option'] .prose p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -2765,22 +2766,28 @@ a.liana-card--accent:hover {
   overflow: hidden;
 }
 @media (max-width: 767px) {
-  [role='dialog'] > [data-empty] button[aria-selected] p {
+  #fd-search-list [role='option'] .prose p {
     -webkit-line-clamp: 4;
     line-clamp: 4;
   }
 }
 /* The matched word: the heading colour on a neutral veil, like text marked
-   with a highlighter. No accent, no underline. */
-[role='dialog'] > [data-empty] button[aria-selected] p span {
-  border-radius: 3px;
-  background: var(--l-doc-veil-strong);
+   with a highlighter. No accent, no underline. Since 16.19 fumadocs marks it
+   with the CSS Custom Highlight API: there is no element around the word, and
+   a highlight takes colours only, no weight and no radius. */
+#fd-search-list ::highlight(fd-search) {
+  background-color: var(--l-doc-veil-strong);
   color: var(--l-text-strong);
-  font-weight: var(--liana-weight-medium);
   text-decoration: none;
 }
+/* A row of a table comes as a table of its own, under its header: square like
+   the tables of the page, and as close to its neighbours as a paragraph. */
+#fd-search-list [role='option'] .prose table {
+  margin-block: 0;
+  border-radius: 0;
+}
 /* Inline code in a result: the chip of the page, without fumadocs' border. */
-[role='dialog'] > [data-empty] button[aria-selected] code {
+#fd-search-list [role='option'] .prose code {
   padding: 0.1em 0.35em;
   border: 0;
   border-radius: 4px;
