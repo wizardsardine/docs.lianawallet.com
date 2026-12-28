@@ -226,6 +226,11 @@ test.describe('accessibility', () => {
     await expect(skip).toBeInViewport();
   });
 
+  test('there is one skip link, not two in a row', async ({ page }) => {
+    await page.goto('/learn/timelocks/');
+    await expect(page.getByRole('link', { name: /skip to content/i })).toHaveCount(1);
+  });
+
   test('the skip link has a target on every kind of page', async ({ page }) => {
     // `#nd-page` is rendered by DocsPage. The landing page and the 404 are not
     // documentation pages, so without an explicit target the link was a no-op

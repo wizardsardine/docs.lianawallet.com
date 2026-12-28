@@ -1686,6 +1686,12 @@ dialog.liana-zoom::backdrop {
   transform: translateY(0);
 }
 
+/* fumadocs 16.19 renders a skip link of its own, right after this one and to
+   the same place. Two in a row, the second in another style: one goes. */
+#nd-notebook-layout > a[href='#nd-page'] {
+  display: none;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
    9. STEPS (DESIGN.md)
    One step = one action.
