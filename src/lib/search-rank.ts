@@ -10,6 +10,12 @@ const FILLER = new Set(
 /** The most entries the dialog lists, pages and passages together. */
 const LISTED = 60;
 
+/**
+ * The most passages under one page. With the eight that ZBSearch gives, the
+ * first page filled the whole screen of a phone and hid that others follow.
+ */
+const PASSAGES = 3;
+
 type Page = { entries: SortedResult[]; score: number };
 
 /**
@@ -46,6 +52,13 @@ export function rankPages(results: SortedResult[], query: string): SortedResult[
       (title.share === 1 ? 1 / title.length : 0) +
       best(passages.filter((p) => p.entry.type === 'heading')) +
       best(passages);
+    page.entries = [
+      title.entry,
+      ...passages
+        .sort((a, b) => b.share - a.share)
+        .slice(0, PASSAGES)
+        .map((p) => p.entry),
+    ];
   }
 
   const listed: SortedResult[] = [];

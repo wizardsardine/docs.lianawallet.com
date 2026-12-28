@@ -182,7 +182,7 @@ The changelog index shows the release pages as cards, built from each page's fro
 
 ### Search
 
-A dialog at the 16 px radius with a strong hairline and no shadow, over the veil, with no blur. The field is the dialog's header, so a ring around it would draw a box inside a box: while the field has the focus, the dialog itself takes the 2 px ring. A result shows three lines of its paragraph at most, four below 768 px. The matched word is the heading color on a neutral veil, never the accent and never underlined: it would read as a link inside a link.
+A dialog at the 16 px radius with a strong hairline and no shadow, over the veil, with no blur. The field is the dialog's header, so a ring around it would draw a box inside a box: while the field has the focus, the dialog itself takes the 2 px ring. Under each page, three passages at most, the closest to the question, so that a phone shows several pages at once. A result shows three lines of its paragraph at most, four below 768 px. The matched word is the heading color on a neutral veil, never the accent and never underlined: it would read as a link inside a link.
 
 ### Pointer
 
