@@ -79,7 +79,8 @@ messaging app, or an email. Never publish it.
 <Accordion title="Your heir's signing device is with you?">
 
 Skip the export. When you set the **Inheritance key** below, connect and unlock
-your heir's device and select it under **Detected devices**. Later, on
+your heir's device, select it under **Detected devices**, then select its
+account as in [Set your Primary key](#set-your-primary-key). Later, on
 **Register descriptor**, Liana lists both devices.
 
 If you set up the device yourself, you have seen its seed phrase. Seal the
@@ -122,9 +123,13 @@ Liana opens **Share your extended public keys (xpubs)**.
 
 ### Export the xpub
 
-Your heir connects and unlocks the device, then selects it in the list. Liana
-shows the xpub. Your heir selects **Export**, saves the `liana.pub` file, and
-sends it to you over a private channel.
+Your heir connects and unlocks the device, which Liana lists with
+**Account #0**. If its seed phrase has already served another wallet, even
+outside Liana, your heir selects an account that it has never used.
+
+Your heir then selects the device in the list, and again after any change of
+account. Liana shows the xpub. Your heir selects **Export**, saves the
+`liana.pub` file, and sends it to you over a private channel.
 
 </Step>
 
@@ -133,7 +138,7 @@ sends it to you over a private channel.
 ### Check the xpub with your heir
 
 Call your heir by voice or video, so that you recognize them, or meet them.
-Your heir selects their signing device again on
+Your heir selects their signing device again, with the same account, on
 **Share your extended public keys (xpubs)**. Open the `liana.pub` file you
 received in a text editor. Check together that its xpub and the one your
 heir's Liana shows are identical.
@@ -171,7 +176,9 @@ screen.
 ### Set your Primary key
 
 Connect and unlock your signing device. Select **Set** next to
-**Primary key**, then select the device under **Detected devices**. Enter a
+**Primary key**, then select the device under **Detected devices**. If its seed
+phrase has already served another wallet, in Liana or elsewhere, select an
+account that it has never used under **Key path account:**. Enter a
 name in **Key name (alias):** and select **Apply**.
 
 </Step>
