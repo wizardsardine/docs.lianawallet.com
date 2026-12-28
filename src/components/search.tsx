@@ -14,7 +14,7 @@ import {
   type SharedProps,
 } from 'fumadocs-ui/components/dialog/search';
 import { create } from 'zbsearch';
-import { rankPages } from '@/lib/search-rank';
+import { rankPages, searchTerms } from '@/lib/search-rank';
 
 /**
  * Search, running entirely in the reader's browser.
@@ -46,7 +46,7 @@ const index = staticClient({
 
 const client: SearchClient = {
   ...index,
-  search: async (query) => rankPages(await index.search(query), query),
+  search: async (query) => rankPages(await index.search(searchTerms(query)), query),
 };
 
 export default function LianaSearchDialog(props: SharedProps) {

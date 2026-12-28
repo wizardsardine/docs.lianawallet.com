@@ -7,6 +7,14 @@ const FILLER = new Set(
   ),
 );
 
+/** The forms of "lose" readers type, where the headings of the site say "lose". */
+const BASE_FORM: Readonly<Record<string, string>> = { lost: 'lose', losing: 'lose' };
+
+/** What ZBSearch looks for: the question, plus the word the headings use. */
+export function searchTerms(query: string): string {
+  return [query, ...tokens(query).flatMap((word) => BASE_FORM[word] ?? [])].join(' ');
+}
+
 /** The most entries the dialog lists, pages and passages together. */
 const LISTED = 60;
 
@@ -26,11 +34,13 @@ type Page = { entries: SortedResult[]; score: number };
  * them, and "install" listed Install Liana fifth. Here a page ranks by the part
  * of the question that its title holds, then by the best of its headings and of
  * its passages. ZBSearch's own order settles the ties.
+ *
+ * A question about a loss is urgent, and the word "lose" says more than the
+ * others: "You lose a key" comes before "Hot key" for "i lost my key". So does
+ * an address that names the loss: `/lost-descriptor/` for "lost descriptor".
  */
 export function rankPages(results: SortedResult[], query: string): SortedResult[] {
-  const asked = words(query);
-  const telling = asked.filter((word) => !FILLER.has(word));
-  const terms = telling.length > 0 ? telling : asked;
+  const terms = telling(words(query));
 
   // The list is flat: each page, then the passages found in it.
   const pages: Page[] = [];
@@ -45,17 +55,24 @@ export function rankPages(results: SortedResult[], query: string): SortedResult[
       return { entry, share: share(terms, held), length: held.length };
     });
     if (!title) continue;
+    const headings = passages.filter(isHeading);
+    const said = [
+      ...headings.map((p) => String(p.entry.content)),
+      lastSegment(title.entry.url),
+    ];
     const best = (list: typeof passages) => Math.max(0, ...list.map((p) => p.share));
     page.score =
       3 * title.share +
       // Between two titles that hold the whole question, the shorter one.
       (title.share === 1 ? 1 / title.length : 0) +
-      best(passages.filter((p) => p.entry.type === 'heading')) +
-      best(passages);
+      best(headings) +
+      best(passages) +
+      1.25 * Math.max(...said.map((text) => answersLoss(terms, text)));
     page.entries = [
       title.entry,
       ...passages
-        .sort((a, b) => b.share - a.share)
+        // Of two that hold as much of the question, the heading opens its section.
+        .sort((a, b) => b.share - a.share || Number(isHeading(b)) - Number(isHeading(a)))
         .slice(0, PASSAGES)
         .map((p) => p.entry),
     ];
@@ -69,7 +86,31 @@ export function rankPages(results: SortedResult[], query: string): SortedResult[
   return listed;
 }
 
+const isHeading = ({ entry }: { entry: SortedResult }) => entry.type === 'heading';
+
+/** `/guides/recovery/lost-descriptor/` ends on `lost-descriptor`. */
+function lastSegment(url: string): string {
+  return url.split('/').filter(Boolean).at(-1) ?? '';
+}
+
+/** The part of a question about a loss that a text about a loss holds. */
+function answersLoss(terms: string[], text: string): number {
+  const held = words(text);
+  return terms.includes('lose') && held.includes('lose') ? share(terms, held) : 0;
+}
+
+/** The words that say something, or all of them when none does. */
+function telling(list: string[]): string[] {
+  const kept = list.filter((word) => !FILLER.has(word));
+  return kept.length > 0 ? kept : list;
+}
+
+/** The words of a text, "lost" and "losing" as "lose". */
 function words(text: string): string[] {
+  return tokens(text).map((word) => BASE_FORM[word] ?? word);
+}
+
+function tokens(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+(?:\.\p{N}+)*/gu) ?? [];
 }
 

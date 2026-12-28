@@ -83,6 +83,25 @@ test.describe('search runs in the browser', () => {
     }
   });
 
+  test('answers a loss with the section that says what to do', async ({ page }) => {
+    // Readers type "lost", the headings say "You lose a key".
+    const questions = [
+      ['i lost my key', '#you-lose-a-key'],
+      ['lost recovery key', '#you-lose-a-key'],
+      ['lost seed', '#you-lose-a-seed-phrase-backup'],
+    ] as const;
+
+    for (const [question, hash] of questions) {
+      await page.goto('/');
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.getByPlaceholder('Search').fill(question);
+      const results = page.getByRole('option');
+      await expect(results.first()).toContainText('Threat model', { timeout: 10_000 });
+      await results.nth(1).click();
+      await expect.poll(() => new URL(page.url()).hash, question).toBe(hash);
+    }
+  });
+
   test('says so when nothing matches, instead of showing an empty list', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('ControlOrMeta+k');
