@@ -7,9 +7,10 @@ import localFont from 'next/font/local';
  * here from lianawallet.com, so the page they just left has to feel like the
  * same surface. (The app uses IBM Plex Sans + Manrope; those stay in the app.)
  *
- * Served from local files, never from a CDN. Only Roman and Bold are
- * preloaded: Medium and Italic are rare enough that a swap is cheaper than
- * two extra blocking requests.
+ * Served from local files, never from a CDN. next/font preloads every file
+ * listed here on every page, before the text shows, and cannot skip one. So a
+ * file is listed only if a page draws it: no italic, which the site does not
+ * use, and no semibold for the code font.
  *
  * The family is NOT registered under the name 'Helvetica Neue'. next/font
  * generates a hashed family name reachable only through `--font-helvetica`,
@@ -19,7 +20,6 @@ import localFont from 'next/font/local';
 export const helvetica = localFont({
   src: [
     { path: './fonts/HelveticaNeue-Roman.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/HelveticaNeue-Italic.woff2', weight: '400', style: 'italic' },
     { path: './fonts/HelveticaNeue-Medium.woff2', weight: '500', style: 'normal' },
     { path: './fonts/HelveticaNeue-Bold.woff2', weight: '700', style: 'normal' },
   ],
@@ -40,7 +40,6 @@ export const plexMono = localFont({
   src: [
     { path: './fonts/IBMPlexMono-Regular.woff2', weight: '400', style: 'normal' },
     { path: './fonts/IBMPlexMono-Medium.woff2', weight: '500', style: 'normal' },
-    { path: './fonts/IBMPlexMono-SemiBold.woff2', weight: '600', style: 'normal' },
   ],
   variable: '--font-plex-mono',
   display: 'swap',

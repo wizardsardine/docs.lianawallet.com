@@ -89,7 +89,7 @@ The typeface is Helvetica Neue, the one lianawallet.com uses, loaded from the fi
 | Sidebar and outline entries, tables, inline code | 14 px | same |
 | Captions, code blocks, breadcrumb | 13 px | same |
 
-Headings are set at weight 600 with a line height of 1.1. The font files are Roman, Italic, Medium and Bold, so the browser draws them in Bold. The site's article scale (17 px body under a 56 px title) is a marketing scale; documentation sits at the 16 px body and 28 to 34 px title that readers know from other documentation sites, one step under the site's own scale so the page breathes.
+Headings are set at weight 600 with a line height of 1.1. The font files are Roman, Medium and Bold, so the browser draws them in Bold. The site's article scale (17 px body under a 56 px title) is a marketing scale; documentation sits at the 16 px body and 28 to 34 px title that readers know from other documentation sites, one step under the site's own scale so the page breathes.
 
 Everything inside the article reads at the body size: a step, a callout, a tab panel, a drawer. The outline on the right reads at the sidebar's size: it is navigation. A step title and a callout title stand out from the text around them by weight alone, not by size.
 
