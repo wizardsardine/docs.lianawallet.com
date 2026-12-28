@@ -58,6 +58,20 @@ test.describe('landing page', () => {
     await expect(accented).toContainText('Get started');
   });
 
+  test('offers the way to recovery before the sections', async ({ page }) => {
+    // The reader who comes here in a hurry sees it without scrolling.
+    await page.goto('/');
+    const recover = page.locator('#nd-page').getByRole('link', { name: 'Recover a wallet' });
+    await expect(recover).toBeInViewport({ ratio: 1 });
+    const box = await recover.boundingBox();
+    const sections = await page.locator('#browse-by-section').boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(sections?.y ?? 0);
+
+    await recover.click();
+    await expect(page).toHaveURL(/\/guides\/recovery\/$/);
+  });
+
   test('lists the seven sections as ordinary sidebar entries', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop');
     await page.goto('/');

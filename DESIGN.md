@@ -106,7 +106,7 @@ The **petal** is Liana's signature: an asymmetric radius with two opposite corne
 
 - The layout is 1440 px wide at most: a 252 px sidebar, the article, and a 268 px outline.
 - Everything in the article shares one 640 px column, centred between the sidebar and the outline: text, callouts, cards, tables, figures. A page that needs the room can opt out with `full: true` in its frontmatter. No page uses it: the device matrix fits the column.
-- The home page and the 404 are built from the same parts as a documentation page: same column, same title and lead, same outline. Outside a section, the sidebar lists the seven sections as ordinary entries.
+- The home page and the 404 are built from the same parts as a documentation page: same column, same title and lead, same outline. Both carry the secondary button **Recover a wallet**, which the home page shows before its sections. Outside a section, the sidebar lists the seven sections as ordinary entries.
 - Spacing is a 4 px scale (`--liana-space-*`). Touch targets are 44 px high: the header, the buttons, and the sidebar in the mobile drawer. From 768 px up, sidebar rows tighten to 32 px. Outline rows are 28 px at every width. Both stay above the 24 px floor of WCAG 2.2. The header keeps the small button below 768 px, since a 44 px button would fill its 48 px row: the target extends to 44 px around it. On a touch screen the copy button of a code block is 36 px on a 44 px target.
 - Nothing scrolls the body horizontally at 320 px. Code blocks and tables scroll inside their own container. Below 768 px a table cell keeps 8 px on each side instead of 16 and its text starts at the top of the row, so that most tables fit a phone.
 

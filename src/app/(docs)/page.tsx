@@ -4,7 +4,9 @@ import {
   DocsPage,
   DocsTitle,
 } from 'fumadocs-ui/layouts/notebook/page';
+import { LifeBuoy } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Card, Cards } from '@/components/mdx/card';
 import { contentLicence, product, site, softwareLicence } from '@/lib/site';
 
@@ -97,6 +99,15 @@ export default function DocsHomePage() {
       </DocsDescription>
 
       <DocsBody>
+        {/* For the reader who comes to recover bitcoin in a hurry, before the
+            sections. The words and the button are the ones of the 404. */}
+        <div className="not-prose">
+          <Link href="/guides/recovery/" className="liana-btn liana-btn-secondary">
+            <LifeBuoy aria-hidden className="size-4" />
+            Recover a wallet
+          </Link>
+        </div>
+
         <h2 id="browse-by-section">Browse by section</h2>
         <Cards>
           {sections.map((section, index) => (
