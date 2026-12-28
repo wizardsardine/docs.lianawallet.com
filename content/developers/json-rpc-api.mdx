@@ -89,8 +89,9 @@ One connection can carry several requests, which `lianad` answers in order.
 
 ### Pass parameters by position or by name
 
-The parameter tables below list parameters in positional order. To leave out
-an optional parameter that comes before one you need, pass an object:
+The parameter tables below list parameters in positional order, with a `?` after
+each optional one. To leave out an optional parameter that comes before one you
+need, pass an object:
 
 ```json
 {"jsonrpc": "2.0", "id": 2, "method": "updatederivationindexes", "params": {"change": 40}}
@@ -122,39 +123,58 @@ No parameters. Returns:
 
 <TypeTable
   type={{
-    version: { type: 'string', description: 'The lianad version, such as "{{LIANA_VERSION}}".' },
+    version: {
+      type: 'string',
+      required: true,
+      description: 'The lianad version, such as "{{LIANA_VERSION}}".',
+    },
     network: {
       type: '"bitcoin" | "testnet" | "testnet4" | "signet" | "regtest"',
+      required: true,
       description: 'The chain of this wallet. Mainnet is "bitcoin".',
     },
     block_height: {
       type: 'integer',
+      required: true,
       description: 'Height of the last block lianad processed. 0 before the first one.',
     },
     sync: {
       type: 'number',
+      required: true,
       description:
         'Backend sync progress from 0 to 1, with four decimals. With Bitcoin Core, it reads 1 only once Bitcoin Core has every block. Always 1 with an Electrum server.',
     },
     descriptors: {
       type: 'object',
+      required: true,
       description:
         'Under "main": multi_desc, the wallet descriptor, and receive_desc and change_desc, its two single-path halves.',
     },
     rescan_progress: {
       type: 'number | null',
+      required: true,
       description: 'Progress of the running rescan, from 0 to 1. Null when none runs.',
     },
     timestamp: {
       type: 'integer',
+      required: true,
       description: 'When lianad created its database for this wallet, in UNIX time.',
     },
     last_poll_timestamp: {
       type: 'integer | null',
+      required: true,
       description: 'UNIX time of the last poll of the backend. Null before the first one.',
     },
-    receive_index: { type: 'integer', description: 'Last derivation index revealed for a receive address.' },
-    change_index: { type: 'integer', description: 'Last derivation index revealed for a change address.' },
+    receive_index: {
+      type: 'integer',
+      required: true,
+      description: 'Last derivation index revealed for a receive address.',
+    },
+    change_index: {
+      type: 'integer',
+      required: true,
+      description: 'Last derivation index revealed for a change address.',
+    },
   }}
 />
 
@@ -222,13 +242,18 @@ index is left), and `addresses`, an array of:
 
 <TypeTable
   type={{
-    index: { type: 'integer', description: 'Derivation index.' },
-    address: { type: 'string', description: 'The address.' },
+    index: { type: 'integer', required: true, description: 'Derivation index.' },
+    address: { type: 'string', required: true, description: 'The address.' },
     used_count: {
       type: 'integer',
+      required: true,
       description: 'How many coins of the wallet use this address, spent or not.',
     },
-    label: { type: 'string | null', description: 'The address label, if any.' },
+    label: {
+      type: 'string | null',
+      required: true,
+      description: 'The address label. Null when the address has none.',
+    },
   }}
 />
 
@@ -297,34 +322,44 @@ Returns `coins`, an array of:
 
 <TypeTable
   type={{
-    outpoint: { type: 'string', description: 'The coin, as "txid:vout".' },
-    amount: { type: 'integer', description: 'Value in sats.' },
-    address: { type: 'string', description: 'The address the coin pays to.' },
-    derivation_index: { type: 'integer', description: 'Derivation index of that address.' },
+    outpoint: { type: 'string', required: true, description: 'The coin, as "txid:vout".' },
+    amount: { type: 'integer', required: true, description: 'Value in sats.' },
+    address: { type: 'string', required: true, description: 'The address the coin pays to.' },
+    derivation_index: {
+      type: 'integer',
+      required: true,
+      description: 'Derivation index of that address.',
+    },
     block_height: {
       type: 'integer | null',
+      required: true,
       description: 'Height of the block that confirmed the coin. Null while unconfirmed.',
     },
     spend_info: {
       type: 'object | null',
+      required: true,
       description:
         'Null when nothing spends the coin. Otherwise txid, the spending transaction, and height, its block height or null while unconfirmed.',
     },
     is_immature: {
       type: 'boolean',
+      required: true,
       description: 'True for an output of a coinbase transaction that is still immature.',
     },
     is_change: {
       type: 'boolean',
+      required: true,
       description: 'True when the address comes from the change descriptor.',
     },
     is_from_self: {
       type: 'boolean',
+      required: true,
       description:
         'True when the transaction that created the coin, and every unconfirmed ancestor, spends only coins of this wallet.',
     },
     default_label: {
       type: 'string | object',
+      required: true,
       description:
         'Liana 16.0 and later. The label the coin shows when it has none of its own. See "Read a default label".',
     },
@@ -469,9 +504,10 @@ Returns `spend_txs`, an array of:
 
 <TypeTable
   type={{
-    psbt: { type: 'string', description: 'The PSBT, in base64.' },
+    psbt: { type: 'string', required: true, description: 'The PSBT, in base64.' },
     updated_at: {
       type: 'integer | null',
+      required: true,
       description:
         'UNIX time at which lianad first stored this PSBT. Adding signatures does not change it. Null for a PSBT stored before Liana 0.4.',
     },
@@ -663,11 +699,16 @@ Returns `transactions`, an array of:
 
 <TypeTable
   type={{
-    tx: { type: 'string', description: 'The raw transaction, in hex.' },
-    height: { type: 'integer | null', description: 'Block height. Null while unconfirmed.' },
-    time: { type: 'integer | null', description: 'Block time. Null while unconfirmed.' },
+    tx: { type: 'string', required: true, description: 'The raw transaction, in hex.' },
+    height: {
+      type: 'integer | null',
+      required: true,
+      description: 'Block height. Null while unconfirmed.',
+    },
+    time: { type: 'integer | null', required: true, description: 'Block time. Null while unconfirmed.' },
     default_label: {
       type: 'string | object',
+      required: true,
       description:
         'Liana 16.0 and later. The label the transaction shows when it has none of its own. See "Read a default label".',
     },
