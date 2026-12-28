@@ -364,6 +364,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The device matrix is wider than a phone and scrolls in its frame. The name of
+   the device stays in place, or the firmware floors scroll by with nothing to
+   say whose they are. The cell takes an opaque ground, with the stripe of its
+   row over it, and draws the rule that the next cell takes away as it slides
+   under. `overflow` is for the table itself: hidden, it would hold the cell. */
+@media (max-width: 767px) {
+  #nd-page .liana-device-matrix {
+    overflow: visible;
+  }
+  #nd-page .liana-device-matrix :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--l-bg);
+  }
+  #nd-page .liana-device-matrix :is(thead th, tr:nth-child(even) td):first-child {
+    background-image: linear-gradient(var(--l-table-stripe), var(--l-table-stripe));
+  }
+  #nd-page .liana-device-matrix :is(th, td):first-child::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -1px;
+    width: 1px;
+    background: var(--l-doc-edge);
+  }
+}
+
 /* The caution in a firmware cell of the device matrix (`<DeviceMatrix />`).
    It is the red callout in small: the same trio, for the same thing, a place
    where bitcoin can be lost, at the tag's radius. Its words say the risk, so
