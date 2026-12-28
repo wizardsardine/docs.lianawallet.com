@@ -607,6 +607,14 @@ test.describe('documentation page', () => {
     await expect(page.locator('.liana-breadcrumb')).toContainText('Get started');
   });
 
+  test('the pagination names the page, not "Overview"', async ({ page }) => {
+    // The page before Add your key is `Overview` in the sidebar.
+    await page.goto('/services/liana-business/add-your-key/');
+    const previous = page.locator('.liana-pagination a').first();
+    await expect(previous).toContainText('Liana Business');
+    await expect(previous).not.toContainText('Overview');
+  });
+
   test('the pagination shows a description, not a shouted fragment', async ({ page }) => {
     await page.goto('/learn/timelocks/');
 

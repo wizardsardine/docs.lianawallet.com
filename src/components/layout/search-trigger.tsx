@@ -49,3 +49,24 @@ export function CompactSearchTrigger({
     </button>
   );
 }
+
+/**
+ * The same action as a button of an article, for the 404. It opens the search
+ * under a finger as well as under a pointer, where a line that said "press
+ * Ctrl K" left a phone with nothing to press.
+ */
+export function SearchButton() {
+  const { enabled, setOpenSearch } = useSearchContext();
+  if (!enabled) return null;
+
+  return (
+    <button
+      type="button"
+      className="liana-btn liana-btn-primary"
+      onClick={() => setOpenSearch(true)}
+    >
+      <Search aria-hidden className="size-4" />
+      Search the documentation
+    </button>
+  );
+}
