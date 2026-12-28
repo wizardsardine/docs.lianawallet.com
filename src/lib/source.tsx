@@ -35,7 +35,7 @@ const brandIconsPlugin: LoaderPlugin = {
 
 /**
  * `sidebarTitle` in frontmatter replaces the page's name in the page tree: the
- * sidebar, the breadcrumb and the previous and next links. The h1, the metadata
+ * sidebar and the breadcrumb. The h1, the previous and next links, the metadata
  * and the search index keep `title`.
  */
 const sidebarTitlePlugin: LoaderPlugin = {

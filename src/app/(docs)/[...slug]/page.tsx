@@ -1,3 +1,4 @@
+import type * as PageTree from 'fumadocs-core/page-tree';
 import {
   DocsBody,
   DocsDescription,
@@ -20,6 +21,16 @@ import { source } from '@/lib/source';
 type Params = { slug: string[] };
 
 /**
+ * A neighbour under the title of its page. The sidebar calls the first page of a
+ * section or of a device "Overview", under a heading that says of what. At the
+ * foot of an article nothing says it: "Overview" could be any of sixteen pages.
+ */
+function withPageTitle(node: PageTree.Item | undefined) {
+  if (!node) return undefined;
+  return { ...node, name: source.getNodePage(node)?.data.title ?? node.name };
+}
+
+/**
  * Every documentation page.
  *
  * A required catch-all (`[...slug]`, not `[[...slug]]`) so it never collides
@@ -32,6 +43,7 @@ export default async function Page(props: { params: Promise<Params> }) {
 
   const MDX = page.data.body;
   const markdown = markdownUrl(page.slugs);
+  const { previous, next } = pageNeighbours(source.getPageTree(), page.url);
 
   return (
     <DocsPage
@@ -55,7 +67,7 @@ export default async function Page(props: { params: Promise<Params> }) {
       footer={{
         enabled: true,
         className: 'liana-pagination',
-        items: pageNeighbours(source.getPageTree(), page.url),
+        items: { previous: withPageTitle(previous), next: withPageTitle(next) },
       }}
     >
       {/*
