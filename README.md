@@ -104,6 +104,10 @@ services.ws-docs = {
 };
 ```
 
+The module also serves `https://docs.lianawallet.com/commit.txt`: the full hash
+of the commit the site runs, as plain text. The legal bar of every page shows
+its first seven characters, on any host.
+
 ### Check the site
 
 Check the CSP and no `x-robots-tag`, then a page (200) and a clip (206):
@@ -116,7 +120,8 @@ curl -fsS -r 0-99 -o /dev/null -w '%{http_code}\n' https://docs.lianawallet.com/
 
 The canonical links, the sitemap and `robots.txt` name
 `https://docs.lianawallet.com`, and every other hostname gets `noindex`. To build
-for another origin, such as a staging copy, set `NEXT_PUBLIC_SITE_URL`.
+for another origin, such as a staging copy, set `NEXT_PUBLIC_SITE_URL`. To build
+from a copy without `.git`, set `DOCS_COMMIT` to the hash of its commit.
 
 ## License
 

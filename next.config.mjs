@@ -1,6 +1,25 @@
+import { execFileSync } from 'node:child_process';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
+
+/** The commit the build comes from. Nix has no `.git` to ask: it sets `DOCS_COMMIT`. */
+function commit() {
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: import.meta.dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  try {
+    return (
+      process.env.DOCS_COMMIT ||
+      git('rev-parse', 'HEAD') + (git('status', '--porcelain') && '-dirty')
+    );
+  } catch {
+    return 'unknown';
+  }
+}
 
 /**
  * The whole deployment story of this site rests on three lines below.
@@ -58,6 +77,9 @@ const nextConfig = {
   images: { unoptimized: true },
 
   reactStrictMode: true,
+
+  /** Seven characters of the hash, for the legal bar. Inlined at build time. */
+  env: { SHORT_COMMIT: commit().replace(/^([0-9a-f]{7})[0-9a-f]+/, '$1') },
 };
 
 export default withMDX(nextConfig);

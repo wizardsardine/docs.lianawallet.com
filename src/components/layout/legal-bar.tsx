@@ -54,6 +54,11 @@ export function LegalBar({ className }: { className?: string }) {
             </a>
           ))}
         </nav>
+        {/* No link: the repository of the documentation is private. */}
+        <span className="font-mono">
+          <span className="sr-only">Commit </span>
+          {process.env.SHORT_COMMIT}
+        </span>
       </div>
     </footer>
   );

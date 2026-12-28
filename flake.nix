@@ -28,7 +28,10 @@
           ./src
         ];
       };
-      ws-docs = import ./nix/package.nix { inherit pkgs src; };
+      ws-docs = import ./nix/package.nix {
+        inherit pkgs src;
+        commit = self.rev or self.dirtyRev or "unknown";
+      };
     in
     {
       packages.${system} = {
