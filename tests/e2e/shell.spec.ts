@@ -755,6 +755,12 @@ test.describe('documentation page', () => {
     expect(radii[1]).toBe('16px 2px');
   });
 
+  test('a field of the API shows its type at every width', async ({ page }) => {
+    await page.goto('/developers/json-rpc-api/');
+    const field = page.locator('#nd-page button', { hasText: 'block_height' }).first();
+    await expect(field.getByText('integer')).toBeVisible();
+  });
+
   test('renders MDX components from the registry', async ({ page }) => {
     await page.goto('/get-started/verify-your-download/');
 

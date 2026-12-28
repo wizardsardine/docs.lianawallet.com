@@ -318,6 +318,20 @@
   border-radius: 0;
 }
 
+/* The type of a field, at the end of its row, where the column is narrow.
+   fumadocs hides it under 36rem and shows it nowhere else, not even in the
+   opened row: a phone or a tablet read the API with no types. The chevron
+   sits over the last 24 px of the row. */
+@container (max-width: 36rem) {
+  #nd-page .prose button > code + :is(span, a),
+  #nd-page .prose p.w-1\/4 + p {
+    display: block;
+    margin-inline-start: auto;
+    padding-inline: var(--liana-space-2) var(--liana-space-6);
+    text-align: end;
+  }
+}
+
 /* Quote: an accent hairline, and no italics, because the product uses none. */
 #nd-page .prose blockquote {
   font-style: normal;
