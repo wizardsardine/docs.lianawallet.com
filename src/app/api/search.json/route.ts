@@ -1,4 +1,5 @@
 import { createFromSource } from 'fumadocs-core/search/server';
+import { searchText } from '@/lib/search-text';
 import { source } from '@/lib/source';
 
 /**
@@ -18,4 +19,11 @@ export const revalidate = false;
 
 export const { staticGET: GET } = createFromSource(source, {
   language: 'english',
+  buildIndex: (page) => ({
+    id: page.url,
+    url: page.url,
+    title: page.data.title,
+    description: page.data.description,
+    structuredData: searchText(page.data.structuredData),
+  }),
 });

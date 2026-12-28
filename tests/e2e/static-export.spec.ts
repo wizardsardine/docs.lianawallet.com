@@ -76,6 +76,14 @@ test.describe('search runs in the browser', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByPlaceholder('Search')).toBeHidden();
   });
+
+  test('lists words, never the tag of a component nor its picture', async ({ request }) => {
+    const index = await (await request.get('/api/search.json')).json();
+    const texts = Object.values<{ content: string }>(index.docs.docs).map((d) => d.content);
+    expect(texts.length).toBeGreaterThan(1000);
+    // `<Tab>` in backticks is a key of the keyboard, in a release note.
+    expect(texts.filter((text) => /(?<!`)<[A-Z]/.test(text))).toEqual([]);
+  });
 });
 
 test.describe('generated files', () => {
