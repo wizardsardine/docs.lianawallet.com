@@ -320,7 +320,7 @@ Examples: `docs/ledger-setup`, `fix/glossary-links`, `style/callouts`.
 
 ## Commits
 
-A commit is one title and nothing else: no body, no trailer, no attribution line of any tool. Use Conventional Commits:
+A commit is one title and nothing else: no body, no trailer. Use Conventional Commits:
 
 ```
 type(scope): subject
