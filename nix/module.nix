@@ -45,6 +45,8 @@ in
         extraConfig = ''
           include ${cfg.package}/nginx.conf;
         '';
+        # The type comes from the extension, the headers from the include above.
+        locations."= /commit.txt".return = "200 ${cfg.package.commit}";
       };
     };
   };

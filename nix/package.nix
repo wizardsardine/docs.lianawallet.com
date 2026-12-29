@@ -1,6 +1,10 @@
 # The static site in site/, as `pnpm build` writes out/, and the nginx config of its server block in
 # nginx.conf (scripts/write-nginx.mjs).
-{ pkgs, src }:
+{
+  pkgs,
+  src,
+  commit,
+}:
 let
   inherit (pkgs) lib;
 
@@ -29,6 +33,9 @@ pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
   ];
 
   env.NEXT_TELEMETRY_DISABLED = "1";
+  # For the legal bar. The module serves the same one at /commit.txt.
+  env.DOCS_COMMIT = commit;
+  passthru = { inherit commit; };
 
   # The hook installs with --ignore-scripts: the package's own postinstall runs here.
   buildPhase = ''
