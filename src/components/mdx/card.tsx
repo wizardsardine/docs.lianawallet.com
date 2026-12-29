@@ -43,8 +43,7 @@ function iconForHref(href: string): ReactNode {
  * palette), 16 px of padding, a 14 px/500 title, and a 16 px icon inside a
  * bordered chip carrying `shadow-md`, a drop shadow, which the design system
  * forbids in dark. Hover changes the background. Every one of those decisions
- * works against a black page, and together they are what "the cards are ugly and
- * grey" means.
+ * works against a black page.
  *
  * This is the shape the best documentation sites converged on instead:
  *

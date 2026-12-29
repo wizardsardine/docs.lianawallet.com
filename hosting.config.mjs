@@ -2,10 +2,11 @@
  * How a server must answer for `out/`: the headers, the redirects and the
  * content types. This file is the one place they are written.
  *
- * `pnpm build` turns it into `out/.htaccess` (`scripts/write-htaccess.mjs`),
- * which the Apache that serves the site reads, and `pnpm preview`
- * (`scripts/serve-static.mjs`) applies the redirects, the cache rules and the
- * content types from it, so the end-to-end tests check the same rules.
+ * `pnpm build` turns it into `out/.htaccess` (`scripts/write-htaccess.mjs`) for
+ * Apache, and the Nix package into `nginx.conf` (`scripts/write-nginx.mjs`) for
+ * nginx. `pnpm preview` (`scripts/serve-static.mjs`) applies the redirects, the
+ * cache rules and the content types from it, so the end-to-end tests check the
+ * same rules.
  *
  * The canonical origin is not repeated here: the generator reads it from the
  * build, where `src/lib/site.ts` put it.
