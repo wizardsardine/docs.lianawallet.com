@@ -1,9 +1,9 @@
 # Licensing, file by file. REUSE specification 3.3, https://reuse.software/spec/
 #
 # Two licences, one per kind of file: the documentation is CC BY-SA 4.0, the site
-# that renders it is BSD-3-Clause. Fonts, logos and the photos of the signing
-# devices belong to their owners and are excluded from both. When several tables
-# match a file, the last one wins.
+# that renders it is BSD-3-Clause. Fonts, logos, the photos of the signing devices
+# and the frames drawn around their screens belong to their owners and are
+# excluded from both. When several tables match a file, the last one wins.
 #
 # Check with `pipx run reuse lint` (CI does).
 
@@ -58,6 +58,57 @@ SPDX-License-Identifier = "LicenseRef-Liana-Brand"
 path = "public/images/devices/models/**"
 SPDX-FileCopyrightText = "The manufacturer of the signing device shown"
 SPDX-License-Identifier = "LicenseRef-Device-Photos"
+
+# Screens of a signing device inside a picture of that device, which comes from its
+# simulator. The screen is CC BY-SA 4.0 like the other images, the picture around
+# it is not. See LICENSES/LicenseRef-Device-Frames.txt.
+[[annotations]]
+path = [
+  "public/images/devices/coldcard/mk5-*.webp",
+  "public/images/devices/coldcard/*-on-mk4.webp",
+  "public/images/devices/coldcard/*-on-q.webp",
+  "public/images/guides/recovery/**/coldcard-*.webp",
+]
+SPDX-FileCopyrightText = ["2026 Wizardsardine", "2020 Coinkite Inc."]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-Device-Frames"
+
+# Diagrams of the documentation, with no picture of a device.
+[[annotations]]
+path = "public/images/devices/coldcard/sssp-refresh-only-key-on-*.webp"
+SPDX-FileCopyrightText = "2026 Wizardsardine"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = [
+  "public/images/devices/jade/export-compactseedqr-no.webp",
+  "public/images/devices/jade/jade-home-fingerprint.webp",
+  "public/images/devices/jade/options-temporary-signer.webp",
+  "public/images/devices/jade/select-connection-usb.webp",
+  "public/images/devices/jade/select-connection-usb-temporary-signer.webp",
+  "public/images/devices/jade/setup-method.webp",
+  "public/images/devices/jade/temporary-signer-insert-word.webp",
+  "public/images/devices/jade/unlock-jade-pin.webp",
+  "public/images/devices/jade/verify-address-on-jade.webp",
+  "public/videos/devices/jade/*-on-jade.mp4",
+]
+SPDX-FileCopyrightText = ["2026 Wizardsardine", "2021 Blockstream Corporation Inc."]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-Device-Frames"
+
+[[annotations]]
+path = [
+  "public/images/devices/bitbox/*-on-bitbox02-nova.webp",
+  "public/videos/devices/bitbox/*-on-bitbox02-nova.mp4",
+]
+SPDX-FileCopyrightText = ["2026 Wizardsardine", "2020-2025 Shift Crypto AG"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-Device-Frames"
+
+[[annotations]]
+path = [
+  "public/images/devices/krux/*.webp",
+  "public/images/guides/recovery/**/krux-*.webp",
+]
+SPDX-FileCopyrightText = ["2026 Wizardsardine", "2021-2023 Krux contributors"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-Device-Frames"
 
 # The brand marks of the page actions menu, copied from fumadocs-ui 16.13.
 # The marks themselves belong to GitHub, OpenAI, Anthropic and Anysphere.

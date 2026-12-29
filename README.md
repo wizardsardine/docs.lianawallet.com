@@ -129,13 +129,16 @@ The changelog takes text and screenshots from the `CHANGELOG.md` and the release
 notes of [Liana](https://github.com/wizardsardine/liana), which are
 BSD-3-Clause, copyright The Liana developers.
 
-Four kinds of files are under neither license and stay with their owners:
+Five kinds of files hold material that is under neither license and stays with
+its owners:
 
 - **Fonts:** The Helvetica Neue files in `src/app/fonts/` are proprietary.
 - **Logos:** The Liana and Wizardsardine logos in `public/logos/` and the
   favicon, `src/app/icon.png`, are trademarks of Wizardsardine.
 - **Device photos:** The photos of the signing devices in
   `public/images/devices/models/` belong to the manufacturers of the devices.
+- **Device frames:** The picture of a device around some of the screens comes
+  from the simulator of that device. The screen itself is documentation.
 - **Other marks:** The marks of other companies drawn in `src/components/` are
   trademarks of their owners.
 
