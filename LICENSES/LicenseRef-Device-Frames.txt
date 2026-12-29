@@ -1,0 +1,20 @@
+Some images and clips show the screen of a signing device inside a picture of
+that device. The picture comes from the simulator that its project publishes:
+
+- Coldcard, Coinkite Inc.: unix/mk4-images/background.png,
+  unix/mk5-images/background-full.png and unix/q1-images/background.png of
+  https://github.com/Coldcard/firmware
+- Jade, Blockstream Corporation Inc.: main/qemu/jade.png of
+  https://github.com/Blockstream/Jade
+- BitBox02 Nova, Shift Crypto AG:
+  test/simulator-graphical/src/backend/bitbox02/bg.png of
+  https://github.com/BitBoxSwiss/bitbox02-firmware
+- Maix Amigo, the Krux contributors: simulator/assets/maixpy_amigo.png of
+  https://github.com/selfcustody/krux
+
+They are included so the documentation shows each screen as the reader sees it on
+the device. The pictures are scaled, and some are cropped.
+
+The pictures are not covered by the BSD-3-Clause or CC-BY-SA-4.0 licences of this
+repository. The licence file of each repository above gives its terms: read it
+before you reuse one.

@@ -109,7 +109,7 @@ A fact lives in one section of one page. Another page that needs it gives at mos
 
 ### Comparing two values
 
-When a page has the reader compare two values (an address, an xpub, a fingerprint, a descriptor, a hash shown on a device), it only asks to check that they match or are identical: "Check that the address matches the one in Liana." It never prescribes how to compare: no "whole", no "character by character", no "last eight characters", no "first and last characters", no checksum.
+When a page has the reader compare two values (an address, an xpub, a fingerprint, a descriptor, a hash shown on a device), it only asks to check that they match or are identical: "Check that the address matches the one in Liana."
 
 ### Liana references
 
@@ -320,7 +320,7 @@ Examples: `docs/ledger-setup`, `fix/glossary-links`, `style/callouts`.
 
 ## Commits
 
-A commit is one title and nothing else: no body, no trailer, no attribution line of any tool. Use Conventional Commits:
+A commit is one title and nothing else: no body, no trailer. Use Conventional Commits:
 
 ```
 type(scope): subject

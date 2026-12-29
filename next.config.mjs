@@ -45,8 +45,7 @@ const nextConfig = {
    * and `out/.htaccess` only adds the redirect of `/learn/timelocks`.
    *
    * `false` would export `learn/timelocks.html`, which a server only finds with
-   * a rewrite per page. Flipping this after launch changes every canonical
-   * URL, so it is decided now, before the first public deploy.
+   * a rewrite per page. Flipping this changes every canonical URL.
    */
   trailingSlash: true,
 
