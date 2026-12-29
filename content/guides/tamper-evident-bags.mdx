@@ -1,0 +1,256 @@
+---
+title: Use tamper-evident bags
+sidebarTitle: Use sealed bags
+description: "Seal a signing device, a seed phrase or a paper descriptor, then check the bag over the years."
+icon: PackageSearch
+---
+
+A bag suits what you store and rarely touch, such as the device of a recovery
+key. It does not stop a thief. It can show you that someone opened it, so that
+you can replace an exposed key.
+
+## You will need
+
+- **Numbered tamper-evident bags:** Each bag has its own serial number, and a
+  closure that shows a mark such as `VOID` when someone lifts it. Get spares,
+  because a bag closes only once.
+- **A permanent marker:** To sign each bag.
+- **Your list of devices:** To record the serial numbers.
+  [Track your signing devices](/guides/track-signing-devices/) has a template.
+- **A locked place for each bag:** A safe, or a safe deposit box.
+
+## Choose what to seal
+
+- **A signing device you rarely use:** The one that holds your spare key, or
+  your heir's key until you hand the device over.
+- **A seed phrase backup:** Use an opaque bag, or put the backup in an opaque
+  envelope first. The only way to read the words is then to open the bag, so
+  the bag can show you that someone may have read them. Give the backup its own
+  bag, and store it apart from the device.
+- **A paper copy of the descriptor:** Use an opaque bag here too. It can show you
+  that someone may have read the copy, which matters most for a plain-text one.
+  Whoever reads a plain-text descriptor
+  [sees your balance and your history](/learn/descriptors/#the-descriptor-is-private-not-secret),
+  but cannot move your coins. Add this copy to your
+  [other backups of the descriptor](/guides/descriptor-backup/#keep-the-file-in-private-places),
+  and never make it the only one.
+
+<Callout type="warn" title="Storing a Ledger Nano X?">
+  Before you seal a Ledger Nano X, read
+  [what Ledger advises for long storage](/devices/ledger/#known-limitations).
+</Callout>
+
+A bag is not perfect. With practice and low-tech tools, researchers at Los
+Alamos National Laboratory
+[defeated all 120 types of seals they studied](https://scienceandglobalsecurity.org/archive/sgs09johnston.pdf).
+But most people who come across your bag have neither the practice nor the tools
+ready, so the bag is still a good indicator. An intact bag is never proof that
+nobody opened it, so lock it away as you would lock its contents.
+
+<Callout type="error" title="Can the key spend alone on the primary path?">
+  A thief who takes this key can move your coins at once, before you check the
+  bag. Rely on the locked place for it, not on the bag. A recovery key has to
+  wait for the [timelock](/learn/glossary/#timelock) of each coin. You have time
+  to replace it only if you
+  [check the bag before each refresh](#check-the-bag-before-each-refresh).
+</Callout>
+
+## Seal a bag
+
+<Steps>
+
+<Step>
+
+### Check the empty bag
+
+Look at both sides, the seams and the closure. If you see a cut, a hole or a
+closure that someone has already lifted, take another bag.
+
+</Step>
+
+<Step>
+
+### Record the serial number
+
+Write the serial number, what the bag holds and the date in your list. For a
+descriptor, add a line of its own with the name of the wallet. Keep the list
+away from the bag, so that whoever swaps the bag cannot also change the number
+you compare it with. If the bag has a tear-off receipt with the same number,
+keep it with the list.
+
+</Step>
+
+<Step>
+
+### Sign and date the bag
+
+Sign and date the bag with the marker while it is empty and flat. A bag swapped
+for another one then lacks your signature.
+
+</Step>
+
+<Step>
+
+### Close the bag
+
+Put the contents in and lay the bag on a flat surface. Press the air out, peel
+the liner off the adhesive strip, then press along the whole length of the
+strip.
+
+</Step>
+
+<Step>
+
+### Photograph the closed bag
+
+If the bag holds a seed phrase or a descriptor, check first that you cannot read
+any of it without opening the bag. Then photograph both sides, with the closure,
+the number and your signature in view. Keep the photos with your list.
+
+</Step>
+
+</Steps>
+
+<Callout type="tip" title="Handing a sealed device to your heir?">
+  Send your heir the serial number separately from the bag. Your heir
+  checks the number and the closure before opening the bag.
+</Callout>
+
+## Check the bag before each refresh
+
+Check each bag before you [refresh your coins](/guides/refresh-coins/), and at
+least once a year. You refresh a coin before its timelock expires. If you check
+the bag at that moment, you find out that someone took a recovery key before the
+key can spend the coin.
+
+Never delay a refresh for this check. If you cannot reach the bag in time,
+refresh first, then check the bag as soon as you can.
+
+<Figure src="/images/guides/tamper-evident-bags/check-before-refresh.webp" alt="Timeline of a coin whose timelock runs down and starts again at each refresh. The owner checks the sealed bag right before each refresh. The first check finds the bag intact. The recovery key is then stolen, the second check finds the bag opened, and the owner refreshes the coin, then moves it to a new wallet with a new key." width={1920} height={936} caption="A check right before each refresh finds the opened bag before the stolen key can spend." />
+
+Leave the bag closed, and check that:
+
+- The serial number matches the one in your list.
+- The signature and the date match your photos.
+- The closure shows no `VOID`, and its color matches your photos.
+- The film and the seams have no cut, tear or hole.
+
+Then write the date of the check in your list. If one of these points fails,
+[replace the key](#replace-the-key-when-a-check-fails), unless the bag holds
+only a descriptor.
+
+## Open the bag to check what it holds
+
+Open the bag about every five years, to check that the backup is still readable
+and that the device still works.
+
+<Steps>
+
+<Step>
+
+### Check the bag, then cut it
+
+Check the closed bag as above. Then cut the film along the line marked for
+opening.
+
+</Step>
+
+<Step>
+
+### Check the contents
+
+Read every word of the seed phrase backup in private. If a word is getting hard
+to read, write a new backup while you can still read them all. Check that the two
+match, then destroy the old one.
+
+For a paper descriptor, check that all of it is still readable. If it is fading,
+replace it with a new copy.
+
+For a signing device, connect it and
+[check its key](/guides/track-signing-devices/#check-its-key).
+
+</Step>
+
+<Step>
+
+### Seal a new bag
+
+Follow [Seal a bag](#seal-a-bag) again, and replace the old serial number in
+your list.
+
+</Step>
+
+</Steps>
+
+## Replace the key when a check fails
+
+A bag can also tear by accident. If you cannot explain what you see, treat the
+key as exposed. Follow these steps for every wallet that uses its seed phrase,
+whatever the account. Your [list of devices](/guides/track-signing-devices/)
+names them.
+
+<Callout type="tip" title="The bag held only a descriptor?">
+  Keep your keys and skip these steps, because
+  [nobody can move a coin with a descriptor](/learn/descriptors/#a-leaked-copy-is-not-an-emergency).
+  Destroy the copy if it is still there. As long as you use this wallet, seal a
+  new copy in a new bag.
+
+  If the copy was in plain text, someone may now know your balance and your
+  history. There is no hurry, but for your privacy we recommend
+  [moving your coins to a new wallet](/guides/add-recovery-path/). You can reuse
+  your signing devices. Select
+  [another account](/guides/add-recovery-path/#build-the-new-policy) for every
+  key, because the old descriptor can identify any key you keep. Whoever read
+  the copy can still follow the coins that leave the old wallet.
+</Callout>
+
+<Steps>
+
+<Step>
+
+### Leave the device locked
+
+Do not enter the PIN on the device from that bag, because someone may have
+swapped the device. If you need its key to sign, restore its seed phrase on
+another signing device.
+
+</Step>
+
+<Step>
+
+### Refresh your coins if the key has to wait
+
+What you do depends on what the key can spend alone:
+
+- **The primary path:** Skip this step and move your coins now. A refresh does
+  not stop the thief.
+- **A recovery path only:**
+  [Refresh](/guides/refresh-coins/#refresh-a-single-coin) every coin right away,
+  not only the expiring ones. Once a block confirms the refresh, the timelock
+  starts again and gives you time for the next step.
+- **No path, because each one needs another key too:** Skip this step.
+
+</Step>
+
+<Step>
+
+### Move your coins to a wallet with a new key
+
+Follow [Change a policy](/guides/add-recovery-path/). Replace the exposed key
+with one from a new seed phrase, generated on a signing device that was not in
+the bag. Another account of the old seed phrase is exposed too.
+
+</Step>
+
+</Steps>
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/track-signing-devices/" title="Track your signing devices">
+    Record the serial number of each bag next to the device it holds.
+  </Card>
+  <Card href="/guides/inheritance/" title="Set up inheritance">
+    Prepare the key, the descriptor and the letter for your heir.
+  </Card>
+</Cards>

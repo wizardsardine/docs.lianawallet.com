@@ -23,6 +23,8 @@
     "rescan",
     "multiple-wallets",
     "air-gapped-signing",
+    "track-signing-devices",
+    "tamper-evident-bags",
     "---Troubleshooting---",
     "...troubleshooting"
   ]

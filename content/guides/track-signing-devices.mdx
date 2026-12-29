@@ -1,0 +1,168 @@
+---
+title: Track your signing devices
+sidebarTitle: Track your devices
+description: "List each signing device, the wallets it signs for, and the date you last checked it."
+icon: ClipboardList
+---
+
+Keep this list once you own several signing devices, or one that stays stored
+for years. When a device is lost, broken or replaced, the list tells you which
+wallets to act on.
+
+## Write one entry per device
+
+Copy this template and fill in one entry per signing device. Repeat the
+`Used in` block for each wallet the device signs for. For a key that someone
+else holds, write that person's name as the place.
+
+```txt title="Replace every [bracketed] passage"
+Device:           [brand and model]
+Fingerprint:      [eight characters]
+Place:            [where the device is, or who holds it]
+Device bag:       [serial number, if the device is in a sealed bag]
+Seed phrase bag:  [serial number, if its backup is in a sealed bag]
+Last check:       [date]
+
+Used in
+  Wallet:         [wallet alias in Liana]
+  Key name:       [name of the key in Liana]
+  Account:        [0, or another number]
+  Primary path:   [2 signatures, or none]
+  Recovery path:  [#1, 2 signatures, 52,596 blocks (about 1 year)]
+```
+
+<Callout type="error" title="Never write a secret in the list">
+  Leave out everything that unlocks or restores a key: the seed phrase, the PIN
+  or password of the device, and the passphrase. Whoever reads them can spend
+  with your key.
+</Callout>
+
+## Find the details in Liana
+
+Repeat these steps for each wallet the device signs for.
+
+<Steps>
+
+<Step>
+
+### Open the wallet settings
+
+Open the wallet and go to **Settings** > **Wallet**. Copy the name under
+**Wallet alias:**.
+
+</Step>
+
+<Step>
+
+### Copy the fingerprint and the key name
+
+Under **Fingerprint aliases:**, Liana lists the
+[fingerprint](/learn/glossary/#fingerprint) of each key, with its name next to
+it.
+
+<Figure src="/images/guides/troubleshooting/device-not-detected/settings-wallet-keys.webp" alt="The Wallet settings with the descriptor card, the policy card naming Mum's Ledger for the primary path and Heir key for the recovery path, and the fingerprint aliases." width={1920} height={1171} caption="Settings > Wallet shows the descriptor, the path of each key, and the fingerprint next to each name." />
+
+</Step>
+
+<Step>
+
+### Copy the spending paths
+
+Under **The wallet policy:**, find every line that names the key, because a key
+can sit on several paths. Each line starts with the number of signatures and
+ends with `(primary path)` or with the number of a recovery path, such as
+`(recovery path #1)`. For a recovery path, copy the number of blocks too.
+
+</Step>
+
+<Step>
+
+### Copy the account
+
+Under **Wallet descriptor:**, find the fingerprint of the key. The account is
+[the third number after it](/learn/descriptors/#the-origin-names-the-seed-phrase-and-the-path),
+`1` in `[a1b2c3d4/48'/0'/1'/2']`. Your list then shows which accounts of the
+device are taken when you [add a wallet](/guides/multiple-wallets/#add-a-wallet).
+
+</Step>
+
+</Steps>
+
+## Keep the list private
+
+Nobody can spend with this list, but it tells its reader which devices to look
+for, and where. Keep it in a password manager, such as KeePassXC or Bitwarden,
+or on paper in a locked place. Store it apart from the devices and the seed
+phrases.
+
+Your heir does not need the list.
+[The letter for your heir](/guides/inheritance/#write-the-letter-for-your-heir)
+says what they need.
+
+## Check each device
+
+Check every device once a year. Update its entry each time you create a wallet,
+replace a device or move one.
+
+<Steps>
+
+<Step>
+
+### Find the device
+
+Check that the device is in the place you wrote down. If it is in a sealed bag,
+leave the bag closed,
+[check the bag](/guides/tamper-evident-bags/#check-the-bag-before-each-refresh),
+and skip the next step. If someone else holds the device, ask that person to do
+this check and tell you the result.
+
+</Step>
+
+<Step>
+
+### Check its key
+
+Open a wallet the device signs for, and go to **Settings** > **Wallet**. Connect
+and unlock the device, then select **Register on device**. Check that Liana
+lists the device with the name and the fingerprint of its entry. Then select
+outside the window to close it.
+
+For a device with no USB link to Liana, check the fingerprint on its screen. A
+Krux shows it once you load the seed phrase.
+
+If Liana shows `This signing device is not related to this Liana wallet.`, check
+that you opened the right wallet and connected the right device. If the key has
+a passphrase, unlock the device with it. If the message stays, treat the device
+as missing.
+
+</Step>
+
+<Step>
+
+### Write the date
+
+Write today's date as the last check.
+
+</Step>
+
+</Steps>
+
+## Act on a missing or broken device
+
+- **Missing:** Treat its key as exposed, and follow
+  [Replace the key when a check fails](/guides/tamper-evident-bags/#replace-the-key-when-a-check-fails).
+- **Broken:** Restore its seed phrase on another signing device, then
+  [register the descriptor](/learn/descriptor-registration/#register-again-for-a-new-descriptor-copy-or-device)
+  of each wallet on it. Without the seed phrase, follow
+  [You lose a key](/learn/threat-model/#you-lose-a-key).
+
+## Next steps
+
+<Cards>
+  <Card href="/guides/tamper-evident-bags/" title="Use tamper-evident bags">
+    Seal the devices you store, and see if someone opened a bag.
+  </Card>
+  <Card href="/guides/multiple-wallets/" title="Manage several wallets">
+    Name each wallet and open them side by side.
+  </Card>
+</Cards>
