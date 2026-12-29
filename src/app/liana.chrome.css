@@ -56,7 +56,7 @@
    `--color-fd-secondary`. Fumadocs then paints ten different things with it:
    cards, callouts, code frames, table bodies, table headers, inline code, the
    search trigger, popovers, sidebar hover, the empty table of contents. One
-   value, ten jobs, which is why the page reads as "black with grey boxes".
+   value, ten jobs, so every one of them looks like the same grey box.
 
    #1C1C1C on #000 is 1.23:1. Too weak to read as a separate plane, too heavy to
    disappear. So this section splits that one value into a small set of roles.
@@ -1191,7 +1191,7 @@ dialog.liana-zoom::backdrop {
    switch. These rules only apply if it is ever turned back on.
    Two halves in one pill, the current one filled. fumadocs ships it unstyled
    apart from `rounded-full border p-1`, which on a black page reads as a small
-   white lozenge, the "grey everywhere" problem in its smallest form.
+   white lozenge.
    ─────────────────────────────────────────────────────────────────────────── */
 [data-theme-toggle] {
   flex-shrink: 0;
