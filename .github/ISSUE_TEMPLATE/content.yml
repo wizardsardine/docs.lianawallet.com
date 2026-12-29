@@ -1,6 +1,6 @@
 name: Documentation gap
 description: A page is missing, wrong, unclear, or out of date.
-labels: ['content']
+labels: ['documentation']
 body:
   - type: input
     id: page
